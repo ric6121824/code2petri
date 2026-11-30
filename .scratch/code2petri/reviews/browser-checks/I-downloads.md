@@ -1,0 +1,37 @@
+# I — Save Session downloads in each browser
+
+For [Ticket 52](../../issues/52-reliable-save-session-downloads.md). Repeat this section in each available Safari, Chrome, and Firefox. Record the version actually used.
+
+Use these three cases.
+
+| Case | Open this HTML | Then load |
+| --- | --- | --- |
+| Small | [completed.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/completed.html) | Nothing |
+| Representative large graph | [Pong HTML](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/pong.html) | [Pong session](../../exports/phase-2.8.2/6d7d0d3f0ebd25f27ea2b67128725cf4160ec758/pong_global_foldable_session_save.json) |
+| Nested restoration | [ui.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/ui.html) | [nested-session.json](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json) |
+
+| Step | What to do | Expected result |
+| --- | --- | --- |
+| I1 | Click **Save Session** and wait for the browser's download to finish. | A complete `.json` file appears. Record its size and approximate wait time, plus any wait prompt or silent failure. |
+| I2 | If the browser asks whether to allow downloads, allow the first save to finish. When the browser lets you click without a prompt, click **Save Session** twice in quick succession. | Two independent downloads appear. Browser-added filename suffixes are acceptable. If a prompt still interrupts the clicks, record this row as blocked by the prompt. |
+| I3 | Open each download through **Open Session…**. If I2 was blocked, use the download from I1. | Each file reopens with the expected graph, names, and view. |
+| I4 | In the large or nested case, use Component-Local Unfold and continue editing. Save again. | The restored graph remains usable and the next complete download reopens. In the nested case, unfold `level0()` to inspect its retained inner calls. |
+| I5 | Keep the browser open for at least 30 seconds after saving, then save once more. | Later downloads still work. The reviewing agent checks resource cleanup using the existing automated download tests. |
+
+Record unavailable browsers as **Not available**, with the other browsers' individual results. A file size alone is insufficient for a pass; I3 checks that the completed bytes reopen.
+
+## Browser results, 2026-11-29
+
+| Step | Small graph, `completed.html` | Large graph, Pong HTML | Nested session, `ui.html` |
+| --- | --- | --- | --- |
+| I1 | Passed | Passed | Passed |
+| I2 | Passed | Passed | No pass recorded. The earlier attempt was interrupted by the browser's download-permission prompt. |
+| I3 | Passed | Passed | Failed on `1dc8d06`. Save Session downloaded [ui_session_save-7.json](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/user-sessions/ui_session_save-7.json) (179,928 bytes). The build's Open Session parser rejects it with `document.finalSm cannot be null without a Reduction Outcome`. |
+| I4 | Outside this small-graph case | Passed | Untested |
+| I5 | Passed | Passed | Untested |
+
+These browser results were reported by the user. Browser version and coverage across Safari, Chrome, and Firefox remain unrecorded for this run.
+
+The saved file contains complete JSON with 41 graph elements. It matches the nested example's node IDs. The nested input has no reduction outcome or final-score field. After Open Session restores that composite session, Save Session writes `document.finalSm: null` without an outcome. In a recovery copy, removing only that field makes the original build's parser accept the file. The regular viewer round trip still needs a fix. The original download's SHA-256 is `dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf`. [Score metadata regression in Ticket 73](../../issues/73-safe-fallback-and-incomplete-results.md#2026-11-29--composite-session-can-save-a-snapshot-it-cannot-reopen).
+
+[Back to the section list](README.md)

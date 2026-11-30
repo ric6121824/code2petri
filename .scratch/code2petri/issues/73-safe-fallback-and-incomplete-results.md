@@ -53,3 +53,29 @@ The user attempted to open the old graph needed for the historical invalid-fallb
 - **Completed controls and incomplete reporting.** The structured and Unstructured controls retain their existing results, including an Unstructured penalty of `156` and final SM of `160` in the single-exit control. The single-place loop stays incomplete. A disconnected graph retains valid local reductions. The public CLI and graph exports tested here preserve the remaining graph and report the reason and accumulated weight separately from unavailable final SM. [Unstructured and loop controls](../../../tests/test_fold_reduction.py#L301), [export tests](../../../tests/test_fold_reduction.py#L455), [CLI and HTML test](../../../tests/test_cli_fold_inline.py#L28).
 - **Session validation.** The outcome round-trip test passed. A supplemental replay of the generated viewer's Open Session handler confirmed malformed score metadata is rejected before replacing the active graph or clearing history. A parseable legacy snapshot with a stored number and no outcome evidence still has unknown completion. [Outcome round trip](../../../tests/test_html_viewer.py#L7740).
 - **Saved accumulated weight remains inconsistent after live changes.** In a headless fixture, the production save context recorded `2` from the playback net while the live graph and viewer PNML export reported `7`. Final SM correctly stayed unavailable. This leaves the full cross-surface reporting and verification rows open alongside the historical and regenerated Dots & Boxes browser checks. [Save context](../../../code2petri/viewer/template.html#L4048), [viewer export](../../../code2petri/viewer/template.html#L4224).
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [H — Incomplete results and preserved exits](../reviews/browser-checks/H-incomplete-results.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-18 — Incomplete-score status pushes toolbar buttons out of view
+
+During Section G on `1dc8d06`, the user saw Final SM become unavailable as expected, but the long status pushed toolbar buttons outside the window. Keep a short visible `Final SM unavailable` label and the separate accumulated weight in the toolbar. Make the full explanation available in a visible or keyboard-accessible detail and keep actions reachable at narrow widths. Check the generated viewer with the Dots & Boxes reason at widths around the toolbar breakpoint and with the completed-score control. [Section G results](../reviews/browser-checks/G-refolding.md#browser-results-2026-11-18).
+
+The supplied PNML records an incomplete outcome, unavailable final SM, and accumulated weight `61`. This verifies the fields in that export. Comparison against the matching saved JSON and live view remains open, as does the historical fallback reproduction.
+
+### 2026-11-18 — Section H browser pass and export verification
+
+The user reported H1–H7 passed on `1dc8d06`. This covers the fresh two-exit example, preserved exits after an attempted fold, session save/reopen, rejection of contradictory score metadata, and the completed single-exit control. Inspection of the H5 PNML confirmed the original graph's topology, arc weights, and initial token, the edited `Error` label, and the incomplete outcome with accumulated weight `2` and no numeric final SM. [Section H results](../reviews/browser-checks/H-incomplete-results.md#browser-results-2026-11-18).
+
+The historical `22 → 2200` reproduction remains skipped. The Dots & Boxes toolbar overflow and the remaining Dots & Boxes refusal and export-parity checks remain open.
+
+### 2026-11-29 — Composite session can save a snapshot it cannot reopen
+
+Reproduced I3 with [ui_session_save-7.json](../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/user-sessions/ui_session_save-7.json) and the generated viewer's parser at `1dc8d06`. The nested composite input has no Reduction Outcome or final-score field. Open Session restores that analysis state with a null score internally, and the next Save Session emits `document.finalSm: null` without `document.reductionOutcome`. Open Session rejects the emitted pair before restoring the graph. Removing only the stray score field from a copy allows parsing all 41 elements. [Section I results](../reviews/browser-checks/I-downloads.md#browser-results-2026-11-29).
+
+Keep missing score metadata absent when resaving a composite session with no outcome. Preserve explicit incomplete and unknown outcomes, valid completed scores, and rejection of contradictory score metadata. Add a regression through the generated viewer's Open → Save → Open actions using a composite snapshot without an outcome. Verify the nested component can still be locally unfolded. Consider narrowly normalizing already-emitted composite snapshots that have a null score and no outcome or competing score evidence.
+
+### 2026-11-30 — Session reopen repair handoff
+
+[Round 06](../reviews/phase-2.8.2-implementation-review-round-06.md) reproduces the nested Open → Save → Open failure on both viewer revisions and records the repair and browser retest.

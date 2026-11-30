@@ -1,0 +1,32 @@
+# Phase 2.8.2 — Implementation Review, Round 06
+
+- **Review date** 2026-11-30
+- **For** Luna
+- **Browser candidate** `codex/exception-ticket77-hardening` at `1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38`
+- **Also reproduced on** `codex/phase-2.8.2-call-refolding` at `9d37b572f735dee6edab4257f0da807632ba8b08`
+- **Ownership** [Ticket 73 owns the viewer fix](../issues/73-safe-fallback-and-incomplete-results.md). [Ticket 52 owns the browser download retest](../issues/52-reliable-save-session-downloads.md).
+
+## Finding — Save Session produces a nested snapshot that Open Session rejects
+
+Open [`ui.html`](../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/ui.html), load [`nested-session.json`](../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json) through **Open Session…**, click **Save Session**, then open the downloaded JSON through **Open Session…**. The initial load and download succeed. Reopening the download reports `Invalid Fold State Snapshot: document.finalSm cannot be null without a Reduction Outcome`. The saved nested graph should reopen and remain editable, including Component-Local Unfold of `level0()`.
+
+The [actual browser download](../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/user-sessions/ui_session_save-7.json) is complete JSON with 41 graph elements, 179,928 bytes, and SHA-256 `dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf`. Keep it as failing evidence. The example pack and user download are currently local files in the project checkout. Use those paths or copy the relevant files into an isolated checkout for reproduction.
+
+1. The input is a schema-version-1 composite Fold State Snapshot without `document.reductionOutcome` or `document.finalSm`.
+2. `restoreFoldStateSnapshot()` leaves the composite session without a Reduction Outcome and sets the viewer's internal `payload.final_sm` to `null` because no final score is available.
+3. `getFoldStateDocumentContext()` writes that `null` as `document.finalSm`, while only emitting the outcome fields if a Reduction Outcome exists.
+4. `parseFoldStateSnapshot()` rejects the resulting combination before graph restoration. Removing only `document.finalSm` from a disposable copy lets that same parser and Open Session handler restore all 41 elements. [Save context and restore](../../../code2petri/viewer/template.html#L4048), [score validation](../../../code2petri/viewer/engine/session_snapshot.js#L752).
+
+## Verification performed in this round
+
+Replayed the real Open Session and Save Session event handlers from both revisions in Node with headless Cytoscape. The replay used the production snapshot parser, serializer, and download helper, with file and download operations simulated. Both revisions opened the original nested input, produced `finalSm: null` with no outcome in the captured download, and rejected it on the next open. Both also rejected the actual browser download with the same error. The recovery copy opened, and [`invalid-score.json`](../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/invalid-score.json) still failed with `incomplete reduction cannot include a final SM`. The replay confirms the serialization defect. Browser download behavior and continued unfolding on a repaired build need verification.
+
+## Implementation handoff
+
+1. Add a regression at the generated viewer's Open → Save → Open boundary. Open a composite snapshot with a retained local unfold and absent score metadata, capture the actual saved JSON, and reopen it through the existing event handler. Use the saved demo's lifecycle test as an example in `tests/test_exception_sequence_fold.py` on the hardening branch. Both branches have `TestFoldStateSnapshotValidation` and `TestSessionDownloadLifecycle` in `tests/test_html_viewer.py`. Include a second save after reopening to catch reintroduction of the invalid field.
+2. Make the saved document context omit the stray null `finalSm` when the session has no Reduction Outcome. Preserve validated completed scores, explicit incomplete and unknown outcomes, and accumulated-weight reporting. Preserve the existing interpretation of legacy numeric scores without completion evidence. A composite session without score evidence should reopen without inventing a score or a completed reduction.
+3. Recover downloads already written by the affected viewer. At the snapshot boundary, normalize the known schema-version-1 composite signature on the parser-owned copy. Require an absent `reductionOutcome`, an explicit `finalSm: null`, and no other score-availability, accumulated-weight, or explanation fields. Omit only the stray field and run the ordinary structural and metadata validation. Verify that the exact browser download opens and that the next save uses the corrected form. Keep rejecting contradictory outcome metadata and malformed graph or restoration records. A rejected open must preserve the active session and its history.
+4. Exercise the complete nested round trip with the original input and the recovered download. Check graph connections, names, positions, viewport, and retained restoration. Verify Open Session clears chronological Undo/Redo and that Component-Local Unfold of `level0()` still works. Use the completed and incomplete fixtures from [Section H](browser-checks/H-incomplete-results.md) as score controls. Run the focused snapshot-validation and download-lifecycle tests.
+5. Generate fresh HTML containing the fix and finish [Section I](browser-checks/I-downloads.md#browser-results-2026-11-29) for the nested case. I3 must reopen an ordinary new download and the prior browser download. I4 must continue unfolding and editing after reopen. I5 must confirm a later save can be downloaded and reopened. Retry I2 when browser permission allows rapid saves, and record any prompt that still blocks the test. Retain the already reported small and Pong passes for the previous build. Record the browser and version, build identity, and results for Safari, Chrome, and Firefox as available.
+
+I3 belongs to Ticket 73 because the viewer emitted incompatible score metadata. Ticket 52's download grace period and I2 permission prompt are separate from that failure. The historical Dots & Boxes `22 → 2200` reproduction and the toolbar overflow remain separate Ticket 73 findings. [Outcome contract](../../../docs/adr/0007-preserve-exits-and-report-incomplete-analysis.md), [snapshot and download specification](../specs/phase-2.9-session-snapshot-optimization.md).

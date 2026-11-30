@@ -44,6 +44,9 @@ _Avoid_: Normalization, cleanup
 One of the alternative control-flow results of an operation that may complete normally or transfer to an exception handler or exceptional function exit. The alternatives share the operation's input so one firing cannot activate both outcomes; handler type matching is not inferred.
 _Avoid_: Exception output token, implicit parallel completion
 
+**Escaping Exception Branch**:
+An exception branch whose modeled continuations all reach an exceptional exit or leave the selected loop through an exception handler.
+
 **Call Site**:
 A structured metadata record capturing the callee name, resolved owner, line number, and transition ID for a function call within a Petri net.
 _Avoid_: Call transition info, call point
@@ -67,6 +70,9 @@ _Avoid_: Type inference, symbol alias
 **Structural Fold**:
 The reduction operation (Lassen & van der Aalst 2008, Def. 19) replacing an eligible single-entry/single-exit (SESE) subnet with an opaque transition carrying accumulated complexity weight.
 _Avoid_: Graph compression, subnet deletion, macro collapsing
+
+**Fold with Exception Outcomes**:
+A fold that summarizes a region's normal flow and its escaping exception branches as alternative outcomes, retaining the original structure for Component-Local Unfold.
 
 **Structuredness Metric (SM)**:
 The quantitative complexity metric derived from iterative structural reduction and component penalty weighting, representing the raw accumulated weight $\\tau$ upon validated completion. An incomplete reduction has Accumulated Reduction Weight rather than a verified final SM.

@@ -8,7 +8,7 @@
 
 **Implementation:** complete (`3d54cbb`; validation follow-ups in `96b6fb5`; imported-alias rebinding fix in `1885e61`).
 
-**Verification:** Call-resolution independence and offline metadata restoration are verified. The broader active-document validation, end-to-end acceptance matrix, and invariance checks remain open below.
+**Verification:** Browser steps C1–C7 passed. Call-resolution independence and offline metadata restoration are verified. Remaining validation and invariance details stay in the unchecked criteria below.
 
 - [x] Support a documented static normal-result catalog for range→range, len→int, str→str, int→int, float→float, bool→bool, list→list, tuple→tuple, dict→dict, and set→set. Range denotes Python's immutable integer sequence. Claims describe the result if a call completes normally, not guaranteed execution, argument validity, inferred element types, or evaluated values. Never execute/import the analyzed application or invoke its callables to obtain evidence.
 - [x] Recognize unshadowed bare catalog names, explicit imports from builtins with optional imported-name aliases, and qualified calls through an explicit builtins module import with optional module aliases. Derive identity from supported lexical bindings and actual import targets, not alias spelling. Rebinding, parameter/local/global shadowing, conflicting imports/project definitions, wildcard imports, writes to catalog attributes through a recognized builtins module binding, unsupported writes/control flow, or dynamic uncertainty must not inherit a catalog contract. Assignment-created callable aliases and alias chains are deferred.
@@ -55,3 +55,11 @@ The user confirmed implementation completion. The [Round 02 review](../reviews/p
 The built-in metadata suite passes, including cloned occurrence ownership, offline snapshot round trips, and malformed record rejection at parse time. A temporary source-to-viewer check verified that `len([])` retains its `int` contract while remaining unresolved, orange, and non-expandable. A neighboring constructor-bound project call still resolves and is inlined. [Built-in metadata tests](../../../tests/test_python_builtin_call_result_metadata.py).
 
 A second source fixture produced the same cloned `len([])` record in public JSON and generated HTML. After removing the fixture source, a headless fold, rename, save, reopen, and local-unfold round trip restored the original call record and its owning transition. The production inspector formatter displayed its stored `int` result and built-in provenance. The folded component itself carried no fabricated call result. The complete inspector workflow and broader invariance matrix are still open.
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [C — Call result information](../reviews/browser-checks/C-call-results.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-18 — User browser results
+
+The user confirmed that all walkthrough steps C1–C7 passed on the prepared hardening candidate. The call-result panel checks, both create_board occurrences, known/unknown call examples, and offline fold/rename/save/reopen/unfold steps produced the expected results. The invalid call-result session was rejected. Browser name/version was not supplied.

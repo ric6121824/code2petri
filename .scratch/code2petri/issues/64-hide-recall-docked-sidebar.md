@@ -46,3 +46,11 @@ The user confirmed implementation completion. The [Phase 2.8 delivery record](..
 ### 2026-11-17 — Checklist audit
 
 The snapshot visibility round-trip and toggle checks pass headlessly. The existing save-context unit test stops because its isolated harness does not define `reductionOutcome`, which the current viewer defines. The rendered geometry, pointer/keyboard interaction, and full browser session workflow remain open. [Sidebar tests](../../../tests/test_sidebar_visibility.py).
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [B — Hide and show the sidebar](../reviews/browser-checks/B-sidebar.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-18 — User browser results
+
+The user confirmed that all numbered sidebar walkthrough steps B1–B10 produced the expected results on the prepared `1dc8d06` candidate. Browser name/version was not supplied. This covers rendered layout, pointer and keyboard interaction, drafts, inspection while hidden, shown/hidden session round trips, legacy/default visibility, and malformed-state rejection. Reset is expected to preserve the current shown/hidden choice, but its browser check is recorded as unavailable because the viewer hides that control.

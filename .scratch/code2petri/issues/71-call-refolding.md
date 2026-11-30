@@ -87,3 +87,21 @@ The scoring investigation documented why the exit-place projection changes metri
 The production-action tests passed again for both expansion paths. They verify eligible local reductions before Call Refolding, removal of the generated automatic components, and separate opaque caller routes with no extra contribution for the exceptional alternative. Both routes were also checked in Safari. The unresolved position/layout report, two unrecorded nested occurrences, and skipped browser-expanded PNML scenario keep the broader acceptance open. [Backend cycles](../../../tests/test_viewer_action_history.py#L861), [browser-expanded cycles](../../../tests/test_viewer_action_history.py#L981), [browser follow-up](../reviews/phase-2.8.2-review-round-02.md#user-run-browser-follow-up).
 
 Accumulated weight is stable across the repeated refold cycles. Persistence remains open because the production Save Session context calculates `accumulatedReductionWeight` from the final precomputed playback net. A temporary incomplete-graph fixture with a changed live transition weight recorded `2` in the save context while the live graph and viewer PNML export reported `7`. This affects the saved total even though the live refolded transitions retain their weights. See [Ticket 73](./73-safe-fallback-and-incomplete-results.md) for the shared reporting check. [Save context](../../../code2petri/viewer/template.html#L4048).
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [G — Call refolding through both expansion paths](../reviews/browser-checks/G-refolding.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-18 — Pong browser check
+
+The user confirmed that G1 produced the expected gold-call folding, save/reopen, and local-unfold results for the two Pong write occurrences. The normal containers display write(), while their associated exception rectangles display source call lines 157 and 164. The guide now uses compound_inline_write_t67 and compound_inline_write_t74 to identify the normal containers. G2 and the other open Ticket 71 requirements remain separate.
+
+### 2026-11-18 — Dots & Boxes browser checks and local-unfold layout
+
+The user reported G2.2–G2.10 passed on the `1dc8d06` examples. At G2.5, Component-Local Unfold restored the relationship and preserved the unrelated node's later move. Compared with the G2.3 screenshot, the restored subnet disrupted the layout and the function rectangle visually enclosed nearby unrelated nodes. Treat this as open visual restoration evidence. The reported enclosure alone does not establish a hierarchy change. [Section G results](../reviews/browser-checks/G-refolding.md#browser-results-2026-11-18).
+
+Reproduce the G2.3/G2.5 comparison in both viewers. Check the restored node positions and parent IDs, the later-moved node's position and parent ID, and the rendered compound bounds. Preserve the prior manual fold and caller edits while addressing the placement and misleading enclosure. Keep the exact visual restoration and complete export checks open. The supplied backend-inlined PNML snapshot preserved both observed routes; see Section G for the inspected state and score metadata.
+
+### 2026-11-30 — Call-folding interaction for later discussion
+
+The user observed that clicking the background of a browser-expanded function immediately collapses it, while a backend-inlined function uses the explicit **Fold Entire Function** button and becomes a gold call. The user would like a consistent explicit interaction and asked to discuss the design later. Preserve this as an open design question until that discussion establishes the desired behavior for each path. [Section L report](../reviews/browser-checks/L-distinct-and-nested-exceptions.md).

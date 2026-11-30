@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "snapshotType": "code2petri-fold-state",
+  "elements": [
+    {
+      "data": {
+        "id": "start",
+        "label": "start (1)",
+        "type": "Place",
+        "tokens": 1,
+        "initial_tokens": 1,
+        "raw_label": "start"
+      },
+      "position": {
+        "x": 41.5,
+        "y": 20.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place has-tokens"
+    },
+    {
+      "data": {
+        "id": "head",
+        "label": "head",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "head"
+      },
+      "position": {
+        "x": 41.5,
+        "y": 162.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place contractible-while contractible"
+    },
+    {
+      "data": {
+        "id": "exit",
+        "label": "exit",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "exit"
+      },
+      "position": {
+        "x": 51.5,
+        "y": 304
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "failure",
+        "label": "failure",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "failure",
+        "metadata": {
+          "boundary_role": "exceptional_exit"
+        }
+      },
+      "position": {
+        "x": 141.5,
+        "y": 304
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "enter",
+        "label": "enter",
+        "raw_label": "enter",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 2,
+        "fillcolor": "#ffffff",
+        "metadata": {},
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 41.5,
+        "y": 91.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "loop",
+        "label": "loop",
+        "raw_label": "loop",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 3,
+        "fillcolor": "#ffffff",
+        "metadata": {},
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 0.5,
+        "y": 233.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "leave",
+        "label": "leave",
+        "raw_label": "leave",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 4,
+        "fillcolor": "#ffffff",
+        "metadata": {},
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 51.5,
+        "y": 233.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "err",
+        "label": "err",
+        "raw_label": "err",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 0,
+        "fillcolor": "#ffffff",
+        "metadata": {
+          "exception_alternative": true,
+          "exception_alternative_of": "loop"
+        },
+        "exception_alternative": true,
+        "exception_alternative_of": "loop",
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 141.5,
+        "y": 233.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "arc_0_start_enter",
+        "source": "start",
+        "target": "enter",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_1_enter_head",
+        "source": "enter",
+        "target": "head",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_2_head_loop",
+        "source": "head",
+        "target": "loop",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_3_loop_head",
+        "source": "loop",
+        "target": "head",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_4_head_leave",
+        "source": "head",
+        "target": "leave",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_5_leave_exit",
+        "source": "leave",
+        "target": "exit",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_6_head_err",
+        "source": "head",
+        "target": "err",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_7_err_failure",
+        "source": "err",
+        "target": "failure",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    }
+  ],
+  "engine": {
+    "stepCounter": 0,
+    "cfg": {
+      "sequence": 0,
+      "choice": 1,
+      "loop": 3,
+      "marked_graph": 2,
+      "state_machine": 2,
+      "well_structured": 2,
+      "unstructured": 7
+    },
+    "rememberedCustomNames": []
+  },
+  "viewport": {
+    "zoom": 0.85,
+    "pan": {
+      "x": 260,
+      "y": 40
+    }
+  },
+  "document": {
+    "title": "exception_while",
+    "projectTitle": "Browser check exception_while",
+    "sourceFile": "/fixtures/control.py",
+    "filename": "control.py",
+    "functionName": "exception_while",
+    "mode": "no-fold",
+    "originalNet": {
+      "places": [
+        {
+          "id": "start",
+          "label": "start",
+          "initial_tokens": 1
+        },
+        {
+          "id": "head",
+          "label": "head"
+        },
+        {
+          "id": "exit",
+          "label": "exit"
+        },
+        {
+          "id": "failure",
+          "label": "failure",
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "id": "enter",
+          "label": "enter",
+          "tau": 2
+        },
+        {
+          "id": "loop",
+          "label": "loop",
+          "tau": 3
+        },
+        {
+          "id": "leave",
+          "label": "leave",
+          "tau": 4
+        },
+        {
+          "id": "err",
+          "label": "err",
+          "tau": 0,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "loop"
+          }
+        }
+      ],
+      "arcs": [
+        {
+          "source": "start",
+          "target": "enter"
+        },
+        {
+          "source": "enter",
+          "target": "head"
+        },
+        {
+          "source": "head",
+          "target": "loop"
+        },
+        {
+          "source": "loop",
+          "target": "head"
+        },
+        {
+          "source": "head",
+          "target": "leave"
+        },
+        {
+          "source": "leave",
+          "target": "exit"
+        },
+        {
+          "source": "head",
+          "target": "err"
+        },
+        {
+          "source": "err",
+          "target": "failure"
+        }
+      ]
+    },
+    "compounds": [],
+    "foldSteps": [],
+    "calleeNets": {},
+    "expandedNodes": [],
+    "playback": {
+      "currentStep": 0,
+      "totalSteps": 0
+    },
+    "exceptionOpacity": 1
+  }
+}

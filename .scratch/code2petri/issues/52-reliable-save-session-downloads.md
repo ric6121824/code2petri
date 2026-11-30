@@ -28,3 +28,15 @@ Specification: [Phase 2.9 — Compact and Reliable Fold State Snapshots](../spec
 ### 2026-10-16 — Delivery documentation synchronized
 
 The user confirmed implementation completion. The bounded independent download lifecycle is delivered; this documentation update did not exercise Safari, Chrome, or Firefox, establish completed-file evidence, or rerun tests. Keep the recorded browser gaps and provisional root cause explicit. The [Phase 2.9 delivery record](../specs/phase-2.9-session-snapshot-optimization.md) and [grand plan](../grand_plan.md) now distinguish implemented behavior from pending acceptance.
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [I — Save Session downloads](../reviews/browser-checks/I-downloads.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-29 — Partial Section I browser results
+
+The user reported I1 passed. The browser's download-permission prompt blocked the rapid pair in I2. The example build `1dc8d06` downloaded a complete 179,928-byte snapshot in the I3 nested case, but its Open Session parser rejected the score metadata. Removing the stray null final-score field from a copy allows parsing, which isolates the I3 failure to the session round trip. Ticket 73 tracks the defect. The user later confirmed that all applicable checks passed for the small `completed.html` control and the large Pong case. I4 and I5 could not be tested on `ui.html`. The nested case and the full browser matrix keep browser acceptance open. [Section I results](../reviews/browser-checks/I-downloads.md#browser-results-2026-11-29).
+
+### 2026-11-30 — Section I browser acceptance handoff
+
+[Round 06](../reviews/phase-2.8.2-implementation-review-round-06.md) reproduces the nested Open → Save → Open failure on both viewer revisions and records the repair and browser retest.

@@ -57,3 +57,11 @@ The user noted layout/position restoration problems during Undo/Redo and Unfold.
 ### 2026-11-17 — Standalone reference replay
 
 The [question tree](../specs/phase-2.8-ticket-71-question-tree.md#additional-confirmed-defect--browser-expansion-reverses-exit-routing) records the original failure on the retained standalone artifact. Replayed the same artifact's embedded caller and callee graphs through the current generated-viewer tap handler on `fdc198b`. Expanding `t7` sends all three returns (`t7__t3`, `t7__t6`, and `t7__t8`) to `p5`, and only the explicit raise (`t7__t11`) to the caller's `p_exception_end`. The expanded callee has no disconnected exit place. This headless replay verifies the reference case; the broader rendered browser checklist remains partial. Reference SHA-256 `1188bede41bb4e47e949c098f9991620461868011d1129023edfbf2f62f3ecff`. [Retained export](../exports/GameState__edge_for_move.html).
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [G — Call expansion and caller routes](../reviews/browser-checks/G-refolding.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-18 — Dots & Boxes browser route and lifecycle evidence
+
+The user reported G2.2–G2.10 passed on the `1dc8d06` browser-expanded and backend-inlined examples. This includes checking the two distinct caller destinations, with the enclosing handler under `_edge_for_move()` and the escaping boundary under `_adjacent_boxes()`. One backend-inlined PNML snapshot was independently inspected. Browser-expanded PNML content parity still needs a corresponding artifact. The G2.5 layout finding is recorded under Ticket 71. [Section G results](../reviews/browser-checks/G-refolding.md#browser-results-2026-11-18).

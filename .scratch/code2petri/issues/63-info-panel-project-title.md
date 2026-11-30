@@ -39,3 +39,11 @@ Implementation is complete in commits `3ec9664` and `ef115ab`; human verificatio
 ### 2026-10-16 — Delivery documentation synchronized
 
 The user confirmed implementation completion. The [Phase 2.8 delivery record](../specs/phase-2.8-viewer-interactive-enhancements.md), README, and [grand plan](../grand_plan.md) now describe Project Title as implemented. No tests or browser acceptance were run for this documentation update; the unchecked verification criterion and existing results remain unchanged.
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [A — Project title](../reviews/browser-checks/A-project-title.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-18 — User browser results
+
+The user confirmed that all numbered project title walkthrough steps A1–A9 produced the expected results on the prepared `1dc8d06` candidate. Browser name/version was not supplied. This covers the visible title and identity checks, long-title rendering, cross-project opening, fold/rename/unfold continuation, and invalid-title rejection. The additional Reset/playback browser check is recorded as unavailable while those controls are hidden.
