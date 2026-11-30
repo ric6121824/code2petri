@@ -4049,6 +4049,11 @@
         const originalNet = payload.composite_net || payload.initial_net || initialNet;
         const compounds = payload.compounds || (originalNet && originalNet.compounds) || [];
         const rootCompound = compounds.find(function(compound) { return !compound.parent; }) || null;
+        const hasReductionOutcome = typeof reductionOutcome === 'string';
+        const liveNet = hasReductionOutcome && typeof currentGraphToNet === 'function'
+          ? currentGraphToNet()
+          : null;
+        const reductionWeightNet = liveNet || stepNets[totalSteps] || originalNet;
         return {
           title: payload.title || {{TITLE_JSON}},
           projectTitle: typeof activeDocument.project_title === 'string' ? activeDocument.project_title : '',
@@ -4065,16 +4070,16 @@
           originalNet: originalNet,
           compounds: compounds,
           foldSteps: foldSteps,
-          ...(typeof reductionOutcome === 'string' ||
+          ...(hasReductionOutcome ||
               (payload.final_sm !== null && payload.final_sm !== undefined)
             ? { finalSm: reductionOutcome === 'unknown' ? null : payload.final_sm }
             : {}),
           fullyReducible: payload.fully_reducible,
-          ...(typeof reductionOutcome === 'string' ? {
+          ...(hasReductionOutcome ? {
             reductionOutcome: reductionOutcome,
             incompleteReason: payload.incomplete_reason || null,
             finalSmAvailable: payload.final_sm_available === true,
-            accumulatedReductionWeight: calculateNetReductionWeight(stepNets[totalSteps] || originalNet)
+            accumulatedReductionWeight: calculateNetReductionWeight(reductionWeightNet)
           } : {}),
           calleeNets: calleeNetsMap,
           expandedNodes: Array.from(expandedNodes.entries()),

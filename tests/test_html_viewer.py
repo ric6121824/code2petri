@@ -7982,7 +7982,8 @@ console.log('PASS');
             r": \(doc\.mode === 'fold' \? 'unknown' : null\);",
         )
         self.assertIn("const retainedNet = currentGraphToNet();", html)
-        self.assertIn("calculateNetReductionWeight(stepNets[totalSteps] || originalNet)", html)
+        self.assertIn("const liveNet = hasReductionOutcome && typeof currentGraphToNet === 'function'", html)
+        self.assertIn("calculateNetReductionWeight(reductionWeightNet)", html)
         self.assertIn('id="btn-open-session"', html)
         self.assertIn('id="input-open-session" type="file" accept=".json,application/json"', html)
         self.assertIn("restoreFoldStateSnapshot(parseFoldStateSnapshot(reader.result))", html)
@@ -8790,7 +8791,19 @@ console.log('PASS');
         component_unfold = re.search(
             r"function performComponentLocalUnfold\(node\) \{.*?(?=\n\n      function handleRightClickUnfold)", html, re.S
         )
-        for extracted in [context_function, save_handler, restore_function, open_handler, component_unfold]:
+        current_graph_to_net = re.search(
+            r"function currentGraphToNet\(\) \{.*?(?=\n      function buildCurrentGraphWithExpandedCall)", html, re.S
+        )
+        calculate_weight = re.search(
+            r"function calculateNetReductionWeight\(net\) \{.*?(?=\n\n      function updateScoreBadge)", html, re.S
+        )
+        update_score_badge = re.search(
+            r"function updateScoreBadge\(net\) \{.*?(?=\n      const viewerSearchInput)", html, re.S
+        )
+        for extracted in [
+            context_function, save_handler, restore_function, open_handler, component_unfold,
+            current_graph_to_net, calculate_weight, update_score_badge
+        ]:
             self.assertIsNotNone(extracted)
 
         script = r"""
@@ -8821,7 +8834,12 @@ let isFoldMode = false;
 const calleeNetsMap = {};
 const expandedNodes = new Map();
 const foldControls = { style: {} };
-const badgeSm = { style: {} };
+const badgeSm = { style: {}, classList: { add() {}, remove() {} } };
+const labelSm = { textContent: '', style: {} };
+const valSm = { textContent: '', style: {} };
+const analysisStatus = { textContent: '', title: '', style: {} };
+const labelAccumulated = { textContent: '', style: {} };
+const valAccumulated = { textContent: '', style: {} };
 const infoTitle = { textContent: '' };
 const infoDesc = { textContent: '' };
 let historyClearCount = 0;
@@ -8871,20 +8889,19 @@ function setActiveDocumentMetadata(value) { activeDocument = value; }
 function setDockedSidebarVisible(value) { dockedSidebarVisible = value; }
 function refreshCompoundDepthPresentation() {}
 function updateUI() {}
-function updateScoreBadge() {}
 function closeInspector() {}
 function updateFoldableHighlights() {}
 function updateBatchPlaceFoldControls() {}
 function clearViewerSearch() {}
 function renderGraphElements(elements) { cy.elements().remove(); cy.add(elements); }
-function calculateNetReductionWeight(net) {
-  return (net.transitions || []).reduce((sum, transition) => sum + Number(transition.tau || 1), 0);
-}
+__CALCULATE_NET_REDUCTION_WEIGHT__
 __CONTEXT_FUNCTION__
 __SAVE_HANDLER__
 __RESTORE_FUNCTION__
 __OPEN_HANDLER__
 __COMPONENT_UNFOLD__
+__CURRENT_GRAPH_TO_NET__
+__UPDATE_SCORE_BADGE__
 function openBytes(bytes, filename) {
   inputOpenSession.files = [{ name: filename, content: bytes }];
   inputOpenSession.value = filename;
@@ -8956,21 +8973,57 @@ const restoredCall = cy.getElementById('t8');
 if (!restoredCall.length || restoredCall.data('function_restoration').elements.length !== 12) {
   throw new Error('Recovered session lost retained level0() state');
 }
-const unfoldResult = performComponentLocalUnfold(restoredCall);
+const incompleteSession = JSON.parse(browserDownload);
+const priorAccumulatedWeight = calculateNetReductionWeight(currentGraphToNet());
+incompleteSession.document.reductionOutcome = 'incomplete';
+incompleteSession.document.finalSm = null;
+incompleteSession.document.finalSmAvailable = false;
+incompleteSession.document.accumulatedReductionWeight = priorAccumulatedWeight;
+incompleteSession.document.incompleteReason = 'The retained graph has unresolved exits.';
+openBytes(JSON.stringify(incompleteSession), 'incomplete-session.json');
+if (reductionOutcome !== 'incomplete' || valAccumulated.textContent !== priorAccumulatedWeight.toFixed(1)) {
+  throw new Error('Incomplete session did not restore its accumulated-weight display');
+}
+const incompleteCall = cy.getElementById('t8');
+if (!incompleteCall.length) throw new Error('Incomplete session lost the retained level0() component');
+const retainedFunction = JSON.parse(JSON.stringify(incompleteCall.data('function_restoration')));
+const retainedTransition = retainedFunction.elements.find(element => element.group === 'nodes' &&
+  (String(element.classes || '').includes('transition') || element.data.type === 'Transition'));
+if (!retainedTransition) throw new Error('Incomplete fixture has no retained transition to unfold');
+retainedTransition.data.tau = 7;
+incompleteCall.data('function_restoration', retainedFunction);
+const unfoldResult = performComponentLocalUnfold(incompleteCall);
 if (!unfoldResult || !unfoldResult.success || cy.getElementById('t8').length ||
     !cy.getElementById('compound_level0').length || !cy.getElementById('inline_level0__compound_level1').length) {
   throw new Error('Component-Local Unfold of level0() failed after recovery');
 }
 assertViewport(0.45, 280, 40, 'Component-Local Unfold after recovery');
+const liveAccumulatedWeight = calculateNetReductionWeight(currentGraphToNet());
+const playbackAccumulatedWeight = calculateNetReductionWeight(stepNets[totalSteps] || originalNet);
+if (liveAccumulatedWeight === playbackAccumulatedWeight) {
+  throw new Error('Local unfold fixture did not diverge from the playback graph weight');
+}
+if (Number(valAccumulated.textContent) !== liveAccumulatedWeight) {
+  throw new Error('Accumulated-weight display did not follow the live graph after unfold');
+}
 const expandedGraph = graphSignature();
 const secondDownload = JSON.parse(saveBytes());
-assertNoScoreMetadata(secondDownload.document, 'Second save');
+if (secondDownload.document.reductionOutcome !== 'incomplete' ||
+    secondDownload.document.accumulatedReductionWeight !== liveAccumulatedWeight) {
+  throw new Error('Saved accumulated weight did not match the live graph after unfold');
+}
 openBytes(JSON.stringify(secondDownload), 'continued-session.json');
 if (graphSignature() !== expandedGraph || cy.elements().length !== 50) {
   throw new Error('Second Open lost the continued nested edit');
 }
+const reopenedLiveWeight = calculateNetReductionWeight(currentGraphToNet());
+if (reopenedLiveWeight !== liveAccumulatedWeight ||
+    Number(valAccumulated.textContent) !== reopenedLiveWeight ||
+    secondDownload.document.accumulatedReductionWeight !== reopenedLiveWeight) {
+  throw new Error('Reopened accumulated weight or display did not match the live graph');
+}
 assertViewport(0.45, 280, 40, 'Second Open after continued edit');
-if (shownErrors.length !== 1 || historyClearCount !== clearsBeforeRejectedOpen + 3) {
+if (shownErrors.length !== 1 || historyClearCount !== clearsBeforeRejectedOpen + 4) {
   throw new Error('Successful Open Session lifecycle did not clear history exactly once per open');
 }
 console.log('PASS');
@@ -8980,6 +9033,9 @@ console.log('PASS');
         script = script.replace("__RESTORE_FUNCTION__", restore_function.group(0))
         script = script.replace("__OPEN_HANDLER__", open_handler.group(0))
         script = script.replace("__COMPONENT_UNFOLD__", component_unfold.group(0))
+        script = script.replace("__CURRENT_GRAPH_TO_NET__", current_graph_to_net.group(0))
+        script = script.replace("__CALCULATE_NET_REDUCTION_WEIGHT__", calculate_weight.group(0))
+        script = script.replace("__UPDATE_SCORE_BADGE__", update_score_badge.group(0))
         proc = _run_node_script(script)
         self.assertEqual(proc.returncode, 0, f"Nested session lifecycle failed: {proc.stderr}")
         self.assertIn("PASS", proc.stdout)
