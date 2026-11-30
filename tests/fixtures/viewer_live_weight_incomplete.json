@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "snapshotType": "code2petri-fold-state",
+  "elements": [
+    {
+      "group": "nodes",
+      "data": {
+        "id": "p0",
+        "type": "Place",
+        "label": "entry"
+      },
+      "classes": "place",
+      "position": { "x": 0, "y": 0 }
+    },
+    {
+      "group": "nodes",
+      "data": {
+        "id": "t_component",
+        "type": "Opaque Transition",
+        "label": "nested()",
+        "tau": 1,
+        "is_opaque": true,
+        "function_restoration": {
+          "version": 1,
+          "elements": [
+            {
+              "group": "nodes",
+              "data": {
+                "id": "t_inner",
+                "type": "Transition",
+                "label": "inner operation",
+                "tau": 7
+              },
+              "classes": "transition",
+              "position": { "x": 100, "y": 0 }
+            },
+            {
+              "group": "edges",
+              "data": { "id": "a_inner_in", "source": "p0", "target": "t_inner" },
+              "classes": "arc"
+            },
+            {
+              "group": "edges",
+              "data": { "id": "a_inner_out", "source": "t_inner", "target": "p1" },
+              "classes": "arc"
+            }
+          ],
+          "removeNodeIds": ["t_component"],
+          "expandedNodes": []
+        }
+      },
+      "classes": "transition opaque collapsed-compound",
+      "position": { "x": 100, "y": 0 }
+    },
+    {
+      "group": "nodes",
+      "data": {
+        "id": "p1",
+        "type": "Place",
+        "label": "exit"
+      },
+      "classes": "place",
+      "position": { "x": 200, "y": 0 }
+    },
+    {
+      "group": "edges",
+      "data": { "id": "a_in", "source": "p0", "target": "t_component" },
+      "classes": "arc"
+    },
+    {
+      "group": "edges",
+      "data": { "id": "a_out", "source": "t_component", "target": "p1" },
+      "classes": "arc"
+    }
+  ],
+  "engine": {
+    "stepCounter": 0,
+    "cfg": {},
+    "rememberedCustomNames": []
+  },
+  "viewport": {
+    "zoom": 1,
+    "pan": { "x": 0, "y": 0 }
+  },
+  "document": {
+    "title": "Live Weight Fixture",
+    "projectTitle": "",
+    "sidebarVisible": true,
+    "sourceFile": "",
+    "filename": "live_weight_fixture.py",
+    "functionName": "run",
+    "returnMetadata": null,
+    "mode": "composite",
+    "originalNet": {
+      "places": [
+        { "id": "p0", "label": "entry" },
+        { "id": "p1", "label": "exit" }
+      ],
+      "transitions": [
+        { "id": "t_component", "label": "nested()", "metadata": { "tau": 1 } }
+      ],
+      "arcs": [
+        { "id": "a_in", "source": "p0", "target": "t_component", "weight": 1 },
+        { "id": "a_out", "source": "t_component", "target": "p1", "weight": 1 }
+      ],
+      "compounds": []
+    },
+    "compounds": [],
+    "foldSteps": [],
+    "finalSm": null,
+    "fullyReducible": false,
+    "reductionOutcome": "incomplete",
+    "finalSmAvailable": false,
+    "accumulatedReductionWeight": 1,
+    "incompleteReason": "The retained component can unfold to a different live weight.",
+    "calleeNets": {},
+    "expandedNodes": [],
+    "playback": { "currentStep": 0, "totalSteps": 0 }
+  }
+}

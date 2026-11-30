@@ -48,4 +48,8 @@ The candidate's save guard treated `undefined !== null` as an existing Reduction
 
 The regenerated build is [`ui.html`](../../exports/browser-checks/07d5eb486870b2a511d6ecb1203a1f9465a3d896/ui.html), 1,394,534 bytes, SHA-256 `990188b43acee836ba1e472969bd61e6ca951042bc57896af9d4344029e924e9`. Open this build for the repeat I1–I5 nested-session check. **Rendered browser acceptance remains pending**; no browser pass is claimed for this candidate.
 
+## Round 07 live-weight candidate, 2026-11-30
+
+The stale accumulated-weight fix is preserved in [`ui.html`](../../exports/browser-checks/0cc4ec8deaa98def4e9cc064a74c6b0ba2ad9799/ui.html) with the compact [`incomplete-local-unfold.json`](../../exports/browser-checks/0cc4ec8deaa98def4e9cc064a74c6b0ba2ad9799/incomplete-local-unfold.json) reproduction. It starts at 1.0; after right-clicking `nested()` to unfold its retained inner transition, the live weight should be 7.0. Save, reopen, and check that the graph and displayed weight remain 7.0. The browser/version and results have not yet been reported for this candidate; acceptance remains pending.
+
 [Back to the section list](README.md)
