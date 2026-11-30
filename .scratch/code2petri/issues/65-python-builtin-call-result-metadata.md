@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-human
+**Status:** resolved
 
 **Implementation:** complete (`3d54cbb`; validation follow-ups in `96b6fb5`; imported-alias rebinding fix in `1885e61`).
 
-**Verification:** Browser steps C1–C7 passed. Call-resolution independence and offline metadata restoration are verified. Remaining validation and invariance details stay in the unchecked criteria below.
+**Verification:** Complete. Browser steps C1–C7, the built-in metadata suite, and the comparison with a legacy snapshot without call-result records passed. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).
 
 - [x] Support a documented static normal-result catalog for range→range, len→int, str→str, int→int, float→float, bool→bool, list→list, tuple→tuple, dict→dict, and set→set. Range denotes Python's immutable integer sequence. Claims describe the result if a call completes normally, not guaranteed execution, argument validity, inferred element types, or evaluated values. Never execute/import the analyzed application or invoke its callables to obtain evidence.
 - [x] Recognize unshadowed bare catalog names, explicit imports from builtins with optional imported-name aliases, and qualified calls through an explicit builtins module import with optional module aliases. Derive identity from supported lexical bindings and actual import targets, not alias spelling. Rebinding, parameter/local/global shadowing, conflicting imports/project definitions, wildcard imports, writes to catalog attributes through a recognized builtins module binding, unsupported writes/control flow, or dynamic uncertainty must not inherit a catalog contract. Assignment-created callable aliases and alias chains are deferred.
@@ -18,9 +18,9 @@
 - [x] Reuse recognized built-in contracts in directly returned calls and the existing supported expressions, assignments, reassignments, and copies. A direct returned range call and a returned local assigned that call can infer range. Keep known outer and unknown inner calls independent, and keep unknown outer calls unknown despite known inner calls. Preserve conservative invalidation, incomplete coverage, declaration/inference distinctions, and async/generator result roles; arbitrary project-callee propagation is outside this slice.
 - [x] Known contract evidence remains independent of project-source Call Site resolution. It must not set source resolution to true, create a fake target source file or function definition, make a built-in call expandable, or change existing resolution color/behavior. Preserve constructor-only Variable Bindings and existing call resolution; the new binding analysis serves result evidence only.
 - [x] Retain optional metadata and correct occurrence associations in generated HTML, public net JSON, cloned/composite nets, and version-1 Fold State Snapshots. Renaming, supported folding, and Component-Local Unfold preserve/restore evidence without fabricating a contract for arbitrary multi-function components. Save/open inspection is offline and uses stored evidence, without reevaluating expression strings, rereading source, or applying a new catalog to old labels.
-- [ ] Validate recognized new metadata structures, states/reasons, and associations before replacing active session state; malformed data preserves the current graph/document/viewport. Old snapshots remain compatible and explain missing evidence honestly. Keep detached capture and compact history, with shared records/references rather than repeated whole catalogs or full source/AST payloads at nested restoration levels.
-- [ ] Verify the complete behavior through the existing source-to-generated-viewer/session seam. Include all ten contracts, bare/imported/qualified/module-alias forms, alias rebinding and shadowing, unsupported forms/custom types, multiple/repeated/nested calls, the create_board list/range distinction, direct returns/locals, known outer/unknown inner and the reverse, incomplete coverage, and specific unknown reasons. Inspect production panel output and public metadata, then save/open/continue-fold/local-unfold using self-contained fixtures; cover active-document replacement, old/malformed snapshots, and compactness. No application execution or private-helper/string-pattern assertions substitute for observable evidence.
-- [ ] Keep graph identities/topology, tokens, fold eligibility/results, component history/names, Transition Weight, Component Penalty, Structuredness Metric, Project Title, sidebar visibility, and viewport behavior unchanged. Other libraries/languages, assignment aliases, and custom-type/type-alias resolution are To-do roadmap items rather than blockers or hidden scope in this ticket.
+- [x] Validate recognized new metadata structures, states/reasons, and associations before replacing active session state; malformed data preserves the current graph/document/viewport. Old snapshots remain compatible and explain missing evidence honestly. Keep detached capture and compact history, with shared records/references rather than repeated whole catalogs or full source/AST payloads at nested restoration levels.
+- [x] Verify the complete behavior through the existing source-to-generated-viewer/session seam. Include all ten contracts, bare/imported/qualified/module-alias forms, alias rebinding and shadowing, unsupported forms/custom types, multiple/repeated/nested calls, the create_board list/range distinction, direct returns/locals, known outer/unknown inner and the reverse, incomplete coverage, and specific unknown reasons. Inspect production panel output and public metadata, then save/open/continue-fold/local-unfold using self-contained fixtures; cover active-document replacement, old/malformed snapshots, and compactness. No application execution or private-helper/string-pattern assertions substitute for observable evidence.
+- [x] Keep graph identities/topology, tokens, fold eligibility/results, component history/names, Transition Weight, Component Penalty, Structuredness Metric, Project Title, sidebar visibility, and viewport behavior unchanged. Other libraries/languages, assignment aliases, and custom-type/type-alias resolution are To-do roadmap items rather than blockers or hidden scope in this ticket.
 
 ## Context
 
@@ -63,3 +63,7 @@ Follow [C — Call result information](../reviews/browser-checks/C-call-results.
 ### 2026-11-18 — User browser results
 
 The user confirmed that all walkthrough steps C1–C7 passed on the prepared hardening candidate. The call-result panel checks, both create_board occurrences, known/unknown call examples, and offline fold/rename/save/reopen/unfold steps produced the expected results. The invalid call-result session was rejected. Browser name/version was not supplied.
+
+### 2026-11-30 — Closeout
+
+The focused closeout run passed all 77 tests. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).

@@ -33,3 +33,7 @@ Published after the user approved the four-ticket breakdown and blocking edges. 
 ### 2026-11-18 — Browser walkthrough
 
 Follow [J — Exception opacity](../reviews/browser-checks/J-exception-opacity.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-30 — Deferred dimming decision
+
+Revisit whether to dim only exception paths that lead to an unhandled exceptional ending after the follow-up investigation into folding `except_entry`. The current escaping-branch rule remains the acceptance baseline. [Investigation scope](./76-sequence-folds-with-exception-outcomes.md).

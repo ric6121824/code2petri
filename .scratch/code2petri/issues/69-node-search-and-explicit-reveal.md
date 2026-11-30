@@ -58,3 +58,7 @@ The earlier F1–F8 pass remains recorded for the smaller guide fixture. This re
 In Section L on `1dc8d06`, the user reported that clicking some places leaves the inspector showing the previously inspected node. Clicking eligible places folds them, which prevents the user from inspecting their IDs without changing the graph. The user also could not select the handler places to rename them in L5. The generated viewer's place-click handler attempts a fold and returns, while exception-refusal handling may open the inspector. The resulting behavior depends on the place and can leave earlier information visible. Investigate reliable place inspection and a way to select a place separately from folding. Verify the intended rename support before promising the L5 rename workflow.
 
 The backend-inlined node IDs remain clipped in the inspector, though hovering reveals them. The user requests a way to copy an ID by clicking it. [Section L report](../reviews/browser-checks/L-distinct-and-nested-exceptions.md).
+
+### 2026-11-30 — Place selection and folding
+
+A single click selects and inspects a place. A separate explicit fold action runs the eligible reduction. The inspection shows the selected place and its ID, whether or not a fold is available. The **Fold** button belongs in the inspector. With the sidebar hidden, reveal the inspector to use the action.

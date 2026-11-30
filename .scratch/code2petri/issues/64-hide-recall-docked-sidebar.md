@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-human
+**Status:** resolved
 
 **Implementation:** complete (`2e0db87`, subsequent sidebar fix in `a500c13`).
 
-**Verification:** actual browser geometry, pointer/keyboard interaction, and full session acceptance remain pending as recorded below.
+**Verification:** Complete. Browser steps B1–B10, all three sidebar tests, and the production Reset replay passed. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).
 
 - [x] When shown, place a small hide/recall tab near the top of the sidebar's left boundary. When hidden, retain it near the top of the graph's far-right edge at the same height. Use a right-pointing chevron to hide and a left-pointing chevron to recall, descriptive Hide Sidebar / Show Sidebar tooltips and accessible labels/state, keyboard activation, and visible focus. The tab must remain usable regardless of inspector scrolling and must not be clipped off-screen. It replaces the proposed toolbar toggle.
 - [x] Hiding removes the entire sidebar from layout and returns its full width to the graph, leaving only the small recall tab. Showing restores the existing docked width and light-theme layout. Both transitions are immediate: no slide, fade, or width animation. The existing clear-inspection control retains its separate action.
@@ -18,7 +18,7 @@
 - [x] New viewers default to shown. Save Session records optional shown/hidden viewing metadata in the existing version-1 Fold State Snapshot, without mutating the current session. Open Session restores the incoming visibility even when the host viewer has the opposite state. Older valid snapshots without it default to shown; Reset preserves the current visibility choice.
 - [x] Validate recognized visibility metadata as a boolean before replacing active state. Invalid additions leave the graph, document identity, sidebar state, and camera unchanged. Establish the restored sidebar layout/canvas dimensions before restoring camera zoom/pan. Preserve existing compact, offline capture/open and fold-continuation contracts.
 - [x] Hiding moves keyboard focus to the tab if it would otherwise remain in invisible sidebar contents. Hidden sidebar controls are not keyboard-focusable; recalling allows normal keyboard access to the inspector. The tab remains operable in both states without a pointer.
-- [ ] Verify through actual generated-viewer interactions and production save/open: near-top edge placement, canvas width reclaim/restore, no animation, pointer and keyboard operation, repeated toggles, unchanged positions/zoom/pan, hidden inspection/selection/clear/action flows, same-node drafts and node replacement, shown/hidden session round trips into opposite-state viewers, old snapshots, Reset, and malformed-state rejection. Browser geometry/rendering checks establish spatial behavior; headless logic or source-string matching alone is insufficient. Use self-contained source/net fixtures and existing inspector/session seams.
+- [x] Verify through actual generated-viewer interactions and production save/open: near-top edge placement, canvas width reclaim/restore, no animation, pointer and keyboard operation, repeated toggles, unchanged positions/zoom/pan, hidden inspection/selection/clear/action flows, same-node drafts and node replacement, shown/hidden session round trips into opposite-state viewers, old snapshots, Reset, and malformed-state rejection. Browser geometry/rendering checks establish spatial behavior; headless logic or source-string matching alone is insufficient. Use self-contained source/net fixtures and existing inspector/session seams.
 - [x] Preserve graph/document and function identities, Project Title, return metadata, tokens, Call Site resolution, fold eligibility/results, weights/Structuredness Metric, component names/history, and unrelated controls. Sidebar actions operate normally when recalled. This ticket is independent of the Project Title and called-function folding follow-ups.
 
 ## Context
@@ -54,3 +54,7 @@ Follow [B — Hide and show the sidebar](../reviews/browser-checks/B-sidebar.md)
 ### 2026-11-18 — User browser results
 
 The user confirmed that all numbered sidebar walkthrough steps B1–B10 produced the expected results on the prepared `1dc8d06` candidate. Browser name/version was not supplied. This covers rendered layout, pointer and keyboard interaction, drafts, inspection while hidden, shown/hidden session round trips, legacy/default visibility, and malformed-state rejection. Reset is expected to preserve the current shown/hidden choice, but its browser check is recorded as unavailable because the viewer hides that control.
+
+### 2026-11-30 — Closeout
+
+Corrected the Save Session test setup to supply an outcome-free composite session and verify both visibility values through JSON serialization and parsing. The focused closeout run passed all 77 tests. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).

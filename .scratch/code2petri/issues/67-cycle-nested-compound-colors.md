@@ -4,22 +4,22 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-human
+**Status:** resolved
 
 **Implementation:** complete (`3d54cbb`; shared depth helper in `96b6fb5`, harness follow-up in `6c37849`).
 
-**Verification:** Browser steps D1–D7 passed, including rendered colors, legacy-session opening, local unfold, and session continuation. The remaining lifecycle and state/history invariance details stay in the unchecked criteria below.
+**Verification:** Complete. Browser steps D1–D7, depth regressions, and the legacy restoration, Playback, and Reset replays passed. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).
 
 - [x] Use the existing green, blue, and purple palette cyclically: depth zero green, one blue, two purple, three green, four blue, five purple, and repeat at arbitrary depth. Siblings at the same depth share a color.
 - [x] Derive presentation from the active compound parent hierarchy and use depth modulo three only for palette selection. Do not clamp or overwrite semantic depth, change ownership, or restart depth-dependent padding.
 - [x] Apply coherent expanded background, border, and label/text-background styling in the existing light theme. Parent and child differ visually; deeper expanded compounds never use the orange palette slot.
 - [x] Preserve ordinary unresolved-call transitions' orange styling and all type-specific reduction affordances. Fully collapsed compounds retain the existing brown/gold override independent of their depth.
-- [ ] Apply the same convention at fresh generated-viewer boot, runtime expansion, Component-Local Unfold, Reset, playback, and Open Session.
-- [ ] On opening older compatible sessions, recompute active presentation from hierarchy rather than trusting legacy clamped color classes. Local unfolding must likewise normalize restored compounds. No source access or session schema migration is required.
-- [ ] Styling does not mutate unopened snapshot input, detached captures, or stored restoration history, and does not change graph topology, parent/depth metadata, nested padding, tokens, names, fold eligibility/actions, component weights/SM, or viewport.
+- [x] Apply the same convention at fresh generated-viewer boot, runtime expansion, Component-Local Unfold, Reset, playback, and Open Session.
+- [x] On opening older compatible sessions, recompute active presentation from hierarchy rather than trusting legacy clamped color classes. Local unfolding must likewise normalize restored compounds. No source access or session schema migration is required.
+- [x] Styling does not mutate unopened snapshot input, detached captures, or stored restoration history, and does not change graph topology, parent/depth metadata, nested padding, tokens, names, fold eligibility/actions, component weights/SM, or viewport.
 - [x] Verify actual rendered colors and readable labels in the generated browser viewer at depths zero through at least eight, including equal-depth siblings, distinct parent/child pairs, collapsed overrides, and unresolved orange transitions. CSS string matching alone is insufficient.
 - [x] Cover the Dots & Boxes shape where depth-four GameState._coerce_direction() and depth-three GameState._edge_for_move() formerly shared orange, using a self-contained fixture rather than the user's export path.
-- [ ] Cover an older snapshot with a legacy depth-three class on a deeper compound, local unfold restoring old classes, runtime expansion, Reset/playback, and save/open continuation; assert canonical active colors and preserved analysis/session state.
+- [x] Cover an older snapshot with a legacy depth-three class on a deeper compound, local unfold restoring old classes, runtime expansion, Reset/playback, and save/open continuation; assert canonical active colors and preserved analysis/session state.
 
 ## Context and decisions
 
@@ -56,3 +56,7 @@ Follow [D — Nested colors](../reviews/browser-checks/D-colors.md) for the numb
 ### 2026-11-18 — User browser results
 
 The user confirmed that all walkthrough steps D1–D7 passed on the prepared hardening candidate. Rendered depth-zero-through-eight colors, sibling consistency, gold and orange controls, legacy-session opening, local unfold, save/reopen continuation, and the Dots & Boxes adjacent-depth example produced the expected results. Browser name/version was not supplied.
+
+### 2026-11-30 — Closeout
+
+The focused closeout run passed all 77 tests. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).

@@ -51,3 +51,7 @@ The user reported completing L1–L7 on the `1dc8d06` examples. The report marks
 The user reported completing the PNML actions. The report does not identify corresponding exports or matching sessions for independent comparison of all destinations, arc weights, and live accumulated weight. Keep those comparisons and the wider production-action verification open. Browser name and version were not recorded.
 
 The report also requests a separate place-selection action, copyable long node IDs, and a consistent explicit action for folding expanded calls. These interface findings are tracked in Tickets 69 and 71. The user asked to discuss the call-folding interaction later.
+
+### 2026-11-30 — Deferred exception naming improvements
+
+Keep handler-place renaming and carrying generated exception-summary names into a fresh refold as optional quality-of-life ideas. The user deferred both from the current handoff. Treat the unavailable rename action in L5 as deferred and retain the independent check that both routes and destinations survive folding and unfolding.

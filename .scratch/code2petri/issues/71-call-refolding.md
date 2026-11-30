@@ -105,3 +105,7 @@ Reproduce the G2.3/G2.5 comparison in both viewers. Check the restored node posi
 ### 2026-11-30 — Call-folding interaction for later discussion
 
 The user observed that clicking the background of a browser-expanded function immediately collapses it, while a backend-inlined function uses the explicit **Fold Entire Function** button and becomes a gold call. The user would like a consistent explicit interaction and asked to discuss the design later. Preserve this as an open design question until that discussion establishes the desired behavior for each path. [Section L report](../reviews/browser-checks/L-distinct-and-nested-exceptions.md).
+
+### 2026-11-30 — Resolved call appearance after Fold Entire Function
+
+In both the browser-expanded and backend-inlined viewers, **Fold Entire Function** should return the expanded occurrence to an ordinary resolved call in appearance. Resolved calls use the hierarchy color cycle green → blue → purple → green, starting at the outermost level. Clicking that resolved call again restores the exact diagram from just before **Fold Entire Function**, including prior manual folds and positions. Remove the separate **Collapse Expansion** action. Clicking the expanded box inspects it in either expansion path. [Round 08 handoff](../reviews/phase-2.8.2-implementation-review-round-08.md).

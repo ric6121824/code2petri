@@ -111,7 +111,7 @@ The process of executing structural folds (e.g., Single-Place Contractions) nati
 _Avoid_: Client-side folding, JS reduction
 
 **Place-Centric Fold Trigger**:
-The interaction paradigm where a user explicitly selects a single Place node to initiate a Live Fold Reduction on its immediate structural environment, ensuring fine-grained step-by-step graph simplification.
+An explicit action that applies an eligible Live Fold Reduction at a selected Place.
 _Avoid_: Node clicking, manual reduction
 
 **Collapsed Compound State**:

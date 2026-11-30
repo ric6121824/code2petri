@@ -48,3 +48,7 @@ After the two Sequence folds, `p3` has no ordinary exit transition. This is the 
 The user would like to explore making the `except_entry` place foldable after the loop's operations have been summarized in the saved demonstration. In [demo_session_save-2.json](../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/user-sessions/demo_session_save-2.json), the loop head `p3` leads either back through the normal loop or through the exception alternative to `p4` (`except_entry`), then the `except RuntimeError; pass` handler to normal `end`.
 
 A possible further reduction could combine the exception alternative and handler into a branch from `p3` to `end`. Validate whether that operation is justified and how it would preserve the competing loop path, handled-exception meaning, all failure origins, local unfolding, and the handler's accumulated contribution. The current `1dc8d06` engine protects the incoming exception alternative and offers no fold at `p4` at either opacity. Record this as a follow-on idea for design and validation. The agreed K folds keep the handler outside their consumed region. This note does not change those acceptance criteria or assign new implementation work.
+
+### 2026-11-30 — Follow-up scope for folding `except_entry`
+
+The proposed `except_entry` fold belongs to a follow-up design investigation. The current handoff covers the existing K fold workflow. Revisit the dimming decision after this investigation.

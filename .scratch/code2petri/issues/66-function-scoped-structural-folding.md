@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 **Implementation:** complete (`3d54cbb`; scoped-candidate/containment fix in `96b6fb5`; fused-boundary loop follow-up recorded below).
 
@@ -106,3 +106,7 @@ The browser results were already recorded on November 16. A exercised the intern
 - **Session and nested unfold.** B covers the browser workflow. The fused-loop regression compares the restored graph against the original, including weighted arcs and hierarchy. The nested Choice and snapshot round-trip tests cover continuation after reopening, nested local unfold, and preservation of a user-assigned component name. [Fused loop](../../../tests/test_html_viewer.py#L7364), [nested Choice](../../../tests/test_html_viewer.py#L6357), [snapshot round trip](../../../tests/test_html_viewer.py#L8091).
 
 The focused run passed 82 tests across `TestFoldEntireFunction`, `TestCalledFunctionChoiceBoundary`, `TestBatchPlaceFold`, `tests.test_viewer_action_history`, the snapshot round-trip test, and `tests.test_inline_expansion`. The broader run of 93 tests had one pre-existing failure in `test_generated_viewer_wires_offline_open_without_relayout`. Its exact-text assertion expects the earlier saved-score status expression and fails with the committed test and viewer at `fdc198b` as well. The acceptance evidence above completes Ticket 66's checklist.
+
+### 2026-11-30 — Closeout
+
+The completed checklist and recorded browser acceptance were confirmed by the focused production-action rerun. The focused closeout run passed all 77 tests. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).

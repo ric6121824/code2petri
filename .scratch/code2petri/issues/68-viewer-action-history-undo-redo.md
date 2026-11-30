@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-human
+**Status:** resolved
 
 - [x] Cover individual elementary/structural folds, Batch Place Fold, Fold-Entire-Function, Component-Local Unfold, committed renames, completed node moves, Reset, precomputed fold-step changes, and function-call expansion/collapse. Save/export, search typing/highlighting, selection, inspection, sidebar visibility, pan, and zoom do not add entries.
 - [x] Record one gesture as one entry, including every internal reduction in a batch/function fold and every moved descendant or selected node in a completed compound/group drag. Expose the same boundary for Ticket 69 to group its entire multi-level Reveal. Uncommitted typing and unchanged/cancelled drags create no entry.
@@ -43,3 +43,7 @@ Follow [E — Undo and Redo](../reviews/browser-checks/E-undo-redo.md) for the n
 ### 2026-11-18 — User browser results
 
 The user confirmed that all walkthrough steps E1–E9 passed on the prepared hardening candidate. Toolbar availability, one-action Undo/Redo, pointer/group dragging, text-field and graph shortcuts, surviving drafts, sidebar/view preferences, branching, and save/reopen history behavior produced the expected results. Browser name/version was not supplied.
+
+### 2026-11-30 — Closeout
+
+The completed checklist and browser steps E1–E9 were confirmed by the focused Viewer Action History rerun. The focused closeout run passed all 77 tests. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).

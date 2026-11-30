@@ -17,8 +17,10 @@ Your earlier Ticket 66 A/B/C results are already recorded. The sections below co
 | [I](I-downloads.md) | 52 | Completed downloads in each available browser | Small and Pong cases passed. For the nested case, I1 passed, I2 has no recorded pass, I3 failed, and I4–I5 were untested. |
 | [J](J-exception-opacity.md) | 75 | Dim and show exception paths | Ready on the hardening candidate |
 | [K](K-sequence-exceptions.md) | 76 | Click `p5` and `p6` in the saved example | K1–K11 reported passed. Saved loop and handler verified. |
-| [L](L-distinct-and-nested-exceptions.md) | 77 | Different handlers and both `_coerce_direction()` contexts | User tested L1–L7. Handler-place renaming and independent export inspection remain open. |
+| [L](L-distinct-and-nested-exceptions.md) | 77 | Different handlers and both `_coerce_direction()` contexts | User tested L1–L7. Handler-place renaming is deferred. Independent export inspection remains open. |
 | [M](M-other-exception-folds.md) | 78 | Choices, loops, and structural folds with exception paths | M1–M9 reported passed. Marked Graph discoverability and independent export checks remain open. |
+
+The [Round 08 handoff](../phase-2.8.2-implementation-review-round-08.md) records the approved call and place interactions for the next build. The steps below describe the older browser candidate.
 
 ## Before starting
 
@@ -39,3 +41,18 @@ The agent reviewing your results should check exact arc weights, token behavior,
 For the reviewing agent, the internal Reset and playback handlers need automated coverage because their controls are hidden in this viewer. The user-facing steps use browser refresh whenever a fresh start is needed.
 
 Ticket 71's final scoring research is deferred. A browser pass confirms the stated behavior and score availability, while that research remains open. Ticket 73's original invalid-fallback snapshot still fails to open, as already recorded in that ticket.
+
+## Closeout check for Tickets 63–68
+
+Tickets 63–68 are resolved. The closeout run passed all 77 focused tests, and the supplemental replays passed again on `14a50ea`. A1–E9 refer to the recorded browser results for the `1dc8d06` examples. Ticket 66 has its own A/B/C results in the issue. The supplemental replays below used the current viewer in the checkout at `216fdf9`, including the in-progress Session Open/Save changes. They drove production viewer handlers with headless Cytoscape and a simulated inspector. Visual and keyboard observations come from the recorded browser walkthroughs.
+
+| Ticket | Evidence for the remaining checklist |
+| --- | --- |
+| [63 — Project Title](../../issues/63-info-panel-project-title.md) | A1–A9 and all five project-title tests passed. The tests cover CLI/API output, batch titles, and session identity. In a supplemental replay, opening another project's snapshot updated the title, which persisted through playback forward, playback backward, and Reset. |
+| [64 — Docked Sidebar](../../issues/64-hide-recall-docked-sidebar.md) | B1–B10 passed. The supplemental replay showed that both hidden and shown states survive Reset and are captured by Save Session. All three sidebar tests pass. The corrected Save Session test uses the production state for a composite graph without a Reduction Outcome and verifies both visibility settings through the saved JSON. |
+| [65 — Python built-in call results](../../issues/65-python-builtin-call-result-metadata.md) | C1–C7 and all ten built-in result tests passed, including invalid records, alias rebinding, shadowing, and per-occurrence identities. A temporary older-session copy with the call-result records removed opened with no fabricated call evidence. The same fold, rename, Undo/Redo, save, reopen, and local unfold produced identical graph and engine state, score, and view with and without those records. The detached snapshot stayed unchanged during edits, and the saved JSON carried no duplicate restoration alias, copied builtin catalog, or source/AST fields. |
+| [66 — Function-scoped structural folding](../../issues/66-function-scoped-structural-folding.md) | All acceptance boxes are already checked. The focused rerun passed, including the saved function unfold that restores an orange unresolved call. The separate follow-ups about Call Refolding and exception scores stay with Tickets 71–73. |
+| [67 — Nested colors](../../issues/67-cycle-nested-compound-colors.md) | D1–D7 and the depth regression passed. The supplemental replay verified the palette through legacy Open Session, playback and Reset. A copy with old depth classes inside retained restoration records normalized on local unfold. Its restored and reopened live elements, accumulated weight, and view matched the canonical copy. The input and detached restoration record were preserved. |
+| [68 — Undo and Redo](../../issues/68-viewer-action-history-undo-redo.md) | All acceptance boxes are already checked. E1–E9 passed, and the viewer history suite passed again, including the internal playback and Reset actions. |
+
+The focused run covered project titles, sidebar visibility, built-in call metadata, function-scoped folding, call boundaries, batch folds, nested depths, and Viewer Action History. Reset here refers to the viewer's existing internal action.
