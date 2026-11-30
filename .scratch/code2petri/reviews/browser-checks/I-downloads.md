@@ -34,4 +34,10 @@ These browser results were reported by the user. Browser version and coverage ac
 
 The saved file contains complete JSON with 41 graph elements. It matches the nested example's node IDs. The nested input has no reduction outcome or final-score field. After Open Session restores that composite session, Save Session writes `document.finalSm: null` without an outcome. In a recovery copy, removing only that field makes the original build's parser accept the file. The regular viewer round trip still needs a fix. The original download's SHA-256 is `dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf`. [Score metadata regression in Ticket 73](../../issues/73-safe-fallback-and-incomplete-results.md#2026-11-29--composite-session-can-save-a-snapshot-it-cannot-reopen).
 
+## Round 06 candidate, 2026-11-30
+
+The viewer fix is implemented on `codex/phase-2.8.2-call-refolding`. A new build and unchanged reproduction files are preserved in [`browser-checks/efe8d41259b0359a9b0c2a767a8637f2a04fd90a/`](../../exports/browser-checks/efe8d41259b0359a9b0c2a767a8637f2a04fd90a/). The new `ui.html` is 1,394,512 bytes (SHA-256 `ce3f6895354c6585577d1ccc997c72e0ffcdf02b3f29f6348245d6f267196325`). The prior failing download remains byte-for-byte unchanged at 179,928 bytes (SHA-256 `dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf`).
+
+The production-handler Open → Save → Open lifecycle, the exact previous download, malformed-score rejection, `level0()` local unfold, and subsequent save/reopen pass headlessly. **No rendered browser run was performed for this candidate.** I3–I5 for the nested session and the Safari/Chrome/Firefox matrix remain pending; the headless results do not count as browser acceptance. Use the build README's sequence and record the browser/version and observed download results here when performed.
+
 [Back to the section list](README.md)

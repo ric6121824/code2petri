@@ -30,3 +30,18 @@ Replayed the real Open Session and Save Session event handlers from both revisio
 5. Generate fresh HTML containing the fix and finish [Section I](browser-checks/I-downloads.md#browser-results-2026-11-29) for the nested case. I3 must reopen an ordinary new download and the prior browser download. I4 must continue unfolding and editing after reopen. I5 must confirm a later save can be downloaded and reopened. Retry I2 when browser permission allows rapid saves, and record any prompt that still blocks the test. Retain the already reported small and Pong passes for the previous build. Record the browser and version, build identity, and results for Safari, Chrome, and Firefox as available.
 
 I3 belongs to Ticket 73 because the viewer emitted incompatible score metadata. Ticket 52's download grace period and I2 permission prompt are separate from that failure. The historical Dots & Boxes `22 → 2200` reproduction and the toolbar overflow remain separate Ticket 73 findings. [Outcome contract](../../../docs/adr/0007-preserve-exits-and-report-incomplete-analysis.md), [snapshot and download specification](../specs/phase-2.9-session-snapshot-optimization.md).
+
+## Resolution — 2026-11-30
+
+Implemented on `codex/phase-2.8.2-call-refolding` in commits `14a50ea` and `efe8d41`.
+
+- The production save context omits `finalSm` when an outcome-free composite has no numeric legacy score. It retains numeric legacy scores without inventing completion evidence, and keeps explicit completed, incomplete, and unknown outcome fields intact.
+- The parser recovers only the known schema-v1 composite shape with an explicit `finalSm: null`, no Reduction Outcome, and no other recognized score-availability, accumulated-weight, or explanation fields. It deletes only that field on its parser-owned copy, then runs the existing structural and metadata validation.
+- Regression coverage replays production Open Session and Save Session handlers against the original nested input, the exact preserved browser download, and malformed score metadata. It checks graph, names, positions, viewport, transactional history behavior, `level0()` Component-Local Unfold, and a second save/open after unfolding.
+- Standards review found no documented breach. A duplicate test assertion was factored into a helper. Spec review found no missing requirement or unrequested behavior in the implementation diff.
+
+The focused snapshot-validation and download-lifecycle classes pass 16 tests. The exact prior browser file remains preserved with SHA-256 `dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf`.
+
+The canonical `make test` command was attempted once after implementation but could not start because the environment has no `pytest` executable (`make: pytest: No such file or directory`). `python3 -m pytest` is unavailable as well. No full-suite pass is claimed.
+
+A fresh candidate is preserved in [`exports/browser-checks/efe8d41259b0359a9b0c2a767a8637f2a04fd90a/`](../exports/browser-checks/efe8d41259b0359a9b0c2a767a8637f2a04fd90a/). Its `ui.html` is 1,394,512 bytes with SHA-256 `ce3f6895354c6585577d1ccc997c72e0ffcdf02b3f29f6348245d6f267196325`. The folder README records the generation command and hashes for all fixtures. **Rendered browser acceptance is still pending**; no Safari, Chrome, or Firefox result is claimed. See [Section I](browser-checks/I-downloads.md#round-06-candidate-2026-11-30).

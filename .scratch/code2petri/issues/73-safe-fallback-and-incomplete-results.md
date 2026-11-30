@@ -79,3 +79,7 @@ Keep missing score metadata absent when resaving a composite session with no out
 ### 2026-11-30 — Session reopen repair handoff
 
 [Round 06](../reviews/phase-2.8.2-implementation-review-round-06.md) reproduces the nested Open → Save → Open failure on both viewer revisions and records the repair and browser retest.
+
+### 2026-11-30 — Round 06 snapshot repair implemented
+
+Commits `14a50ea` and `efe8d41` fix the composite session round trip. The viewer omits an unavailable `finalSm` when no Reduction Outcome exists, while preserving numeric legacy scores and explicit outcome metadata. Open Session narrowly normalizes the known old schema-v1 composite download on its parser-owned copy and still applies ordinary snapshot validation. Tests cover the exact 179,928-byte prior browser download, the production Open → Save → Open path, rejection without replacing active graph/history, `level0()` Component-Local Unfold, and a second save/reopen. Focused snapshot validation and download lifecycle tests pass 16/16. The regenerated browser candidate and hashes are in [the Round 06 export folder](../exports/browser-checks/efe8d41259b0359a9b0c2a767a8637f2a04fd90a/). Headless success does not close rendered-browser acceptance; keep the relevant human checks open.

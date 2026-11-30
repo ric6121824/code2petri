@@ -40,3 +40,7 @@ The user reported I1 passed. The browser's download-permission prompt blocked th
 ### 2026-11-30 — Section I browser acceptance handoff
 
 [Round 06](../reviews/phase-2.8.2-implementation-review-round-06.md) reproduces the nested Open → Save → Open failure on both viewer revisions and records the repair and browser retest.
+
+### 2026-11-30 — Nested-session repair candidate generated
+
+The viewer-side serialization and compatibility fix is available in [the fresh Round 06 browser candidate](../exports/browser-checks/efe8d41259b0359a9b0c2a767a8637f2a04fd90a/). Its headless Open → Save → Open and `level0()` unfold lifecycle passes, but the required rendered-browser checks were not run. Keep Safari, Chrome, and Firefox acceptance open; record completed downloads, versions, and I3–I5 results in [Section I](../reviews/browser-checks/I-downloads.md#round-06-candidate-2026-11-30).
