@@ -8864,6 +8864,14 @@ function graphSignature() {
     position: element.position
   })).sort((left, right) => (left.group + ':' + left.data.id).localeCompare(right.group + ':' + right.data.id)));
 }
+function assertNoScoreMetadata(documentContext, label) {
+  const scoreFields = ['finalSm', 'reductionOutcome', 'finalSmAvailable', 'accumulatedReductionWeight', 'incompleteReason'];
+  for (const key of scoreFields) {
+    if (Object.prototype.hasOwnProperty.call(documentContext, key)) {
+      throw new Error(label + ' contains stray score field ' + key);
+    }
+  }
+}
 function assertViewport(zoom, x, y, label) {
   if (cy.zoom() !== zoom || cy.pan().x !== x || cy.pan().y !== y) throw new Error(label + ' changed the camera');
 }
@@ -8887,9 +8895,7 @@ if (!shownErrors.some(message => message.includes('incomplete reduction cannot i
 }
 assertViewport(0.45, 280, 40, 'Rejected Open Session');
 const firstDownload = JSON.parse(saveBytes());
-for (const key of ['finalSm', 'reductionOutcome', 'finalSmAvailable', 'accumulatedReductionWeight', 'incompleteReason']) {
-  if (Object.prototype.hasOwnProperty.call(firstDownload.document, key)) throw new Error('Saved composite contains stray score field ' + key);
-}
+assertNoScoreMetadata(firstDownload.document, 'First save');
 openBytes(JSON.stringify(firstDownload), 'new-session.json');
 if (graphSignature() !== originalGraph) throw new Error('Open after Save changed graph, names, or positions');
 assertViewport(0.45, 280, 40, 'Open after Save');
@@ -8916,11 +8922,7 @@ if (!unfoldResult || !unfoldResult.success || cy.getElementById('t8').length ||
 assertViewport(0.45, 280, 40, 'Component-Local Unfold after recovery');
 const expandedGraph = graphSignature();
 const secondDownload = JSON.parse(saveBytes());
-for (const key of ['finalSm', 'reductionOutcome', 'finalSmAvailable', 'accumulatedReductionWeight', 'incompleteReason']) {
-  if (Object.prototype.hasOwnProperty.call(secondDownload.document, key)) {
-    throw new Error('Second save reintroduced score field ' + key);
-  }
-}
+assertNoScoreMetadata(secondDownload.document, 'Second save');
 openBytes(JSON.stringify(secondDownload), 'continued-session.json');
 if (graphSignature() !== expandedGraph || cy.elements().length !== 50) {
   throw new Error('Second Open lost the continued nested edit');
