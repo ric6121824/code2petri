@@ -856,6 +856,27 @@
     });
   }
 
+  function _normalizeLegacyCompositeNullFinalSm(snapshot) {
+    const documentContext = snapshot.document;
+    if (!_isObject(documentContext) || documentContext.mode !== 'composite' ||
+        !Object.prototype.hasOwnProperty.call(documentContext, 'finalSm') ||
+        documentContext.finalSm !== null) return;
+
+    const unavailableScoreFields = [
+      'reductionOutcome', 'reduction_outcome',
+      'final_sm', 'finalSmAvailable', 'final_sm_available',
+      'accumulatedReductionWeight', 'accumulated_reduction_weight',
+      'incompleteReason', 'incomplete_reason'
+    ];
+    if (unavailableScoreFields.some(function(key) {
+      return Object.prototype.hasOwnProperty.call(documentContext, key);
+    })) return;
+
+    // Recover only the schema-v1 composite snapshot shape emitted by the
+    // affected viewer. This parser-owned copy is still validated normally.
+    delete documentContext.finalSm;
+  }
+
   /**
    * Parses and validates a saved session before a viewer replaces its active graph.
    * Component IDs found anywhere in restoration records raise the allocation counter.
@@ -872,6 +893,8 @@
     if (!_isObject(snapshot)) _invalidSnapshot('root must be an object');
     if (snapshot.schemaVersion !== SCHEMA_VERSION) _invalidSnapshot('unsupported schema version');
     if (snapshot.snapshotType !== SNAPSHOT_TYPE) _invalidSnapshot('snapshot type is not supported');
+
+    _normalizeLegacyCompositeNullFinalSm(snapshot);
 
     // Older viewers saved callee-local call-result IDs on cloned inline transitions.
     // Repair only an exact local-suffix match; unrelated ownership mismatches stay invalid.

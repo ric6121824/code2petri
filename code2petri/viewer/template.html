@@ -4065,9 +4065,10 @@
           originalNet: originalNet,
           compounds: compounds,
           foldSteps: foldSteps,
-          finalSm: reductionOutcome === 'unknown'
-            ? null
-            : payload.final_sm,
+          ...(reductionOutcome !== null ||
+              (payload.final_sm !== null && payload.final_sm !== undefined)
+            ? { finalSm: reductionOutcome === 'unknown' ? null : payload.final_sm }
+            : {}),
           fullyReducible: payload.fully_reducible,
           ...(reductionOutcome !== null ? {
             reductionOutcome: reductionOutcome,

@@ -7791,6 +7791,73 @@ console.log('PASS');
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("PASS", proc.stdout)
 
+    def test_recovers_known_composite_null_score_browser_download(self):
+        script = r"""
+const fs = require('fs');
+const crypto = require('crypto');
+const { parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const filename = '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/user-sessions/ui_session_save-7.json';
+const bytes = fs.readFileSync(filename, 'utf8');
+if (crypto.createHash('sha256').update(bytes).digest('hex') !==
+    'dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf') {
+  throw new Error('The retained failing browser download changed');
+}
+const source = JSON.parse(bytes);
+const restored = parseFoldStateSnapshot(source);
+if (source.document.finalSm !== null) throw new Error('Parser mutated its caller-owned input');
+if (Object.prototype.hasOwnProperty.call(restored.document, 'finalSm')) {
+  throw new Error('Known stray null finalSm was not normalized on the parser copy');
+}
+if (Object.prototype.hasOwnProperty.call(restored.document, 'reductionOutcome')) {
+  throw new Error('Recovery invented completion evidence');
+}
+if (restored.elements.length !== 41 || restored.viewport.zoom !== 0.45 ||
+    restored.viewport.pan.x !== 280 || restored.viewport.pan.y !== 40) {
+  throw new Error('Recovered browser download lost graph or viewport data');
+}
+const legacy = JSON.parse(fs.readFileSync(
+  '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json', 'utf8'));
+const openedLegacy = parseFoldStateSnapshot(legacy);
+if (Object.prototype.hasOwnProperty.call(openedLegacy.document, 'finalSm')) {
+  throw new Error('A legacy composite session acquired final-score metadata');
+}
+const numericLegacy = JSON.parse(bytes);
+numericLegacy.document.finalSm = 7;
+const openedNumericLegacy = parseFoldStateSnapshot(numericLegacy);
+if (openedNumericLegacy.document.finalSm !== 7 ||
+    Object.prototype.hasOwnProperty.call(openedNumericLegacy.document, 'reductionOutcome')) {
+  throw new Error('Legacy numeric score without completion evidence changed meaning');
+}
+for (const mutate of [
+  doc => { doc.mode = 'fold'; },
+  doc => { doc.final_sm = 2200; },
+  doc => { doc.finalSmAvailable = false; },
+  doc => { doc.final_sm_available = false; },
+  doc => { doc.accumulatedReductionWeight = 22; },
+  doc => { doc.accumulated_reduction_weight = 22; },
+  doc => { doc.incompleteReason = 'Two exits remain.'; },
+  doc => { doc.incomplete_reason = 'Two exits remain.'; },
+  doc => { doc.reductionOutcome = 'unknown'; }
+]) {
+  const invalid = JSON.parse(bytes);
+  mutate(invalid.document);
+  let rejected = false;
+  try { parseFoldStateSnapshot(invalid); }
+  catch (error) { rejected = error.message.includes('Invalid Fold State Snapshot'); }
+  if (!rejected) throw new Error('A snapshot outside the known compatibility signature was normalized');
+}
+const invalidGraph = JSON.parse(bytes);
+invalidGraph.elements.find(element => element.group === 'edges').data.target = 'missing-node';
+let malformedRejected = false;
+try { parseFoldStateSnapshot(invalidGraph); }
+catch (error) { malformedRejected = error.message.includes('graph edge references a missing node'); }
+if (!malformedRejected) throw new Error('Normalization bypassed ordinary graph validation');
+console.log('PASS');
+""";
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("PASS", proc.stdout)
+
     def test_return_metadata_validation_accepts_old_records_and_rejects_malformed(self):
         script = r"""
 const { parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
@@ -7909,8 +7976,12 @@ console.log('PASS');
 
         html = _load_template()
         self.assertIn("reductionOutcome: reductionOutcome", html)
-        self.assertIn("typeof doc.reductionOutcome === 'string' ? doc.reductionOutcome : 'unknown'", html)
-        self.assertIn("const retainedNet = stepNets[totalSteps] || initialNet", html)
+        self.assertRegex(
+            html,
+            r"reductionOutcome = typeof doc\.reductionOutcome === 'string'\s+\? doc\.reductionOutcome\s+"
+            r": \(doc\.mode === 'fold' \? 'unknown' : null\);",
+        )
+        self.assertIn("const retainedNet = currentGraphToNet();", html)
         self.assertIn("calculateNetReductionWeight(stepNets[totalSteps] || originalNet)", html)
         self.assertIn('id="btn-open-session"', html)
         self.assertIn('id="input-open-session" type="file" accept=".json,application/json"', html)
@@ -8001,12 +8072,42 @@ const totalSteps = 0;
 const currentStep = 0;
 const calleeNetsMap = {};
 const expandedNodes = new Map();
-const reductionOutcome = null;
+let reductionOutcome = null;
 const stepNets = [initialNet];
 function calculateNetReductionWeight(net) { return (net.transitions || []).length; }
 __CONTEXT_FUNCTION__
 const context = getFoldStateDocumentContext();
 if (context.functionName !== 'module.Processor.run') throw new Error('Snapshot lost the explicit active function identity');
+if (Object.prototype.hasOwnProperty.call(context, 'finalSm')) throw new Error('No-score composite context wrote null finalSm');
+payload.final_sm = undefined;
+if (Object.prototype.hasOwnProperty.call(getFoldStateDocumentContext(), 'finalSm')) throw new Error('Undefined legacy score was serialized as null');
+payload.final_sm = 7;
+if (getFoldStateDocumentContext().finalSm !== 7) throw new Error('Legacy numeric score was dropped');
+reductionOutcome = 'unknown';
+payload.final_sm_available = false;
+payload.incomplete_reason = null;
+const unknownContext = getFoldStateDocumentContext();
+if (unknownContext.finalSm !== null || unknownContext.finalSmAvailable !== false ||
+    unknownContext.reductionOutcome !== 'unknown' || unknownContext.accumulatedReductionWeight !== 0) {
+  throw new Error('Unknown outcome fields were not preserved');
+}
+reductionOutcome = 'incomplete';
+payload.final_sm = null;
+payload.incomplete_reason = 'Two exits remain.';
+const incompleteContext = getFoldStateDocumentContext();
+if (incompleteContext.finalSm !== null || incompleteContext.finalSmAvailable !== false ||
+    incompleteContext.reductionOutcome !== 'incomplete' || incompleteContext.incompleteReason !== 'Two exits remain.' ||
+    incompleteContext.accumulatedReductionWeight !== 0) {
+  throw new Error('Incomplete outcome fields were not preserved');
+}
+payload.final_sm = 7;
+payload.final_sm_available = true;
+reductionOutcome = 'completed_structured';
+const completedContext = getFoldStateDocumentContext();
+if (completedContext.finalSm !== 7 || !completedContext.finalSmAvailable ||
+    completedContext.reductionOutcome !== 'completed_structured') {
+  throw new Error('Completed score fields were changed');
+}
 console.log('PASS');
 """.replace("__CONTEXT_FUNCTION__", context_function)
         proc = _run_node_script(script)
@@ -8628,6 +8729,215 @@ console.log('PASS');
 """
         proc = _run_node_script(script)
         self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
+        self.assertIn("PASS", proc.stdout)
+
+    def test_nested_composite_session_open_save_open_recovery_lifecycle(self):
+        html = _read_template_html()
+        context_function = re.search(
+            r"function getFoldStateDocumentContext\(\) \{.*?(?=\n      if \(btnSaveSession\))", html, re.S
+        )
+        save_handler = re.search(
+            r"if \(btnSaveSession\) \{.*?(?=\n      function restoreFoldStateSnapshot)", html, re.S
+        )
+        restore_function = re.search(
+            r"function restoreFoldStateSnapshot\(snapshot\) \{.*?(?=\n      if \(btnOpenSession)", html, re.S
+        )
+        open_handler = re.search(
+            r"if \(btnOpenSession && inputOpenSession\) \{.*?(?=\n      if \(btnExportPnml)", html, re.S
+        )
+        component_unfold = re.search(
+            r"function performComponentLocalUnfold\(node\) \{.*?(?=\n\n      function handleRightClickUnfold)", html, re.S
+        )
+        for extracted in [context_function, save_handler, restore_function, open_handler, component_unfold]:
+            self.assertIsNotNone(extracted)
+
+        script = r"""
+const fs = require('fs');
+const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
+const { LiveFoldReductionEngine } = require('./code2petri/viewer/engine/reduction_engine.js');
+const { parseFoldStateSnapshot, downloadFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const { captureViewport, restoreViewport } = require('./code2petri/viewer/engine/viewport.js');
+const nestedInput = fs.readFileSync(
+  '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json', 'utf8');
+const browserDownload = fs.readFileSync(
+  '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/user-sessions/ui_session_save-7.json', 'utf8');
+const invalidScore = fs.readFileSync(
+  '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/invalid-score.json', 'utf8');
+const cy = cytoscape({ headless: true, elements: [] });
+const foldEngine = new LiveFoldReductionEngine(cy);
+let payload = {};
+let activeDocument = {};
+let dockedSidebarVisible = true;
+let initialNet = { places: [], transitions: [], arcs: [] };
+let foldSteps = [];
+let totalSteps = 0;
+let currentStep = 0;
+let stepNets = [];
+let reductionOutcome = null;
+let initialSm = 0;
+let isFoldMode = false;
+const calleeNetsMap = {};
+const expandedNodes = new Map();
+const foldControls = { style: {} };
+const badgeSm = { style: {} };
+const infoTitle = { textContent: '' };
+const infoDesc = { textContent: '' };
+let historyClearCount = 0;
+const viewerActionHistory = {
+  undoStack: [], redoStack: [],
+  clear() { this.undoStack.length = 0; this.redoStack.length = 0; historyClearCount++; }
+};
+const headerTitle = { textContent: '' };
+const savedDownloads = [];
+const objectUrls = new Map();
+let urlSequence = 0;
+let shownErrors = [];
+global.Blob = function(parts, options) { this.content = parts.join(''); this.type = options.type; };
+global.URL = {
+  createObjectURL(blob) { const url = 'blob:session-' + (++urlSequence); objectUrls.set(url, blob.content); return url; },
+  revokeObjectURL(url) { objectUrls.delete(url); }
+};
+global.setTimeout = () => 1;
+global.document = {
+  title: '',
+  body: { appendChild() {}, removeChild() {} },
+  createElement() {
+    return { href: '', download: '', click() { savedDownloads.push(objectUrls.get(this.href)); } };
+  },
+  querySelector(selector) { return selector === '.header-title' ? headerTitle : null; }
+};
+global.window = { location: { pathname: '/ui.html' } };
+global.alert = message => shownErrors.push(message);
+global.FileReader = function() {
+  this.readAsText = file => { this.result = file.content; this.onload(); };
+};
+function mockButton() {
+  return {
+    listeners: {},
+    addEventListener(name, callback) { this.listeners[name] = callback; },
+    click() { if (this.listeners.click) this.listeners.click({ stopPropagation() {} }); }
+  };
+}
+const btnSaveSession = mockButton();
+const btnOpenSession = mockButton();
+const inputOpenSession = {
+  listeners: {}, files: [], value: '',
+  addEventListener(name, callback) { this.listeners[name] = callback; },
+  click() {}
+};
+function setActiveDocumentMetadata(value) { activeDocument = value; }
+function setDockedSidebarVisible(value) { dockedSidebarVisible = value; }
+function refreshCompoundDepthPresentation() {}
+function updateUI() {}
+function updateScoreBadge() {}
+function closeInspector() {}
+function updateFoldableHighlights() {}
+function updateBatchPlaceFoldControls() {}
+function clearViewerSearch() {}
+function renderGraphElements(elements) { cy.elements().remove(); cy.add(elements); }
+function calculateNetReductionWeight(net) {
+  return (net.transitions || []).reduce((sum, transition) => sum + Number(transition.tau || 1), 0);
+}
+__CONTEXT_FUNCTION__
+__SAVE_HANDLER__
+__RESTORE_FUNCTION__
+__OPEN_HANDLER__
+__COMPONENT_UNFOLD__
+function openBytes(bytes, filename) {
+  inputOpenSession.files = [{ name: filename, content: bytes }];
+  inputOpenSession.value = filename;
+  inputOpenSession.listeners.change();
+}
+function saveBytes() {
+  const count = savedDownloads.length;
+  btnSaveSession.listeners.click({ stopPropagation() {} });
+  if (savedDownloads.length !== count + 1 || typeof savedDownloads[count] !== 'string') {
+    throw new Error('Save Session did not create a downloadable snapshot');
+  }
+  return savedDownloads[count];
+}
+function graphSignature() {
+  return JSON.stringify(cy.elements().jsons().map(element => ({
+    group: element.group,
+    data: element.data,
+    classes: element.classes,
+    position: element.position
+  })).sort((left, right) => (left.group + ':' + left.data.id).localeCompare(right.group + ':' + right.data.id)));
+}
+function assertViewport(zoom, x, y, label) {
+  if (cy.zoom() !== zoom || cy.pan().x !== x || cy.pan().y !== y) throw new Error(label + ' changed the camera');
+}
+openBytes(nestedInput, 'nested-session.json');
+if (cy.elements().length !== 41 || reductionOutcome !== null || payload.final_sm_available !== false) {
+  throw new Error('Original nested composite session did not open without score evidence');
+}
+const originalGraph = graphSignature();
+assertViewport(0.45, 280, 40, 'Opening the source session');
+if (cy.getElementById('t8').data('function_restoration').elements.length !== 12) {
+  throw new Error('Original nested level0 restoration data did not open');
+}
+viewerActionHistory.undoStack.push({ label: 'keep on rejection' });
+viewerActionHistory.redoStack.push({ label: 'keep redo on rejection' });
+const clearsBeforeRejectedOpen = historyClearCount;
+openBytes(invalidScore, 'invalid-score.json');
+if (!shownErrors.some(message => message.includes('incomplete reduction cannot include a final SM')) ||
+    graphSignature() !== originalGraph || historyClearCount !== clearsBeforeRejectedOpen ||
+    viewerActionHistory.undoStack.length !== 1 || viewerActionHistory.redoStack.length !== 1 || inputOpenSession.value !== '') {
+  throw new Error('Rejected score metadata changed the active session or its history');
+}
+assertViewport(0.45, 280, 40, 'Rejected Open Session');
+const firstDownload = JSON.parse(saveBytes());
+for (const key of ['finalSm', 'reductionOutcome', 'finalSmAvailable', 'accumulatedReductionWeight', 'incompleteReason']) {
+  if (Object.prototype.hasOwnProperty.call(firstDownload.document, key)) throw new Error('Saved composite contains stray score field ' + key);
+}
+openBytes(JSON.stringify(firstDownload), 'new-session.json');
+if (graphSignature() !== originalGraph) throw new Error('Open after Save changed graph, names, or positions');
+assertViewport(0.45, 280, 40, 'Open after Save');
+if (viewerActionHistory.undoStack.length || viewerActionHistory.redoStack.length) {
+  throw new Error('Successful Open Session retained chronological history');
+}
+openBytes(browserDownload, 'ui_session_save-7.json');
+if (shownErrors.length !== 1 || cy.elements().length !== 41 || graphSignature() !== originalGraph) {
+  throw new Error('Known browser download was not recovered through Open Session');
+}
+assertViewport(0.45, 280, 40, 'Opening the recovered browser download');
+if (Object.prototype.hasOwnProperty.call(payload, 'reduction_outcome') && payload.reduction_outcome !== null) {
+  throw new Error('Recovered composite acquired a Reduction Outcome');
+}
+const restoredCall = cy.getElementById('t8');
+if (!restoredCall.length || restoredCall.data('function_restoration').elements.length !== 12) {
+  throw new Error('Recovered session lost retained level0() state');
+}
+const unfoldResult = performComponentLocalUnfold(restoredCall);
+if (!unfoldResult || !unfoldResult.success || cy.getElementById('t8').length ||
+    !cy.getElementById('compound_level0').length || !cy.getElementById('inline_level0__compound_level1').length) {
+  throw new Error('Component-Local Unfold of level0() failed after recovery');
+}
+assertViewport(0.45, 280, 40, 'Component-Local Unfold after recovery');
+const expandedGraph = graphSignature();
+const secondDownload = JSON.parse(saveBytes());
+for (const key of ['finalSm', 'reductionOutcome', 'finalSmAvailable', 'accumulatedReductionWeight', 'incompleteReason']) {
+  if (Object.prototype.hasOwnProperty.call(secondDownload.document, key)) {
+    throw new Error('Second save reintroduced score field ' + key);
+  }
+}
+openBytes(JSON.stringify(secondDownload), 'continued-session.json');
+if (graphSignature() !== expandedGraph || cy.elements().length !== 50) {
+  throw new Error('Second Open lost the continued nested edit');
+}
+assertViewport(0.45, 280, 40, 'Second Open after continued edit');
+if (shownErrors.length !== 1 || historyClearCount !== clearsBeforeRejectedOpen + 3) {
+  throw new Error('Successful Open Session lifecycle did not clear history exactly once per open');
+}
+console.log('PASS');
+""";
+        script = script.replace("__CONTEXT_FUNCTION__", context_function.group(0).replace("{{TITLE_JSON}}", '"UI"'))
+        script = script.replace("__SAVE_HANDLER__", save_handler.group(0))
+        script = script.replace("__RESTORE_FUNCTION__", restore_function.group(0))
+        script = script.replace("__OPEN_HANDLER__", open_handler.group(0))
+        script = script.replace("__COMPONENT_UNFOLD__", component_unfold.group(0))
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, f"Nested session lifecycle failed: {proc.stderr}")
         self.assertIn("PASS", proc.stdout)
 
 
