@@ -4065,12 +4065,12 @@
           originalNet: originalNet,
           compounds: compounds,
           foldSteps: foldSteps,
-          ...(reductionOutcome !== null ||
+          ...(typeof reductionOutcome === 'string' ||
               (payload.final_sm !== null && payload.final_sm !== undefined)
             ? { finalSm: reductionOutcome === 'unknown' ? null : payload.final_sm }
             : {}),
           fullyReducible: payload.fully_reducible,
-          ...(reductionOutcome !== null ? {
+          ...(typeof reductionOutcome === 'string' ? {
             reductionOutcome: reductionOutcome,
             incompleteReason: payload.incomplete_reason || null,
             finalSmAvailable: payload.final_sm_available === true,

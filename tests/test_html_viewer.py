@@ -8114,6 +8114,48 @@ console.log('PASS');
         self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
         self.assertIn("PASS", proc.stdout)
 
+    def test_saved_document_context_omits_score_when_reduction_outcome_is_undefined(self):
+        html = _read_template_html()
+        context_match = re.search(
+            r"function getFoldStateDocumentContext\(\) \{.*?(?=\n      if \(btnSaveSession)", html, re.S
+        )
+        self.assertIsNotNone(context_match)
+        context_function = context_match.group(0).replace("{{TITLE_JSON}}", '"Fallback Title"')
+        script = r"""
+const { serializeFoldStateSnapshot, parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const activeDocument = {};
+const payload = { mode: 'composite', final_sm: null, final_sm_available: false, compounds: [] };
+const dockedSidebarVisible = true;
+const initialNet = { places: [], transitions: [], arcs: [] };
+const foldSteps = [];
+const totalSteps = 0;
+const currentStep = 0;
+const calleeNetsMap = {};
+const expandedNodes = new Map();
+let reductionOutcome;
+const stepNets = [initialNet];
+function calculateNetReductionWeight(net) { return (net.transitions || []).length; }
+__CONTEXT_FUNCTION__
+const cy = {
+  elements: () => ({ jsons: () => [] }),
+  zoom: () => 1,
+  pan: () => ({ x: 0, y: 0 })
+};
+const engine = { stepCounter: 0, cfg: {}, rememberedCustomNames: new Map() };
+const documentContext = getFoldStateDocumentContext();
+const snapshot = serializeFoldStateSnapshot({ cy, engine, document: documentContext });
+const savedJson = JSON.stringify(snapshot);
+const reopened = parseFoldStateSnapshot(savedJson);
+if (Object.prototype.hasOwnProperty.call(reopened.document, 'finalSm') ||
+    Object.prototype.hasOwnProperty.call(reopened.document, 'reductionOutcome')) {
+  throw new Error('Outcome-free composite save invented score metadata');
+}
+console.log('PASS');
+""".replace("__CONTEXT_FUNCTION__", context_function)
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
+        self.assertIn("PASS", proc.stdout)
+
     def test_restore_replaces_graph_and_context_without_layout(self):
         html = _read_template_html()
         restore_match = re.search(
