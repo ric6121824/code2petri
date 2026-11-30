@@ -44,3 +44,7 @@ The user reported I1 passed. The browser's download-permission prompt blocked th
 ### 2026-11-30 — Nested-session repair candidate generated
 
 The viewer-side serialization and compatibility fix is available in [the fresh Round 06 browser candidate](../exports/browser-checks/efe8d41259b0359a9b0c2a767a8637f2a04fd90a/). Its headless Open → Save → Open and `level0()` unfold lifecycle passes, but the required rendered-browser checks were not run. Keep Safari, Chrome, and Firefox acceptance open; record completed downloads, versions, and I3–I5 results in [Section I](../reviews/browser-checks/I-downloads.md#round-06-candidate-2026-11-30).
+
+### 2026-11-30 — Follow-up build after browser report
+
+The user retested the previous candidate and attached the exact 179,928-byte failing download. Commit `07d5eb4` fixes an undefined-outcome path that the earlier tests missed. A regenerated build is available in [the follow-up browser candidate folder](../exports/browser-checks/07d5eb486870b2a511d6ecb1203a1f9465a3d896/). Headless coverage passes, but rendered-browser acceptance still needs the user's I1–I5 retest; record the browser/version and results in [Section I](../reviews/browser-checks/I-downloads.md#follow-up-candidate-2026-11-30).

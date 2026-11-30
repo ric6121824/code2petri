@@ -40,4 +40,12 @@ The viewer fix is implemented on `codex/phase-2.8.2-call-refolding`. A new build
 
 The production-handler Open → Save → Open lifecycle, the exact previous download, malformed-score rejection, `level0()` local unfold, and subsequent save/reopen pass headlessly. **No rendered browser run was performed for this candidate.** I3–I5 for the nested session and the Safari/Chrome/Firefox matrix remain pending; the headless results do not count as browser acceptance. Use the build README's sequence and record the browser/version and observed download results here when performed.
 
+## Follow-up candidate, 2026-11-30
+
+The user reported that the prior Round 06 candidate opened `nested-session.json` but its untouched Save Session download failed to reopen with `document.finalSm cannot be null without a Reduction Outcome`. The attached failing file is 179,928 bytes with SHA-256 `dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf`; it is byte-for-byte the preserved pre-fix browser download above.
+
+The candidate's save guard treated `undefined !== null` as an existing Reduction Outcome. JSON then omitted the undefined outcome property but retained `finalSm: null`. Commit `07d5eb4` now emits outcome metadata only for a string outcome and omits an unavailable null score when the outcome is undefined. A regression reproduces the exact parser error before the fix and passes through production serialization and parsing after it. The focused snapshot-validation and download-lifecycle classes pass 17 tests; `make test` still cannot start because `pytest` is unavailable.
+
+The regenerated build is [`ui.html`](../../exports/browser-checks/07d5eb486870b2a511d6ecb1203a1f9465a3d896/ui.html), 1,394,534 bytes, SHA-256 `990188b43acee836ba1e472969bd61e6ca951042bc57896af9d4344029e924e9`. Open this build for the repeat I1–I5 nested-session check. **Rendered browser acceptance remains pending**; no browser pass is claimed for this candidate.
+
 [Back to the section list](README.md)
