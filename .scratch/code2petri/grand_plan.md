@@ -81,6 +81,7 @@ graph LR
     P28 --> P281["Phase 2.8.1 — Implemented\nViewer Search &\nAction History"]
     P28 --> P29["Phase 2.9 — Implemented\nCompact & Reliable\nSession Saves"]
     P29 --> P210["Phase 2.10 — Implemented\nFunction Return\nMetadata"]
+    P210 --> P211["Phase 2.11\nStandalone Offline Viewer"]
     P210 --> P3["Phase 3\nC# Walker +\nUnity Lifecycle"]
     P210 --> P4["Phase 4\nC++ Walker +\nUnreal Lifecycle"]
     P3 --> P5["Phase 5\nProject-Scale\nComposite Nets"]
@@ -504,6 +505,10 @@ The user confirmed that all tickets current on 2026-10-16 were implemented. The 
 | [69](./issues/69-node-search-and-explicit-reveal.md) | Complete | Final dropdown/keyboard navigation, Reveal placement/layout, target centering, and interaction browser checks |
 
 These tickets retain `ready-for-human` and their unchecked acceptance criteria. The final implementation note records 577 tests with one port-binding failure and four existing dependency/legacy errors; no tests were rerun for this documentation update. Broader libraries/languages and future phases remain planned.
+
+## Phase 2.11 — Standalone Offline Viewer (Ready for Implementation)
+
+Open fresh analyses, compatible Fold State Snapshots, supported historical Code2Petri HTML, and one-net place/transition PNML in one versioned offline browser viewer. Keep self-contained HTML exports for sharing and historical replay. Use the Viewer Build and fixture identity to make new browser acceptance reproducible. [Phase 2.11 specification](./specs/phase-2.11-standalone-offline-viewer.md), [ADR 0009](../../docs/adr/0009-separate-viewer-builds-from-graph-data.md).
 
 ## Phase 3 — C# Support & Unity Lifecycle Modeling
 

@@ -59,6 +59,47 @@
     return clone;
   }
 
+  function _validateExpansionDestinations(state, path) {
+    if (state.exceptionalInterfaceKnown !== undefined && typeof state.exceptionalInterfaceKnown !== 'boolean') {
+      _invalidSnapshot(path + '.exceptionalInterfaceKnown must be a boolean');
+    }
+    if (state.collapseExceptionRefusal !== undefined && state.collapseExceptionRefusal !== null &&
+        (typeof state.collapseExceptionRefusal !== 'string' || !state.collapseExceptionRefusal)) {
+      _invalidSnapshot(path + '.collapseExceptionRefusal must be a nonempty string or null');
+    }
+    if (state.exceptionalPostsetPlaceIds !== undefined) {
+      const destinations = state.exceptionalPostsetPlaceIds;
+      if (!Array.isArray(destinations) || destinations.length === 0 ||
+          destinations.some(function(id) { return typeof id !== 'string' || !id; }) ||
+          new Set(destinations).size !== destinations.length) {
+        _invalidSnapshot(path + '.exceptionalPostsetPlaceIds must contain distinct destination IDs');
+      }
+    }
+    if (state.exceptionRoutes !== undefined) {
+      if (!Array.isArray(state.exceptionRoutes) || state.exceptionRoutes.length === 0) {
+        _invalidSnapshot(path + '.exceptionRoutes must be a nonempty array');
+      }
+      const alternatives = new Set();
+      const exits = new Set();
+      state.exceptionRoutes.forEach(function(route, index) {
+        const routePath = path + '.exceptionRoutes[' + index + ']';
+        if (!_isObject(route) || typeof route.alternative_id !== 'string' || !route.alternative_id ||
+            typeof route.destination_id !== 'string' || !route.destination_id ||
+            !Array.isArray(route.callee_exit_transition_ids) || !route.callee_exit_transition_ids.length) {
+          _invalidSnapshot(routePath + ' is invalid');
+        }
+        if (alternatives.has(route.alternative_id)) _invalidSnapshot(path + '.exceptionRoutes repeats an alternative');
+        alternatives.add(route.alternative_id);
+        route.callee_exit_transition_ids.forEach(function(exitId) {
+          if (typeof exitId !== 'string' || !exitId || exits.has(exitId)) {
+            _invalidSnapshot(path + '.exceptionRoutes must map each callee exit exactly once');
+          }
+          exits.add(exitId);
+        });
+      });
+    }
+  }
+
   function _rememberedCustomNameEntries(engine) {
     if (!engine || !(engine.rememberedCustomNames instanceof Map)) return [];
     return Array.from(engine.rememberedCustomNames.entries()).map(function(entry) {
@@ -171,6 +212,111 @@
     }
   }
 
+  function _validateCallRefoldingRecord(record, description) {
+    if (!_isObject(record) || record.version !== 1) {
+      _invalidSnapshot(description + ' must be a version 1 call-refolding record');
+    }
+    const call = record.call_transition;
+    if (!_isObject(call)) _invalidSnapshot(description + '.call_transition must be an object');
+    _requireString(call.id, description + '.call_transition.id');
+    _requireString(call.label, description + '.call_transition.label');
+    if (call.metadata !== undefined && !_isObject(call.metadata)) {
+      _invalidSnapshot(description + '.call_transition.metadata must be an object');
+    }
+    if (call.metadata && call.metadata.call_results !== undefined) {
+      _validateCallResultRecords(call.metadata.call_results, description + '.call_transition.metadata.call_results', call.id);
+    }
+    if (call.metadata && call.metadata.function_return_evidence !== undefined) {
+      _validateFunctionReturnEvidence(
+        call.metadata.function_return_evidence,
+        description + '.call_transition.metadata.function_return_evidence'
+      );
+    }
+    if (!Array.isArray(record.exception_transitions)) {
+      _invalidSnapshot(description + '.exception_transitions must be an array');
+    }
+    const alternativeIds = new Set();
+    record.exception_transitions.forEach(function(transition, index) {
+      const path = description + '.exception_transitions[' + index + ']';
+      if (!_isObject(transition)) _invalidSnapshot(path + ' must be an object');
+      _requireString(transition.id, path + '.id');
+      _requireString(transition.label, path + '.label');
+      if (transition.id === call.id || alternativeIds.has(transition.id)) {
+        _invalidSnapshot(path + '.id duplicates another call transition');
+      }
+      alternativeIds.add(transition.id);
+      const metadata = transition.metadata;
+      if (!_isObject(metadata) || metadata.exception_alternative !== true ||
+          metadata.exception_alternative_of !== call.id) {
+        _invalidSnapshot(path + '.metadata does not identify the call alternative');
+      }
+    });
+    [
+      ['call_input_arcs', call.id, 'target'],
+      ['call_output_arcs', call.id, 'source'],
+      ['exception_input_arcs', alternativeIds, 'target'],
+      ['exception_output_arcs', alternativeIds, 'source']
+    ].forEach(function(specification) {
+      const key = specification[0];
+      const expectedNode = specification[1];
+      const role = specification[2];
+      const arcs = record[key];
+      if (!Array.isArray(arcs)) _invalidSnapshot(description + '.' + key + ' must be an array');
+      arcs.forEach(function(arc, index) {
+        const path = description + '.' + key + '[' + index + ']';
+        if (!_isObject(arc)) _invalidSnapshot(path + ' must be an object');
+        _requireString(arc.source, path + '.source');
+        _requireString(arc.target, path + '.target');
+        if (arc[role] !== expectedNode &&
+            !(expectedNode instanceof Set && expectedNode.has(arc[role]))) {
+          _invalidSnapshot(path + ' is connected to the wrong call outcome');
+        }
+        if (arc.weight !== undefined && arc.weight !== null && !Number.isFinite(Number(arc.weight))) {
+          _invalidSnapshot(path + '.weight must be numeric');
+        }
+      });
+    });
+    const routeExitIds = new Set();
+    const validateCallRoutes = function(routes, routeDescription) {
+      if (!Array.isArray(routes) || !routes.length) {
+        _invalidSnapshot(routeDescription + ' must be a nonempty array');
+      }
+      const routeAlternatives = new Set();
+      const exitIds = new Set();
+      routes.forEach(function(route, index) {
+        const path = routeDescription + '[' + index + ']';
+        if (!_isObject(route) || typeof route.alternative_id !== 'string' ||
+            !alternativeIds.has(route.alternative_id) || typeof route.destination_id !== 'string' ||
+            !route.destination_id || !Array.isArray(route.callee_exit_transition_ids) ||
+            !route.callee_exit_transition_ids.length || routeAlternatives.has(route.alternative_id)) {
+          _invalidSnapshot(path + ' is invalid');
+        }
+        const outputExists = (record.exception_output_arcs || []).some(function(arc) {
+          return arc.source === route.alternative_id && arc.target === route.destination_id;
+        });
+        if (!outputExists) _invalidSnapshot(path + ' does not match the retained alternative destination');
+        routeAlternatives.add(route.alternative_id);
+        route.callee_exit_transition_ids.forEach(function(id) {
+          _requireString(id, path + '.callee_exit_transition_ids entry');
+          if (!id || exitIds.has(id)) _invalidSnapshot(routeDescription + ' repeats a callee exit');
+          exitIds.add(id);
+        });
+      });
+      if (routeAlternatives.size !== alternativeIds.size) {
+        _invalidSnapshot(routeDescription + ' must cover every caller alternative');
+      }
+      return exitIds;
+    };
+    if (call.metadata && call.metadata.exception_routes !== undefined) {
+      validateCallRoutes(call.metadata.exception_routes, description + '.call_transition.metadata.exception_routes');
+    }
+    if (record.exception_routes !== undefined) {
+      validateCallRoutes(record.exception_routes, description + '.exception_routes')
+        .forEach(function(id) { routeExitIds.add(id); });
+    }
+    return { callId: call.id, alternativeIds: alternativeIds, routeExitIds: routeExitIds };
+  }
+
   function _requireFiniteNumber(value, description, positive) {
     if (typeof value !== 'number' || !Number.isFinite(value) || (positive && value <= 0)) {
       _invalidSnapshot(description + ' must be a finite ' + (positive ? 'positive ' : '') + 'number');
@@ -217,6 +363,36 @@
     });
   }
 
+  function _validateBoundaryRole(metadata, description, isPlace) {
+    if (!_isObject(metadata) || metadata.boundary_role === undefined) return;
+    if (!isPlace || !['source', 'normal_exit', 'exceptional_exit'].includes(metadata.boundary_role)) {
+      _invalidSnapshot(description + '.boundary_role is invalid');
+    }
+  }
+
+  function _validateExceptionAlternative(metadata, description) {
+    if (!_isObject(metadata)) return;
+    if (metadata.exception_alternative !== undefined && typeof metadata.exception_alternative !== 'boolean') {
+      _invalidSnapshot(description + '.exception_alternative must be a boolean');
+    }
+    if (metadata.exception_alternative_of !== undefined &&
+        (typeof metadata.exception_alternative_of !== 'string' || !metadata.exception_alternative_of)) {
+      _invalidSnapshot(description + '.exception_alternative_of must be a non-empty string');
+    }
+    if (metadata.exception_alternative === true && !metadata.exception_alternative_of) {
+      _invalidSnapshot(description + '.exception_alternative requires an owner');
+    }
+  }
+
+  function _validateBoundaryExit(metadata, description, isTransition, parent) {
+    if (!_isObject(metadata) || metadata.boundary_exit === undefined) return;
+    const exit = metadata.boundary_exit;
+    if (!isTransition || !_isObject(exit) || typeof exit.scope !== 'string' || !exit.scope ||
+        !['normal', 'exceptional', 'ambiguous'].includes(exit.role) || exit.scope !== parent) {
+      _invalidSnapshot(description + '.boundary_exit is invalid');
+    }
+  }
+
   function _validateElementRecord(record, expectedGroup, description) {
     if (!_isObject(record) || (record.group !== 'nodes' && record.group !== 'edges')) {
       _invalidSnapshot(description + ' must be a Cytoscape node or edge record');
@@ -226,11 +402,29 @@
     }
     if (!_isObject(record.data)) _invalidSnapshot(description + ' has no data object');
     _requireString(record.data.id, description + ' ID');
+    _validateExceptionAlternative(record.data, description);
+    _validateExceptionAlternative(record.data.metadata, description + '.metadata');
+    _validateBoundaryExit(record.data.metadata, description + '.metadata',
+      record.group === 'nodes' && (record.data.type === 'Transition' || record.data.type === 'Opaque Transition' ||
+        (typeof record.classes === 'string' && record.classes.split(/\s+/).includes('transition'))), record.data.parent);
+    const alternativeMetadata = _isObject(record.data.metadata) ? record.data.metadata : {};
+    ['exception_alternative', 'exception_alternative_of'].forEach(function(key) {
+      if (record.data[key] !== undefined && alternativeMetadata[key] !== undefined &&
+          record.data[key] !== alternativeMetadata[key]) {
+        _invalidSnapshot(description + '.' + key + ' conflicts with metadata');
+      }
+    });
+    _validateBoundaryRole(record.data.metadata, description + '.metadata',
+      record.group === 'nodes' && (record.data.type === 'Place' ||
+        (typeof record.classes === 'string' && record.classes.split(/\s+/).includes('place'))));
     if (record.data.call_results !== undefined) {
       _validateCallResultRecords(record.data.call_results, description + '.call_results', record.data.id);
     }
     if (record.data.function_return_evidence !== undefined) {
       _validateFunctionReturnEvidence(record.data.function_return_evidence, description + '.function_return_evidence');
+    }
+    if (record.data.call_refolding !== undefined) {
+      _validateCallRefoldingRecord(record.data.call_refolding, description + '.call_refolding');
     }
     if (record.group === 'edges') {
       _requireString(record.data.source, description + ' source');
@@ -238,16 +432,18 @@
     }
   }
 
-  function _collectRestorableNodes(nodeRecord, nodeIds, componentIds, edgeReferences, visited, isLiveRoot) {
+  function _registerRestorableNode(data, nodeIds, componentIds) {
+    if (nodeIds.has(data.id)) _invalidSnapshot('graph or restoration data contains a duplicate node ID');
+    nodeIds.set(data.id, data);
+    const componentMatch = /^c_(\d+)$/i.exec(data.id);
+    if (componentMatch) componentIds.push(Number(componentMatch[1]));
+  }
+
+  function _collectRestorableNodes(nodeRecord, nodeIds, componentIds, edgeReferences, visited, alreadyRegistered) {
     if (!_isObject(nodeRecord) || !_isObject(nodeRecord.data)) return;
     const data = nodeRecord.data;
-    if (typeof data.id === 'string') {
-      if (!isLiveRoot) {
-        if (nodeIds.has(data.id)) _invalidSnapshot('graph or restoration data contains a duplicate node ID');
-        nodeIds.add(data.id);
-        const componentMatch = /^c_(\d+)$/i.exec(data.id);
-        if (componentMatch) componentIds.push(Number(componentMatch[1]));
-      }
+    if (typeof data.id === 'string' && !alreadyRegistered) {
+      _registerRestorableNode(data, nodeIds, componentIds);
     }
     if (data.parent !== undefined && data.parent !== null) {
       _requireString(data.parent, 'restoration node parent');
@@ -262,38 +458,310 @@
     if ((hasCanonicalRestoration || hasLegacyRestoration) && !_isObject(consumed)) {
       _invalidSnapshot('restoration record must be an object');
     }
-    if (!_isObject(consumed) || visited.has(consumed)) return;
-    visited.add(consumed);
-    ['nodes', 'consumedCompounds'].forEach(function(key) {
-      if (consumed[key] === undefined) return;
-      if (!Array.isArray(consumed[key])) _invalidSnapshot('restoration ' + key + ' must be an array');
-      consumed[key].forEach(function(child) {
-        _validateElementRecord(child, 'nodes', 'restoration node');
-        _collectRestorableNodes(child, nodeIds, componentIds, edgeReferences, visited, false);
-      });
-    });
-    if (consumed.internalEdges !== undefined) {
-      if (!Array.isArray(consumed.internalEdges)) _invalidSnapshot('restoration internalEdges must be an array');
-      consumed.internalEdges.forEach(function(edge) {
-        _validateElementRecord(edge, 'edges', 'restoration edge');
-        edgeReferences.push(edge.data.source, edge.data.target);
-      });
-    }
-    ['boundaryInArcs', 'boundaryOutArcs'].forEach(function(key) {
-      (consumed[key] || []).forEach(function(arc) {
-        if (!_isObject(arc)) _invalidSnapshot('restoration boundary arc must be an object');
-        ['sourceId', 'targetId'].forEach(function(field) {
-          _requireString(arc[field], 'restoration boundary arc ' + field);
-          edgeReferences.push(arc[field]);
+    if (_isObject(consumed) && !visited.has(consumed)) {
+      visited.add(consumed);
+      const childNodes = [];
+      ['nodes', 'consumedCompounds'].forEach(function(key) {
+        if (consumed[key] === undefined) return;
+        if (!Array.isArray(consumed[key])) _invalidSnapshot('restoration ' + key + ' must be an array');
+        consumed[key].forEach(function(child) {
+          _validateElementRecord(child, 'nodes', 'restoration node');
+          _registerRestorableNode(child.data, nodeIds, componentIds);
+          childNodes.push(child);
         });
-        ['originalSourceId', 'originalTargetId'].forEach(function(field) {
-          if (arc[field] !== undefined && arc[field] !== null) {
+      });
+      childNodes.forEach(function(child) {
+        _collectRestorableNodes(child, nodeIds, componentIds, edgeReferences, visited, true);
+      });
+      if (consumed.outcomeRestore !== undefined) {
+        const outcome = consumed.outcomeRestore;
+        if (!_isObject(outcome) || ![1, 2, 3, 4, 5].includes(outcome.version) || !Array.isArray(outcome.edges) ||
+            !Array.isArray(consumed.nodes) || !consumed.nodes.length) {
+          _invalidSnapshot('outcome restoration has an unsupported or invalid shape');
+        }
+        const summaries = outcome.version === 1 ? [{ summaryId: outcome.summaryId, destinationId: outcome.destinationId }] : outcome.summaries;
+        if (!Array.isArray(summaries) || !summaries.length || (outcome.version === 2 && summaries.length < 2))
+          _invalidSnapshot('outcome restoration summaries are invalid');
+        const destinations = new Set();
+        summaries.forEach(function(item, index) {
+          if (!_isObject(item) || item.summaryId !== data.id + (index ? '__exception_' + index : '__exception'))
+            _invalidSnapshot('outcome restoration summary is invalid');
+          _requireString(item.destinationId, 'outcome restoration destinationId');
+          if (destinations.has(item.destinationId)) _invalidSnapshot('outcome restoration destinations must be distinct');
+          destinations.add(item.destinationId);
+          edgeReferences.push(item.summaryId, item.destinationId);
+        });
+        ['entryId', 'exitId'].forEach(function(key) {
+          _requireString(outcome[key], 'outcome restoration ' + key);
+          edgeReferences.push(outcome[key]);
+        });
+        if (outcome.version === 3) {
+          if (consumed.componentType !== 'Choice' || !Array.isArray(consumed.consumedTransIds) || consumed.consumedTransIds.length < 2 || new Set(consumed.consumedTransIds).size !== consumed.consumedTransIds.length)
+            _invalidSnapshot('outcome restoration choice is invalid');
+          const normalIds = new Set(consumed.consumedTransIds);
+          const nodesById = new Map(consumed.nodes.map(node => [node.data.id, node]));
+          if (nodesById.size !== consumed.nodes.length || [...normalIds].some(id => !nodesById.has(id)) || [outcome.entryId,outcome.exitId,...destinations].some(id => nodesById.has(id))) _invalidSnapshot('outcome restoration choice nodes are invalid');
+          const pairs = [];
+          normalIds.forEach(id => pairs.push([outcome.entryId,id],[id,outcome.exitId]));
+          const usedDestinations = new Set();
+          consumed.nodes.forEach(node => {
+            if (normalIds.has(node.data.id)) return;
+            const m = node.data.metadata || {}, owner = node.data.exception_alternative_of || m.exception_alternative_of;
+            if (!(node.data.exception_alternative === true || m.exception_alternative === true) || !normalIds.has(owner)) _invalidSnapshot('outcome restoration alternative is invalid');
+            const outputs = outcome.edges.filter(edge => _isObject(edge) && _isObject(edge.data) && edge.data.source === node.data.id);
+            if (outputs.length !== 1 || !destinations.has(outputs[0].data.target)) _invalidSnapshot('outcome restoration alternative destination is invalid');
+            usedDestinations.add(outputs[0].data.target);
+            pairs.push([outcome.entryId,node.data.id],[node.data.id,outputs[0].data.target]);
+          });
+          if (usedDestinations.size !== destinations.size || outcome.edges.length !== pairs.length) _invalidSnapshot('outcome restoration interface is incomplete');
+          const edgeIds = new Set();
+          outcome.edges.forEach(edge => {
+            _validateElementRecord(edge,'edges','outcome restoration edge');
+            const index = pairs.findIndex(pair => pair[0] === edge.data.source && pair[1] === edge.data.target);
+            if (edgeIds.has(edge.data.id) || index < 0 || Number(edge.data.weight === undefined ? 1 : edge.data.weight) !== 1) _invalidSnapshot('outcome restoration edge is outside the retained interface');
+            edgeIds.add(edge.data.id); pairs.splice(index,1); edgeReferences.push(edge.data.source,edge.data.target);
+          });
+        } else if (outcome.version === 4) {
+          if (consumed.componentType !== 'While' || !Array.isArray(consumed.consumedTransIds) || consumed.consumedTransIds.length !== 3 || new Set(consumed.consumedTransIds).size !== 3 || typeof consumed.consumedPlaceId !== 'string') _invalidSnapshot('outcome restoration loop is invalid');
+          const [src,loop,sink]=consumed.consumedTransIds, place=consumed.consumedPlaceId;
+          const nodesById=new Map(consumed.nodes.map(node=>[node.data.id,node]));
+          if(nodesById.size!==consumed.nodes.length || ![src,loop,sink,place].every(id=>nodesById.has(id)) || [outcome.entryId,outcome.exitId,...destinations].some(id=>nodesById.has(id))) _invalidSnapshot('outcome restoration loop nodes are invalid');
+          const pairs=[[outcome.entryId,src],[src,place],[place,loop],[loop,place],[place,sink],[sink,outcome.exitId]], usedDestinations=new Set();
+          consumed.nodes.forEach(node=>{
+            const id=node.data.id;if([src,loop,sink,place].includes(id))return;
+            const m=node.data.metadata||{},owner=node.data.exception_alternative_of||m.exception_alternative_of;
+            if(!(node.data.exception_alternative===true||m.exception_alternative===true)||![src,loop,sink].includes(owner))_invalidSnapshot('outcome restoration alternative is invalid');
+            const outputs=outcome.edges.filter(edge=>_isObject(edge)&&_isObject(edge.data)&&edge.data.source===id);
+            if(outputs.length!==1||!destinations.has(outputs[0].data.target))_invalidSnapshot('outcome restoration alternative destination is invalid');
+            usedDestinations.add(outputs[0].data.target);pairs.push([owner===src?outcome.entryId:place,id],[id,outputs[0].data.target]);
+          });
+          if(usedDestinations.size!==destinations.size||outcome.edges.length!==pairs.length)_invalidSnapshot('outcome restoration interface is incomplete');
+          const edgeIds=new Set();outcome.edges.forEach(edge=>{
+            _validateElementRecord(edge,'edges','outcome restoration edge');
+            const index=pairs.findIndex(pair=>pair[0]===edge.data.source&&pair[1]===edge.data.target);
+            if(edgeIds.has(edge.data.id)||index<0||Number(edge.data.weight===undefined?1:edge.data.weight)!==1)_invalidSnapshot('outcome restoration edge is outside the retained interface');
+            edgeIds.add(edge.data.id);pairs.splice(index,1);edgeReferences.push(edge.data.source,edge.data.target);
+          });
+        } else if (outcome.version === 5) {
+          const supportedTypes = new Set(['MarkedGraph', 'StateMachine', 'WellStructured', 'Unstructured']);
+          if (!supportedTypes.has(consumed.componentType) || !Array.isArray(consumed.consumedTransIds) ||
+              !consumed.consumedTransIds.length || new Set(consumed.consumedTransIds).size !== consumed.consumedTransIds.length ||
+              summaries.length !== destinations.size) {
+            _invalidSnapshot('structural outcome restoration is invalid');
+          }
+          const normalIds = new Set(consumed.consumedTransIds);
+          const nodesById = new Map(consumed.nodes.map(node => [node.data.id, node]));
+          if (nodesById.size !== consumed.nodes.length ||
+              [...normalIds].some(id => !nodesById.has(id)) ||
+              [outcome.entryId, outcome.exitId, ...destinations].some(id => nodesById.has(id))) {
+            _invalidSnapshot('structural outcome restoration nodes are invalid');
+          }
+          const pairs = [];
+          const usedDestinations = new Set();
+          const normalEndpoints = new Set([...nodesById.keys(), outcome.entryId, outcome.exitId]);
+          const internalEdgeIds = new Set();
+          if (!Array.isArray(consumed.internalEdges) || !consumed.internalEdges.length) {
+            _invalidSnapshot('structural outcome normal restoration edges are invalid');
+          }
+          consumed.internalEdges.forEach(function(edge) {
+            _validateElementRecord(edge, 'edges', 'structural outcome normal edge');
+            if (internalEdgeIds.has(edge.data.id) ||
+                !normalEndpoints.has(edge.data.source) || !normalEndpoints.has(edge.data.target) ||
+                Number(edge.data.weight === undefined ? 1 : edge.data.weight) !== 1) {
+              _invalidSnapshot('structural outcome normal edge is outside the retained subnet');
+            }
+            internalEdgeIds.add(edge.data.id);
+          });
+          consumed.nodes.forEach(function(node) {
+            if (normalIds.has(node.data.id)) return;
+            if (typeof node.classes === 'string' && node.classes.split(/\s+/).includes('place')) return;
+            const metadata = node.data.metadata || {};
+            const owner = node.data.exception_alternative_of || metadata.exception_alternative_of;
+            if (!(node.data.exception_alternative === true || metadata.exception_alternative === true) || !normalIds.has(owner)) {
+              _invalidSnapshot('structural outcome alternative is invalid');
+            }
+            const outputs = outcome.edges.filter(edge => _isObject(edge) && _isObject(edge.data) && edge.data.source === node.data.id);
+            if (outputs.length !== 1 || !destinations.has(outputs[0].data.target))
+              _invalidSnapshot('structural outcome destination is invalid');
+            usedDestinations.add(outputs[0].data.target);
+            pairs.push([outcome.entryId, node.data.id], [node.data.id, outputs[0].data.target]);
+          });
+          if (pairs.length === 0 || outcome.edges.length !== pairs.length || usedDestinations.size !== destinations.size)
+            _invalidSnapshot('structural outcome interface is incomplete');
+          const edgeIds = new Set();
+          outcome.edges.forEach(function(edge) {
+            _validateElementRecord(edge, 'edges', 'structural outcome edge');
+            const index = pairs.findIndex(pair => pair[0] === edge.data.source && pair[1] === edge.data.target);
+            if (edgeIds.has(edge.data.id) || internalEdgeIds.has(edge.data.id) || index < 0 ||
+                Number(edge.data.weight === undefined ? 1 : edge.data.weight) !== 1)
+              _invalidSnapshot('structural outcome edge is outside the retained interface');
+            edgeIds.add(edge.data.id);
+            pairs.splice(index, 1);
+            edgeReferences.push(edge.data.source, edge.data.target);
+          });
+        } else {
+        if (!Array.isArray(consumed.consumedTransIds) || consumed.consumedTransIds.length !== 2 ||
+            typeof consumed.consumedPlaceId !== 'string') _invalidSnapshot('outcome restoration sequence is invalid');
+        const [sourceId, sinkId] = consumed.consumedTransIds;
+        const placeId = consumed.consumedPlaceId;
+        const nodesById = new Map(consumed.nodes.map(node => [node.data.id, node]));
+        if (nodesById.size !== consumed.nodes.length || sourceId === sinkId ||
+            !nodesById.has(sourceId) || !nodesById.has(sinkId) || !nodesById.has(placeId) ||
+            [outcome.entryId, outcome.exitId, ...destinations].some(id => nodesById.has(id))) {
+          _invalidSnapshot('outcome restoration sequence nodes are invalid');
+        }
+        const pairs = [
+          [outcome.entryId, sourceId], [sourceId, placeId],
+          [placeId, sinkId], [sinkId, outcome.exitId]
+        ];
+        const usedDestinations = new Set();
+        consumed.nodes.forEach(function(node) {
+          const id = node.data.id;
+          if (id === sourceId || id === sinkId || id === placeId) return;
+          const metadata = node.data.metadata || {};
+          const owner = node.data.exception_alternative_of || metadata.exception_alternative_of;
+          if (!(node.data.exception_alternative === true || metadata.exception_alternative === true) ||
+              (owner !== sourceId && owner !== sinkId)) _invalidSnapshot('outcome restoration alternative is invalid');
+          const outputs = outcome.edges.filter(edge => _isObject(edge) && _isObject(edge.data) && edge.data.source === id);
+          if (outputs.length !== 1 || !destinations.has(outputs[0].data.target))
+            _invalidSnapshot('outcome restoration alternative destination is invalid');
+          usedDestinations.add(outputs[0].data.target);
+          pairs.push([owner === sourceId ? outcome.entryId : placeId, id], [id, outputs[0].data.target]);
+        });
+        if (pairs.length === 4 || outcome.edges.length !== pairs.length || usedDestinations.size !== destinations.size)
+          _invalidSnapshot('outcome restoration interface is incomplete');
+        const edgeIds = new Set();
+        outcome.edges.forEach(function(edge) {
+          _validateElementRecord(edge, 'edges', 'outcome restoration edge');
+          if (edgeIds.has(edge.data.id)) _invalidSnapshot('outcome restoration contains duplicate edge IDs');
+          edgeIds.add(edge.data.id);
+          const index = pairs.findIndex(pair => pair[0] === edge.data.source && pair[1] === edge.data.target);
+          if (index < 0 || Number(edge.data.weight === undefined ? 1 : edge.data.weight) !== 1)
+            _invalidSnapshot('outcome restoration edge is outside the retained interface');
+          pairs.splice(index, 1);
+          edgeReferences.push(edge.data.source, edge.data.target);
+        });
+        }
+      }
+      if (consumed.internalEdges !== undefined) {
+        if (!Array.isArray(consumed.internalEdges)) _invalidSnapshot('restoration internalEdges must be an array');
+        consumed.internalEdges.forEach(function(edge) {
+          _validateElementRecord(edge, 'edges', 'restoration edge');
+          edgeReferences.push(edge.data.source, edge.data.target);
+        });
+      }
+      ['boundaryInArcs', 'boundaryOutArcs'].forEach(function(key) {
+        (consumed[key] || []).forEach(function(arc) {
+          if (!_isObject(arc)) _invalidSnapshot('restoration boundary arc must be an object');
+          ['sourceId', 'targetId'].forEach(function(field) {
             _requireString(arc[field], 'restoration boundary arc ' + field);
             edgeReferences.push(arc[field]);
+          });
+          ['originalSourceId', 'originalTargetId'].forEach(function(field) {
+            if (arc[field] !== undefined && arc[field] !== null) {
+              _requireString(arc[field], 'restoration boundary arc ' + field);
+              edgeReferences.push(arc[field]);
+            }
+          });
+        });
+      });
+    }
+
+    if (data.call_refolding !== undefined) {
+      const callRefolding = _validateCallRefoldingRecord(
+        data.call_refolding, 'restoration node call_refolding'
+      );
+      const endpointRoles = [
+        ['call_input_arcs', 'source'],
+        ['call_output_arcs', 'target'],
+        ['exception_input_arcs', 'source'],
+        ['exception_output_arcs', 'target']
+      ];
+      endpointRoles.forEach(function(specification) {
+        (data.call_refolding[specification[0]] || []).forEach(function(arc) {
+          const endpoint = arc[specification[1]];
+          if (endpoint !== callRefolding.callId && !callRefolding.alternativeIds.has(endpoint)) {
+            edgeReferences.push(endpoint);
           }
         });
       });
-    });
+      callRefolding.routeExitIds.forEach(function(id) { edgeReferences.push(id); });
+    }
+
+    const functionRestoration = data.function_restoration;
+    if (functionRestoration !== undefined) {
+      if (!_isObject(functionRestoration) || functionRestoration.version !== 1 ||
+          (functionRestoration.capturesRetainedAlternatives !== undefined &&
+           typeof functionRestoration.capturesRetainedAlternatives !== 'boolean') ||
+          !Array.isArray(functionRestoration.elements) ||
+          !Array.isArray(functionRestoration.removeNodeIds) ||
+          !Array.isArray(functionRestoration.expandedNodes)) {
+        _invalidSnapshot('function_restoration has an unsupported or invalid shape');
+      }
+      const removalIds = new Set();
+      functionRestoration.removeNodeIds.forEach(function(id) {
+        _requireString(id, 'function_restoration.removeNodeIds entry');
+        if (removalIds.has(id)) _invalidSnapshot('function_restoration repeats a removal node ID');
+        removalIds.add(id);
+      });
+      const localNodeIds = new Set();
+      functionRestoration.elements.forEach(function(element) {
+        _validateElementRecord(element, null, 'function restoration element');
+        if (element.group === 'nodes') {
+          if (localNodeIds.has(element.data.id)) {
+            _invalidSnapshot('function_restoration contains duplicate node IDs');
+          }
+          localNodeIds.add(element.data.id);
+          const retained = element.data;
+          const summary = nodeIds.get(retained.id);
+          const retainedAlternative = functionRestoration.capturesRetainedAlternatives === true &&
+            removalIds.has(retained.id) &&
+            retained.exception_alternative === true && retained.exception_alternative_of === data.id &&
+            summary?.metadata?.call_refolded_alternative === true &&
+            summary.exception_alternative === true && summary.exception_alternative_of === data.id &&
+            (retained.parent || null) === (summary.parent || null) &&
+            (retained.parent || null) === (data.parent || null);
+          if (retained.id !== data.id && !retainedAlternative) {
+            _registerRestorableNode(retained, nodeIds, componentIds);
+          }
+        } else {
+          edgeReferences.push(element.data.source, element.data.target);
+        }
+      });
+      functionRestoration.elements.forEach(function(element) {
+        if (element.group === 'nodes') {
+          _collectRestorableNodes(element, nodeIds, componentIds, edgeReferences, visited, true);
+        }
+      });
+      functionRestoration.expandedNodes.forEach(function(entry, index) {
+        const path = 'function_restoration.expandedNodes[' + index + ']';
+        if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string' || !_isObject(entry[1])) {
+          _invalidSnapshot(path + ' is invalid');
+        }
+        _validateExpansionDestinations(entry[1], path);
+        if (entry[1].restoreElements !== undefined) {
+          if (!Array.isArray(entry[1].restoreElements)) {
+            _invalidSnapshot(path + '.restoreElements must be an array');
+          }
+          entry[1].restoreElements.forEach(function(element) {
+            _validateElementRecord(element, null, path + '.restoreElements element');
+            if (element.group === 'edges') edgeReferences.push(element.data.source, element.data.target);
+            else if (!nodeIds.has(element.data.id)) {
+              _collectRestorableNodes(element, nodeIds, componentIds, edgeReferences, visited, false);
+            }
+          });
+        }
+      });
+      if (functionRestoration.analysis !== undefined && functionRestoration.analysis !== null) {
+        const analysis = functionRestoration.analysis;
+        if (!_isObject(analysis) ||
+            (analysis.reductionOutcome !== null && analysis.reductionOutcome !== undefined &&
+             !['completed_structured', 'completed_unstructured', 'incomplete', 'unknown']
+               .includes(analysis.reductionOutcome))) {
+          _invalidSnapshot('function_restoration.analysis is invalid');
+        }
+      }
+    }
   }
 
   function _validateDocumentContext(documentContext) {
@@ -307,6 +775,11 @@
     if (Object.prototype.hasOwnProperty.call(documentContext, 'sidebarVisible') &&
         typeof documentContext.sidebarVisible !== 'boolean') {
       _invalidSnapshot('document.sidebarVisible must be a boolean');
+    }
+    if (documentContext.exceptionOpacity === undefined) {
+      documentContext.exceptionOpacity = 1;
+    } else if (documentContext.exceptionOpacity !== 1 && documentContext.exceptionOpacity !== 0.7) {
+      _invalidSnapshot('document.exceptionOpacity must be 1 or 0.7');
     }
     if (documentContext.returnMetadata !== undefined && documentContext.returnMetadata !== null) {
       const metadata = documentContext.returnMetadata;
@@ -480,6 +953,9 @@
         if (record.metadata !== undefined && record.metadata !== null && !_isObject(record.metadata)) {
           _invalidSnapshot(recordDescription + '.metadata must be an object');
         }
+        _validateBoundaryRole(record.metadata, recordDescription + '.metadata', group === 'places');
+        _validateExceptionAlternative(record.metadata, recordDescription + '.metadata');
+        _validateBoundaryExit(record.metadata, recordDescription + '.metadata', group === 'transitions', record.parent || (record.metadata && record.metadata.parent));
         if (group === 'transitions') {
           const metadata = record.metadata || {};
           if (metadata.call_results !== undefined) {
@@ -556,6 +1032,7 @@
       if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string' || !_isObject(entry[1])) {
         _invalidSnapshot('document.expandedNodes contains an invalid entry');
       }
+      _validateExpansionDestinations(entry[1], 'document.expandedNodes');
     });
     const playback = documentContext.playback;
     if (!_isObject(playback) || !Number.isInteger(playback.currentStep) || playback.currentStep < 0 ||
@@ -563,7 +1040,52 @@
         playback.totalSteps < playback.currentStep) {
       _invalidSnapshot('document.playback is invalid');
     }
-    if (documentContext.finalSm !== undefined) _requireFiniteNumber(documentContext.finalSm, 'document.finalSm');
+    const hasReductionOutcome = Object.prototype.hasOwnProperty.call(documentContext, 'reductionOutcome');
+    if (hasReductionOutcome) {
+      if (!['completed_structured', 'completed_unstructured', 'incomplete', 'unknown']
+        .includes(documentContext.reductionOutcome)) {
+        _invalidSnapshot('document.reductionOutcome is invalid');
+      }
+      if (typeof documentContext.finalSmAvailable !== 'boolean') {
+        _invalidSnapshot('document.finalSmAvailable must be a boolean');
+      }
+      _requireFiniteNumber(
+        documentContext.accumulatedReductionWeight,
+        'document.accumulatedReductionWeight'
+      );
+      if (documentContext.incompleteReason !== undefined &&
+          documentContext.incompleteReason !== null &&
+          typeof documentContext.incompleteReason !== 'string') {
+        _invalidSnapshot('document.incompleteReason must be a string or null');
+      }
+      if (documentContext.reductionOutcome === 'incomplete') {
+        if (documentContext.finalSmAvailable ||
+            (documentContext.finalSm !== undefined && documentContext.finalSm !== null)) {
+          _invalidSnapshot('incomplete reduction cannot include a final SM');
+        }
+        if (typeof documentContext.incompleteReason !== 'string' || !documentContext.incompleteReason) {
+          _invalidSnapshot('incomplete reduction requires an explanation');
+        }
+      } else if (documentContext.reductionOutcome === 'unknown') {
+        if (documentContext.finalSmAvailable ||
+            (documentContext.finalSm !== undefined && documentContext.finalSm !== null)) {
+          _invalidSnapshot('unknown reduction status cannot claim a final SM');
+        }
+      } else if (!documentContext.finalSmAvailable ||
+                 typeof documentContext.finalSm !== 'number' ||
+                 !Number.isFinite(documentContext.finalSm)) {
+        _invalidSnapshot('completed reduction must include its final SM');
+      }
+    }
+    if (documentContext.finalSm !== undefined && documentContext.finalSm !== null) {
+      _requireFiniteNumber(documentContext.finalSm, 'document.finalSm');
+    } else if (documentContext.finalSm === null && !hasReductionOutcome) {
+      _invalidSnapshot('document.finalSm cannot be null without a Reduction Outcome');
+    }
+    if (documentContext.finalSmAvailable !== undefined &&
+        typeof documentContext.finalSmAvailable !== 'boolean') {
+      _invalidSnapshot('document.finalSmAvailable must be a boolean');
+    }
     if (documentContext.fullyReducible !== undefined && typeof documentContext.fullyReducible !== 'boolean') {
       _invalidSnapshot('document.fullyReducible must be a boolean');
     }
@@ -665,6 +1187,181 @@
     });
   }
 
+  function _normalizeLegacyCompositeNullFinalSm(snapshot) {
+    const documentContext = snapshot.document;
+    if (!_isObject(documentContext) || documentContext.mode !== 'composite' ||
+        !Object.prototype.hasOwnProperty.call(documentContext, 'finalSm') ||
+        documentContext.finalSm !== null) return;
+
+    const unavailableScoreFields = [
+      'reductionOutcome', 'reduction_outcome',
+      'final_sm', 'finalSmAvailable', 'final_sm_available',
+      'accumulatedReductionWeight', 'accumulated_reduction_weight',
+      'incompleteReason', 'incomplete_reason'
+    ];
+    if (unavailableScoreFields.some(function(key) {
+      return Object.prototype.hasOwnProperty.call(documentContext, key);
+    })) return;
+
+    // Recover only the schema-v1 composite snapshot shape emitted by the
+    // affected viewer. This parser-owned copy is still validated normally.
+    delete documentContext.finalSm;
+  }
+
+  function _validateLiveExceptionSummaries(elements, documentContext) {
+    const nodes = new Map();
+    const edges = [];
+    elements.forEach(function(element) {
+      if (element.group === 'nodes') nodes.set(element.data.id, element);
+      else if (element.group === 'edges') edges.push(element);
+    });
+    const alternativesFor = function(ownerId) {
+      return Array.from(nodes.values()).filter(function(element) {
+        const data = element.data || {};
+        const metadata = _isObject(data.metadata) ? data.metadata : {};
+        return (data.exception_alternative_of || metadata.exception_alternative_of) === ownerId &&
+          (data.exception_alternative === true || metadata.exception_alternative === true);
+      });
+    };
+    const edgeWeightIsUnit = function(edge) {
+      const value = edge.data.weight === undefined || edge.data.weight === null ? 1 : Number(edge.data.weight);
+      return Number.isFinite(value) && value === 1;
+    };
+
+    nodes.forEach(function(ownerElement, ownerId) {
+      const ownerData = ownerElement.data || {};
+      const consumed = ownerData.consumedSubnet;
+      const outcome = _isObject(consumed) ? consumed.outcomeRestore : null;
+      if (!_isObject(outcome)) return;
+      const summaries = outcome.version === 1
+        ? [{ summaryId: outcome.summaryId, destinationId: outcome.destinationId }]
+        : outcome.summaries;
+      if (!Array.isArray(summaries)) _invalidSnapshot('live exception summary list is invalid');
+      const activeAlternatives = alternativesFor(ownerId);
+      if (activeAlternatives.length !== summaries.length) {
+        _invalidSnapshot('live exception summaries do not match their restoration record');
+      }
+      summaries.forEach(function(item) {
+        const summary = nodes.get(item.summaryId);
+        if (!_isObject(item) || !summary) _invalidSnapshot('live exception summary is missing');
+        const data = summary.data || {};
+        const metadata = _isObject(data.metadata) ? data.metadata : {};
+        const classes = typeof summary.classes === 'string' ? summary.classes.split(/\s+/) : [];
+        if (!classes.includes('transition') ||
+            (data.exception_alternative !== true && metadata.exception_alternative !== true) ||
+            (data.exception_alternative_of || metadata.exception_alternative_of) !== ownerId ||
+            Number(data.tau) !== 0 ||
+            (metadata.tau !== undefined && Number(metadata.tau) !== 0)) {
+          _invalidSnapshot('live exception summary has invalid owner, type, or contribution');
+        }
+        const incoming = edges.filter(function(edge) { return edge.data.target === item.summaryId; });
+        const outgoing = edges.filter(function(edge) { return edge.data.source === item.summaryId; });
+        if (incoming.length !== 1 || incoming[0].data.source !== outcome.entryId || !edgeWeightIsUnit(incoming[0]) ||
+            outgoing.length !== 1 || outgoing[0].data.target !== item.destinationId || !edgeWeightIsUnit(outgoing[0])) {
+          _invalidSnapshot('live exception summary routes do not match their restoration record');
+        }
+      });
+    });
+
+    if (!documentContext || !Array.isArray(documentContext.expandedNodes)) return;
+    documentContext.expandedNodes.forEach(function(entry) {
+      if (!Array.isArray(entry) || entry.length !== 2 || !_isObject(entry[1])) return;
+      const ownerId = entry[0], state = entry[1], routes = state.exceptionRoutes;
+      if (routes === undefined) return;
+      const owner = nodes.get(ownerId);
+      const restore = state.restoreElements;
+      const callee = documentContext.calleeNets && documentContext.calleeNets[state.calleeName];
+      if (!owner || owner.data.is_expansion_container !== true || !Array.isArray(restore) || !_isObject(callee)) {
+        _invalidSnapshot('expanded exception route context is incomplete');
+      }
+      const restoredOwner = restore.find(function(element) { return element.group === 'nodes' && element.data.id === ownerId; });
+      const restoredMetadata = restoredOwner && restoredOwner.data.metadata || {};
+      const storedRoutes = restoredOwner && (restoredOwner.data.exception_routes || restoredMetadata.exception_routes);
+      if (JSON.stringify(storedRoutes) !== JSON.stringify(routes)) {
+        _invalidSnapshot('expanded exception routes do not match the restored call mapping');
+      }
+      const restoredNodes = new Map(restore.filter(function(element) { return element.group === 'nodes'; })
+        .map(function(element) { return [element.data.id, element]; }));
+      const restoredEdges = restore.filter(function(element) { return element.group === 'edges'; });
+      const callInputs = restoredEdges.filter(function(edge) { return edge.data.target === ownerId; });
+      const alternatives = Array.from(restoredNodes.values()).filter(function(element) {
+        const data = element.data || {}, metadata = data.metadata || {};
+        return (data.exception_alternative_of || metadata.exception_alternative_of) === ownerId &&
+          (data.exception_alternative === true || metadata.exception_alternative === true);
+      });
+      const alternativeIds = new Set(alternatives.map(function(element) { return element.data.id; }));
+      const routeAlternativeIds = new Set(routes.map(function(route) { return route.alternative_id; }));
+      if (alternativeIds.size !== routeAlternativeIds.size ||
+          Array.from(alternativeIds).some(function(id) { return !routeAlternativeIds.has(id); })) {
+        _invalidSnapshot('expanded exception routes do not cover their restored caller alternatives');
+      }
+      const calleePlaces = callee.places || [], calleeTransitions = callee.transitions || [], calleeArcs = callee.arcs || [];
+      const exceptionalPlaces = calleePlaces.filter(function(place) {
+        const metadata = place.metadata || {};
+        return place.label === 'exception_end' || metadata.boundary_role === 'exceptional_exit';
+      });
+      if (exceptionalPlaces.length !== 1) _invalidSnapshot('expanded exception route callee boundary is ambiguous');
+      const exceptionalId = exceptionalPlaces[0].id;
+      const transitionIds = new Set(calleeTransitions.map(function(transition) { return transition.id; }));
+      const exitArcs = calleeArcs.filter(function(arc) {
+        const source = typeof arc.source === 'object' ? arc.source.id : arc.source;
+        const target = typeof arc.target === 'object' ? arc.target.id : arc.target;
+        return target === exceptionalId && transitionIds.has(source);
+      });
+      const expectedExitIds = new Set(exitArcs.map(function(arc) {
+        return typeof arc.source === 'object' ? arc.source.id : arc.source;
+      }));
+      const mappedExitIds = new Set();
+      const expectedDestinations = new Set();
+      routes.forEach(function(route) {
+        expectedDestinations.add(route.destination_id);
+        const alternative = restoredNodes.get(route.alternative_id);
+        if (!alternative) _invalidSnapshot('expanded exception route alternative is missing from restoration');
+        const metadata = alternative.data.metadata || {};
+        if (Number(alternative.data.tau) !== 0 || (metadata.tau !== undefined && Number(metadata.tau) !== 0)) {
+          _invalidSnapshot('expanded exception route alternative has a nonzero contribution');
+        }
+        const incoming = restoredEdges.filter(function(edge) { return edge.data.target === route.alternative_id; });
+        const outgoing = restoredEdges.filter(function(edge) { return edge.data.source === route.alternative_id; });
+        const signature = function(edge) {
+          const weight = edge.data.weight === undefined || edge.data.weight === null ? 1 : Number(edge.data.weight);
+          if (!Number.isFinite(weight) || weight <= 0) _invalidSnapshot('expanded exception route has an invalid arc weight');
+          return String(edge.data.source) + '\u0000' + weight;
+        };
+        if (JSON.stringify(incoming.map(signature).sort()) !== JSON.stringify(callInputs.map(signature).sort()) ||
+            outgoing.length !== 1 || outgoing[0].data.target !== route.destination_id) {
+          _invalidSnapshot('expanded exception route does not match its retained caller interface');
+        }
+        const routeWeight = outgoing[0].data.weight === undefined || outgoing[0].data.weight === null ? 1 : Number(outgoing[0].data.weight);
+        route.callee_exit_transition_ids.forEach(function(exitId) {
+          if (!expectedExitIds.has(exitId) || mappedExitIds.has(exitId)) {
+            _invalidSnapshot('expanded exception route does not map a unique callee exit');
+          }
+          mappedExitIds.add(exitId);
+          const sourceId = ownerId + '__' + exitId;
+          const boundaryWeight = exitArcs.filter(function(arc) {
+            return (typeof arc.source === 'object' ? arc.source.id : arc.source) === exitId;
+          }).map(function(arc) { return arc.weight === undefined || arc.weight === null ? 1 : Number(arc.weight); });
+          const liveRoutes = edges.filter(function(edge) {
+            return edge.data.source === sourceId && expectedDestinations.has(edge.data.target);
+          });
+          if (!boundaryWeight.length || boundaryWeight.some(function(weight) { return weight !== routeWeight; }) ||
+              liveRoutes.length !== boundaryWeight.length || liveRoutes.some(function(edge) {
+                return edge.data.target !== route.destination_id ||
+                  Number(edge.data.weight === undefined ? 1 : edge.data.weight) !== routeWeight;
+              })) {
+            _invalidSnapshot('live expanded exception route does not match its mapping');
+          }
+        });
+      });
+      if (mappedExitIds.size !== expectedExitIds.size ||
+          Array.from(expectedExitIds).some(function(id) { return !mappedExitIds.has(id); }) ||
+          JSON.stringify(Array.from(expectedDestinations).sort()) !== JSON.stringify((state.exceptionalPostsetPlaceIds || []).slice().sort())) {
+        _invalidSnapshot('expanded exception routes do not cover the callee exits and destinations');
+      }
+    });
+  }
+
   /**
    * Parses and validates a saved session before a viewer replaces its active graph.
    * Component IDs found anywhere in restoration records raise the allocation counter.
@@ -682,13 +1379,15 @@
     if (snapshot.schemaVersion !== SCHEMA_VERSION) _invalidSnapshot('unsupported schema version');
     if (snapshot.snapshotType !== SNAPSHOT_TYPE) _invalidSnapshot('snapshot type is not supported');
 
+    _normalizeLegacyCompositeNullFinalSm(snapshot);
+
     // Older viewers saved callee-local call-result IDs on cloned inline transitions.
     // Repair only an exact local-suffix match; unrelated ownership mismatches stay invalid.
     _migrateLegacyInlineCallResultIds(snapshot);
 
     if (!Array.isArray(snapshot.elements)) _invalidSnapshot('elements must be an array');
     const liveNodeIds = new Set();
-    const allNodeIds = new Set();
+    const allNodeIds = new Map();
     const componentIds = [];
     const restorationReferences = [];
     const visitedSubnets = new WeakSet();
@@ -697,9 +1396,7 @@
       if (element.group === 'nodes') {
         if (liveNodeIds.has(element.data.id)) _invalidSnapshot('graph contains a duplicate node ID');
         liveNodeIds.add(element.data.id);
-        allNodeIds.add(element.data.id);
-        const componentMatch = /^c_(\d+)$/i.exec(element.data.id);
-        if (componentMatch) componentIds.push(Number(componentMatch[1]));
+        _registerRestorableNode(element.data, allNodeIds, componentIds);
       }
     });
     snapshot.elements.forEach(function(element) {
@@ -722,9 +1419,8 @@
       }
     });
     restorationReferences.forEach(function(id) {
-      if (!allNodeIds.has(id)) _invalidSnapshot('restoration record references a missing node');
+      if (!allNodeIds.has(id)) _invalidSnapshot('restoration record references a missing node: ' + id);
     });
-
     const engine = snapshot.engine;
     if (!_isObject(engine) || !Number.isInteger(engine.stepCounter) || engine.stepCounter < 0) {
       _invalidSnapshot('engine.stepCounter is invalid');
@@ -746,6 +1442,7 @@
     _requireFiniteNumber(viewport.pan.x, 'viewport.pan.x');
     _requireFiniteNumber(viewport.pan.y, 'viewport.pan.y');
     _validateDocumentContext(snapshot.document);
+    _validateLiveExceptionSummaries(snapshot.elements, snapshot.document);
     _validateFunctionReferences(snapshot);
 
     if (componentIds.length > 0) {

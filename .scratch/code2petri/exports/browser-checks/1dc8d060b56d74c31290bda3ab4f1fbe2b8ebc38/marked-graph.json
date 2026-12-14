@@ -1,0 +1,484 @@
+{
+  "schemaVersion": 1,
+  "snapshotType": "code2petri-fold-state",
+  "elements": [
+    {
+      "data": {
+        "id": "p_in",
+        "label": "input (1)",
+        "type": "Place",
+        "tokens": 1,
+        "initial_tokens": 1,
+        "raw_label": "input"
+      },
+      "position": {
+        "x": 110,
+        "y": 20.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place has-tokens"
+    },
+    {
+      "data": {
+        "id": "p1",
+        "label": "one",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "one"
+      },
+      "position": {
+        "x": 20,
+        "y": 162
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "p2",
+        "label": "two",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "two"
+      },
+      "position": {
+        "x": 110,
+        "y": 162
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "p_out",
+        "label": "output",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "output"
+      },
+      "position": {
+        "x": 65,
+        "y": 303
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "p_error",
+        "label": "exception_end",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "exception_end",
+        "metadata": {
+          "boundary_role": "exceptional_exit"
+        }
+      },
+      "position": {
+        "x": 200,
+        "y": 162
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "t_src",
+        "label": "fork",
+        "raw_label": "fork",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 2,
+        "fillcolor": "#ffffff",
+        "metadata": {},
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 65,
+        "y": 91.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition contractible contractible-marked-graph"
+    },
+    {
+      "data": {
+        "id": "t_snk",
+        "label": "join",
+        "raw_label": "join",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 3,
+        "fillcolor": "#ffffff",
+        "metadata": {},
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 65,
+        "y": 232.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition contractible contractible-marked-graph"
+    },
+    {
+      "data": {
+        "id": "t_exception",
+        "label": "exception",
+        "raw_label": "exception",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 0,
+        "fillcolor": "#ffffff",
+        "metadata": {
+          "exception_alternative": true,
+          "exception_alternative_of": "t_src"
+        },
+        "exception_alternative": true,
+        "exception_alternative_of": "t_src",
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 200,
+        "y": 91.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "arc_0_p_in_t_src",
+        "source": "p_in",
+        "target": "t_src",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_1_t_src_p1",
+        "source": "t_src",
+        "target": "p1",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_2_t_src_p2",
+        "source": "t_src",
+        "target": "p2",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_3_p1_t_snk",
+        "source": "p1",
+        "target": "t_snk",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_4_p2_t_snk",
+        "source": "p2",
+        "target": "t_snk",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_5_t_snk_p_out",
+        "source": "t_snk",
+        "target": "p_out",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_6_p_in_t_exception",
+        "source": "p_in",
+        "target": "t_exception",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_7_t_exception_p_error",
+        "source": "t_exception",
+        "target": "p_error",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    }
+  ],
+  "engine": {
+    "stepCounter": 0,
+    "cfg": {
+      "sequence": 0,
+      "choice": 1,
+      "loop": 3,
+      "marked_graph": 2,
+      "state_machine": 2,
+      "well_structured": 2,
+      "unstructured": 7
+    },
+    "rememberedCustomNames": []
+  },
+  "viewport": {
+    "zoom": 0.85,
+    "pan": {
+      "x": 260,
+      "y": 40
+    }
+  },
+  "document": {
+    "title": "exception_marked_graph",
+    "projectTitle": "Browser check exception_marked_graph",
+    "sourceFile": "/fixtures/control.py",
+    "filename": "control.py",
+    "functionName": "exception_marked_graph",
+    "mode": "no-fold",
+    "originalNet": {
+      "places": [
+        {
+          "id": "p_in",
+          "label": "input",
+          "initial_tokens": 1
+        },
+        {
+          "id": "p1",
+          "label": "one"
+        },
+        {
+          "id": "p2",
+          "label": "two"
+        },
+        {
+          "id": "p_out",
+          "label": "output"
+        },
+        {
+          "id": "p_error",
+          "label": "exception_end",
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t_src",
+          "label": "fork",
+          "tau": 2
+        },
+        {
+          "id": "t_snk",
+          "label": "join",
+          "tau": 3
+        },
+        {
+          "id": "t_exception",
+          "label": "exception",
+          "tau": 0,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t_src"
+          }
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p_in",
+          "target": "t_src"
+        },
+        {
+          "source": "t_src",
+          "target": "p1"
+        },
+        {
+          "source": "t_src",
+          "target": "p2"
+        },
+        {
+          "source": "p1",
+          "target": "t_snk"
+        },
+        {
+          "source": "p2",
+          "target": "t_snk"
+        },
+        {
+          "source": "t_snk",
+          "target": "p_out"
+        },
+        {
+          "source": "p_in",
+          "target": "t_exception"
+        },
+        {
+          "source": "t_exception",
+          "target": "p_error"
+        }
+      ]
+    },
+    "compounds": [],
+    "foldSteps": [],
+    "calleeNets": {},
+    "expandedNodes": [],
+    "playback": {
+      "currentStep": 0,
+      "totalSteps": 0
+    },
+    "exceptionOpacity": 1
+  }
+}

@@ -1,0 +1,641 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+  <net id="net0" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <name>
+      <text>rules</text>
+    </name>
+    <page id="page0">
+      <place id="p_end">
+        <name>
+          <text>end</text>
+        </name>
+      </place>
+      <place id="p_exception_end">
+        <name>
+          <text>exception_end</text>
+        </name>
+      </place>
+      <place id="p0">
+        <name>
+          <text>start</text>
+        </name>
+        <initialMarking>
+          <text>1</text>
+        </initialMarking>
+      </place>
+      <place id="p1">
+        <name>
+          <text>merge_t1</text>
+        </name>
+      </place>
+      <place id="p10">
+        <name>
+          <text>p10</text>
+        </name>
+      </place>
+      <place id="p11">
+        <name>
+          <text>exit_t13</text>
+        </name>
+      </place>
+      <place id="p12">
+        <name>
+          <text>p12</text>
+        </name>
+      </place>
+      <place id="p13">
+        <name>
+          <text>p13</text>
+        </name>
+      </place>
+      <place id="p14">
+        <name>
+          <text>p14</text>
+        </name>
+      </place>
+      <place id="p15">
+        <name>
+          <text>merge_t18</text>
+        </name>
+      </place>
+      <place id="p16">
+        <name>
+          <text>p16</text>
+        </name>
+      </place>
+      <place id="p17">
+        <name>
+          <text>p17</text>
+        </name>
+      </place>
+      <place id="p2">
+        <name>
+          <text>p2</text>
+        </name>
+      </place>
+      <place id="p3">
+        <name>
+          <text>except_entry</text>
+        </name>
+      </place>
+      <place id="p4">
+        <name>
+          <text>try_exit</text>
+        </name>
+      </place>
+      <place id="p6">
+        <name>
+          <text>merge_t7</text>
+        </name>
+      </place>
+      <place id="p7">
+        <name>
+          <text>p7</text>
+        </name>
+      </place>
+      <place id="p8">
+        <name>
+          <text>p8</text>
+        </name>
+      </place>
+      <place id="p9">
+        <name>
+          <text>p9</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__p1">
+        <name>
+          <text>p1</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__p2">
+        <name>
+          <text>p2</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__p3">
+        <name>
+          <text>p3</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__p4">
+        <name>
+          <text>merge_t4</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__p5">
+        <name>
+          <text>p5</text>
+        </name>
+      </place>
+      <place id="inline_GameState._edge_for_move__p1">
+        <name>
+          <text>merge_t1</text>
+        </name>
+      </place>
+      <place id="inline_GameState._edge_for_move__p2">
+        <name>
+          <text>p2</text>
+        </name>
+      </place>
+      <place id="inline_GameState._edge_for_move__p3">
+        <name>
+          <text>merge_t4</text>
+        </name>
+      </place>
+      <place id="inline_GameState._edge_for_move__p4">
+        <name>
+          <text>p4</text>
+        </name>
+      </place>
+      <place id="inline_GameState._edge_for_move__p5">
+        <name>
+          <text>p5</text>
+        </name>
+      </place>
+      <place id="inline_GameState._edge_for_move__p6">
+        <name>
+          <text>p6</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1">
+        <name>
+          <text>merge_t1</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p2">
+        <name>
+          <text>p2</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3">
+        <name>
+          <text>merge_t4</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4">
+        <name>
+          <text>p4</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p5">
+        <name>
+          <text>except_entry</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6">
+        <name>
+          <text>p6</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p7">
+        <name>
+          <text>except_entry</text>
+        </name>
+      </place>
+      <place id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p8">
+        <name>
+          <text>p8</text>
+        </name>
+      </place>
+      <transition id="c_03">
+        <name>
+          <text>c_03</text>
+        </name>
+      </transition>
+      <transition id="t1">
+        <name>
+          <text>if self._game_over</text>
+        </name>
+      </transition>
+      <transition id="t11">
+        <name>
+          <text>call: self._edges.add()</text>
+        </name>
+      </transition>
+      <transition id="t12">
+        <name>
+          <text>claimed = call: tuple()</text>
+        </name>
+      </transition>
+      <transition id="t13">
+        <name>
+          <text>for box in claimed</text>
+        </name>
+      </transition>
+      <transition id="t14">
+        <name>
+          <text>exit</text>
+        </name>
+      </transition>
+      <transition id="t15">
+        <name>
+          <text>self._claimed_boxes[box] = self._active_player</text>
+        </name>
+      </transition>
+      <transition id="t16">
+        <name>
+          <text>self._scores[self._active_player] += 1</text>
+        </name>
+      </transition>
+      <transition id="t17">
+        <name>
+          <text>turn_retained = call: bool()</text>
+        </name>
+      </transition>
+      <transition id="t18">
+        <name>
+          <text>if not turn_retained</text>
+        </name>
+      </transition>
+      <transition id="t19">
+        <name>
+          <text>else</text>
+        </name>
+      </transition>
+      <transition id="t2">
+        <name>
+          <text>else</text>
+        </name>
+      </transition>
+      <transition id="t20">
+        <name>
+          <text>self._active_player = self.players[(self.players.index(self._active_player) + 1) % len(self.players)]</text>
+        </name>
+      </transition>
+      <transition id="t21">
+        <name>
+          <text>self._game_over = len(self._claimed_boxes) == self.rows * self.cols</text>
+        </name>
+      </transition>
+      <transition id="t22">
+        <name>
+          <text>return MoveResult(accepted=True, claimed_boxes=claimed, scores=self.scores, active_player=self._active_player, turn_retained=turn_retained, game_over=self._game_over)</text>
+        </name>
+      </transition>
+      <transition id="t7">
+        <name>
+          <text>if edge in self._edges</text>
+        </name>
+      </transition>
+      <transition id="t8">
+        <name>
+          <text>else</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__t2">
+        <name>
+          <text>boxes = [(row, col)]</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__t3">
+        <name>
+          <text>neighbor = {Direction.UP: (row - 1, col), Direction.RIGHT: (row, col + 1), Direction.DOWN: (row + 1, col), Direction.LEFT: (row, col - 1)}[direction]</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__t4">
+        <name>
+          <text>if 0 &lt;= neighbor[0] &lt; self.rows and 0 &lt;= neighbor[1] &lt; self.cols</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__t5">
+        <name>
+          <text>else</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__t6">
+        <name>
+          <text>call: boxes.append()</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__t7">
+        <name>
+          <text>return tuple(boxes)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t1">
+        <name>
+          <text>if not isinstance(row, int) or not isinstance(col, int)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t2">
+        <name>
+          <text>else</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t3">
+        <name>
+          <text>raise TypeError(&apos;box coordinates must be integers&apos;)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t4">
+        <name>
+          <text>if not (0 &lt;= row &lt; self.rows and 0 &lt;= col &lt; self.cols)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t5">
+        <name>
+          <text>else</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t6">
+        <name>
+          <text>raise ValueError(&apos;box coordinates are outside the board&apos;)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t7">
+        <name>
+          <text>direction = call: self._coerce_direction()</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t7__exception">
+        <name>
+          <text>exception: direction = call: self._coerce_direction()</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t8">
+        <name>
+          <text>points = {Direction.UP: ((row, col), (row, col + 1)), Direction.RIGHT: ((row, col + 1), (row + 1, col + 1)), Direction.DOWN: ((row + 1, col), (row + 1, col + 1)), Direction.LEFT: ((row, col), (row + 1, col))}</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._edge_for_move__t9">
+        <name>
+          <text>return self._canonical_edge(points[direction])</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._rejected__t1">
+        <name>
+          <text>return MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._rejected_t9__t1">
+        <name>
+          <text>return MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t1">
+        <name>
+          <text>if isinstance(direction, Direction)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t2">
+        <name>
+          <text>else</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t3">
+        <name>
+          <text>return direction</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t4">
+        <name>
+          <text>if isinstance(direction, str)</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t5">
+        <name>
+          <text>else</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6">
+        <name>
+          <text>return Direction(direction.lower())</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6__exception">
+        <name>
+          <text>exception: return Direction(direction.lower())</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t7">
+        <name>
+          <text>except ValueError</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8">
+        <name>
+          <text>return Direction[direction.upper()]</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8__exception">
+        <name>
+          <text>exception: return Direction[direction.upper()]</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t9">
+        <name>
+          <text>except KeyError</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t10">
+        <name>
+          <text>pass</text>
+        </name>
+      </transition>
+      <transition id="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t11">
+        <name>
+          <text>raise ValueError(&apos;unsupported direction&apos;)</text>
+        </name>
+      </transition>
+      <arc id="arc_0_p0_t1" source="p0" target="t1">
+      </arc>
+      <arc id="arc_1_p0_t2" source="p0" target="t2">
+      </arc>
+      <arc id="arc_10_p8_t11" source="p8" target="t11">
+      </arc>
+      <arc id="arc_11_t11_p9" source="t11" target="p9">
+      </arc>
+      <arc id="arc_12_p9_t12" source="p9" target="t12">
+      </arc>
+      <arc id="arc_13_t12_p10" source="t12" target="p10">
+      </arc>
+      <arc id="arc_14_p10_t13" source="p10" target="t13">
+      </arc>
+      <arc id="arc_15_p10_t14" source="p10" target="t14">
+      </arc>
+      <arc id="arc_16_t13_p12" source="t13" target="p12">
+      </arc>
+      <arc id="arc_17_p12_t15" source="p12" target="t15">
+      </arc>
+      <arc id="arc_18_t15_p13" source="t15" target="p13">
+      </arc>
+      <arc id="arc_19_p13_t16" source="p13" target="t16">
+      </arc>
+      <arc id="arc_2_t1_p2" source="t1" target="p2">
+      </arc>
+      <arc id="arc_20_t16_p10" source="t16" target="p10">
+      </arc>
+      <arc id="arc_21_t14_p11" source="t14" target="p11">
+      </arc>
+      <arc id="arc_22_p11_t17" source="p11" target="t17">
+      </arc>
+      <arc id="arc_23_t17_p14" source="t17" target="p14">
+      </arc>
+      <arc id="arc_24_p14_t18" source="p14" target="t18">
+      </arc>
+      <arc id="arc_25_p14_t19" source="p14" target="t19">
+      </arc>
+      <arc id="arc_26_t18_p16" source="t18" target="p16">
+      </arc>
+      <arc id="arc_27_p16_t20" source="p16" target="t20">
+      </arc>
+      <arc id="arc_28_t20_p15" source="t20" target="p15">
+      </arc>
+      <arc id="arc_29_t19_p15" source="t19" target="p15">
+      </arc>
+      <arc id="arc_3_t2_p1" source="t2" target="p1">
+      </arc>
+      <arc id="arc_30_p15_t21" source="p15" target="t21">
+      </arc>
+      <arc id="arc_31_t21_p17" source="t21" target="p17">
+      </arc>
+      <arc id="arc_32_p17_t22" source="p17" target="t22">
+      </arc>
+      <arc id="arc_33_t22_p_end" source="t22" target="p_end">
+      </arc>
+      <arc id="arc_34_p2_inline_GameState._rejected__t1" source="p2" target="inline_GameState._rejected__t1">
+      </arc>
+      <arc id="arc_35_inline_GameState._rejected__t1_p_end" source="inline_GameState._rejected__t1" target="p_end">
+      </arc>
+      <arc id="arc_36_p1_inline_GameState._edge_for_move__t1" source="p1" target="inline_GameState._edge_for_move__t1">
+      </arc>
+      <arc id="arc_37_p1_inline_GameState._edge_for_move__t2" source="p1" target="inline_GameState._edge_for_move__t2">
+      </arc>
+      <arc id="arc_38_inline_GameState._edge_for_move__t1_inline_GameState._edge_for_move__p2" source="inline_GameState._edge_for_move__t1" target="inline_GameState._edge_for_move__p2">
+      </arc>
+      <arc id="arc_39_inline_GameState._edge_for_move__p2_inline_GameState._edge_for_move__t3" source="inline_GameState._edge_for_move__p2" target="inline_GameState._edge_for_move__t3">
+      </arc>
+      <arc id="arc_40_inline_GameState._edge_for_move__t3_p3" source="inline_GameState._edge_for_move__t3" target="p3">
+      </arc>
+      <arc id="arc_41_inline_GameState._edge_for_move__t2_inline_GameState._edge_for_move__p1" source="inline_GameState._edge_for_move__t2" target="inline_GameState._edge_for_move__p1">
+      </arc>
+      <arc id="arc_42_inline_GameState._edge_for_move__p1_inline_GameState._edge_for_move__t4" source="inline_GameState._edge_for_move__p1" target="inline_GameState._edge_for_move__t4">
+      </arc>
+      <arc id="arc_43_inline_GameState._edge_for_move__p1_inline_GameState._edge_for_move__t5" source="inline_GameState._edge_for_move__p1" target="inline_GameState._edge_for_move__t5">
+      </arc>
+      <arc id="arc_44_inline_GameState._edge_for_move__t4_inline_GameState._edge_for_move__p4" source="inline_GameState._edge_for_move__t4" target="inline_GameState._edge_for_move__p4">
+      </arc>
+      <arc id="arc_45_inline_GameState._edge_for_move__p4_inline_GameState._edge_for_move__t6" source="inline_GameState._edge_for_move__p4" target="inline_GameState._edge_for_move__t6">
+      </arc>
+      <arc id="arc_46_inline_GameState._edge_for_move__t6_p3" source="inline_GameState._edge_for_move__t6" target="p3">
+      </arc>
+      <arc id="arc_47_inline_GameState._edge_for_move__t5_inline_GameState._edge_for_move__p3" source="inline_GameState._edge_for_move__t5" target="inline_GameState._edge_for_move__p3">
+      </arc>
+      <arc id="arc_48_inline_GameState._edge_for_move__p5_inline_GameState._edge_for_move__t8" source="inline_GameState._edge_for_move__p5" target="inline_GameState._edge_for_move__t8">
+      </arc>
+      <arc id="arc_49_inline_GameState._edge_for_move__t8_inline_GameState._edge_for_move__p6" source="inline_GameState._edge_for_move__t8" target="inline_GameState._edge_for_move__p6">
+      </arc>
+      <arc id="arc_6_p4_t7" source="p4" target="t7">
+      </arc>
+      <arc id="arc_7_p4_t8" source="p4" target="t8">
+      </arc>
+      <arc id="arc_8_t7_p7" source="t7" target="p7">
+      </arc>
+      <arc id="arc_82_p7_inline_GameState._rejected_t9__t1" source="p7" target="inline_GameState._rejected_t9__t1">
+      </arc>
+      <arc id="arc_83_inline_GameState._rejected_t9__t1_p_end" source="inline_GameState._rejected_t9__t1" target="p_end">
+      </arc>
+      <arc id="arc_84_inline_GameState._adjacent_boxes__p1_inline_GameState._adjacent_boxes__t2" source="inline_GameState._adjacent_boxes__p1" target="inline_GameState._adjacent_boxes__t2">
+      </arc>
+      <arc id="arc_85_inline_GameState._adjacent_boxes__t2_inline_GameState._adjacent_boxes__p2" source="inline_GameState._adjacent_boxes__t2" target="inline_GameState._adjacent_boxes__p2">
+      </arc>
+      <arc id="arc_86_inline_GameState._adjacent_boxes__p2_inline_GameState._adjacent_boxes__t3" source="inline_GameState._adjacent_boxes__p2" target="inline_GameState._adjacent_boxes__t3">
+      </arc>
+      <arc id="arc_87_inline_GameState._adjacent_boxes__t3_inline_GameState._adjacent_boxes__p3" source="inline_GameState._adjacent_boxes__t3" target="inline_GameState._adjacent_boxes__p3">
+      </arc>
+      <arc id="arc_88_inline_GameState._adjacent_boxes__p3_inline_GameState._adjacent_boxes__t4" source="inline_GameState._adjacent_boxes__p3" target="inline_GameState._adjacent_boxes__t4">
+      </arc>
+      <arc id="arc_89_inline_GameState._adjacent_boxes__p3_inline_GameState._adjacent_boxes__t5" source="inline_GameState._adjacent_boxes__p3" target="inline_GameState._adjacent_boxes__t5">
+      </arc>
+      <arc id="arc_9_t8_p6" source="t8" target="p6">
+      </arc>
+      <arc id="arc_90_inline_GameState._adjacent_boxes__t4_inline_GameState._adjacent_boxes__p5" source="inline_GameState._adjacent_boxes__t4" target="inline_GameState._adjacent_boxes__p5">
+      </arc>
+      <arc id="arc_91_inline_GameState._adjacent_boxes__p5_inline_GameState._adjacent_boxes__t6" source="inline_GameState._adjacent_boxes__p5" target="inline_GameState._adjacent_boxes__t6">
+      </arc>
+      <arc id="arc_92_inline_GameState._adjacent_boxes__t6_inline_GameState._adjacent_boxes__p4" source="inline_GameState._adjacent_boxes__t6" target="inline_GameState._adjacent_boxes__p4">
+      </arc>
+      <arc id="arc_93_inline_GameState._adjacent_boxes__t5_inline_GameState._adjacent_boxes__p4" source="inline_GameState._adjacent_boxes__t5" target="inline_GameState._adjacent_boxes__p4">
+      </arc>
+      <arc id="arc_94_inline_GameState._adjacent_boxes__p4_inline_GameState._adjacent_boxes__t7" source="inline_GameState._adjacent_boxes__p4" target="inline_GameState._adjacent_boxes__t7">
+      </arc>
+      <arc id="arc_95_inline_GameState._adjacent_boxes__t7_p8" source="inline_GameState._adjacent_boxes__t7" target="p8">
+      </arc>
+      <arc id="arc_in_c_03_0" source="p3" target="c_03">
+      </arc>
+      <arc id="arc_out_c_03_0" source="c_03" target="p_end">
+      </arc>
+      <arc id="call_refold_inline_GameState._edge_for_move__compound_GameState__canonical_edge_0" source="inline_GameState._edge_for_move__p6" target="inline_GameState._edge_for_move__t9">
+      </arc>
+      <arc id="call_refold_inline_GameState._edge_for_move__compound_GameState__canonical_edge_1" source="inline_GameState._edge_for_move__t9" target="p4">
+      </arc>
+      <arc id="call_refold_inline_GameState._edge_for_move__compound_GameState__coerce_direction_0" source="inline_GameState._edge_for_move__p3" target="inline_GameState._edge_for_move__t7">
+      </arc>
+      <arc id="call_refold_inline_GameState._edge_for_move__compound_GameState__coerce_direction_1" source="inline_GameState._edge_for_move__t7" target="inline_GameState._edge_for_move__p5">
+      </arc>
+      <arc id="call_refold_inline_GameState._edge_for_move__compound_GameState__coerce_direction_2" source="inline_GameState._edge_for_move__p3" target="inline_GameState._edge_for_move__t7__exception">
+      </arc>
+      <arc id="call_refold_inline_GameState._edge_for_move__compound_GameState__coerce_direction_3" source="inline_GameState._edge_for_move__t7__exception" target="p3">
+      </arc>
+      <arc id="arc_119_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t5_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t5" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3">
+      </arc>
+      <arc id="arc_117_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p8_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t10" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p8" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t10">
+      </arc>
+      <arc id="arc_115_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p7_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t9" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p7" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t9">
+      </arc>
+      <arc id="arc_113_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8__exception" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8__exception">
+      </arc>
+      <arc id="arc_111_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8__exception_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p7" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8__exception" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p7">
+      </arc>
+      <arc id="arc_118_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t10_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t10" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3">
+      </arc>
+      <arc id="arc_121_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t11_p_exception_end" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t11" target="p_exception_end">
+      </arc>
+      <arc id="arc_120_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t11" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t11">
+      </arc>
+      <arc id="arc_116_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t9_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p8" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t9" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p8">
+      </arc>
+      <arc id="arc_114_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8_inline_GameState._adjacent_boxes__p1" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8" target="inline_GameState._adjacent_boxes__p1">
+      </arc>
+      <arc id="arc_112_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8">
+      </arc>
+      <arc id="arc_96_p6_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t1" source="p6" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t1">
+      </arc>
+      <arc id="arc_97_p6_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t2" source="p6" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t2">
+      </arc>
+      <arc id="arc_98_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t1_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p2" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t1" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p2">
+      </arc>
+      <arc id="arc_99_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p2_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t3" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p2" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t3">
+      </arc>
+      <arc id="arc_100_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t3_inline_GameState._adjacent_boxes__p1" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t3" target="inline_GameState._adjacent_boxes__p1">
+      </arc>
+      <arc id="arc_101_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t2_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t2" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1">
+      </arc>
+      <arc id="arc_102_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t4" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t4">
+      </arc>
+      <arc id="arc_103_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t5" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t5">
+      </arc>
+      <arc id="arc_104_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t4_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t4" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4">
+      </arc>
+      <arc id="arc_105_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6__exception_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p5" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6__exception" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p5">
+      </arc>
+      <arc id="arc_106_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6">
+      </arc>
+      <arc id="arc_107_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6__exception" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6__exception">
+      </arc>
+      <arc id="arc_108_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6_inline_GameState._adjacent_boxes__p1" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6" target="inline_GameState._adjacent_boxes__p1">
+      </arc>
+      <arc id="arc_109_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p5_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t7" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p5" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t7">
+      </arc>
+      <arc id="arc_110_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t7_inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6" source="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t7" target="inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6">
+      </arc>
+    </page>
+    <toolspecific tool="code2petri" version="1.0">
+      <property name="reduction_outcome" value="incomplete"/>
+      <property name="final_sm_available" value="false"/>
+      <property name="accumulated_reduction_weight" value="61"/>
+      <property name="incomplete_reason" value="Outcome-aware SM for a refolded call with exception outcomes is not validated."/>
+    </toolspecific>
+  </net>
+</pnml>

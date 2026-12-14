@@ -1725,12 +1725,14 @@ class JavascriptWalker(WalkerProtocol):
             label="start",
             line_number=start_lineno,
             initial_tokens=1,
+            metadata={"boundary_role": "source"},
         )
         end_place = net.add_place(
             id_="p_end",
             label="end",
             line_number=None,
             initial_tokens=0,
+            metadata={"boundary_role": "normal_exit"},
         )
         # Extract statement block
         body_node = func_node.get("body", {})

@@ -258,7 +258,8 @@
       });
       this.cy.startBatch();
       try {
-        this.cy.elements().remove();
+        this.cy.edges().remove();
+        this.cy.nodes().remove();
         // Cytoscape may retain nested references from element definitions. The
         // reducer mutates live compounds inside retained consumedSubnet data,
         // so rebuilds must never share objects with detached history entries.

@@ -38,3 +38,31 @@ Specification: [Phase 2.8.1 — Viewer Search and Action History](../specs/phase
 - 2026-10-17: Implemented in `00fb21c` and completed the review fix in `3888388`, including literal matching for stored `resolved_to`. Focused history, search, snapshot, batch, and function-fold acceptance passed 53 tests; generated viewer JavaScript syntax checks and `git diff --check` passed. The combined viewer suite passed 179/180; its sole error is an unchanged CLI integration test expecting `initial_net` on a raw `PetriNet`, outside this viewer change. Rendered browser acceptance remains open because the CUA browser policy denied the local HTML URL and prohibited local-server or alternate-browser workarounds.
 - 2026-10-17: In manual browser review, the user reported that the search dropdown overflowed the window, restored Reveal nodes overlapped, and fold/unfold plus step controls crowded the toolbar. The dropdown now anchors to the search controls' left edge and the fold/step toolbar group is forcibly hidden. An initial local Reveal layout fix was superseded by the user's direction to use the existing Component-local Unfold behavior; see the follow-up below. Browser recheck remains open.
 - 2026-10-17: The user clarified that Reveal should behave like right-clicking each required component on the target path, including allowing unrelated nodes to move during the whole-graph layout. The multi-component sequence remains one history action. The search clear control should be an X inside the field, shown only while a query is present.
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [F — Search and Reveal](../reviews/browser-checks/F-search.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-18 — User browser results
+
+The user confirmed that all walkthrough steps F1–F8 passed on the prepared hardening candidate. Rendered search layout, result context, keyboard navigation, Locate, nested Reveal, one-action history, independent selection/inspection/drafts, hidden-sidebar access, and saved revealed state produced the expected results. Browser name/version was not supplied.
+
+### 2026-11-18 — G2.1 long source paths obscure occurrence IDs
+
+The user identified the browser-expanded `_edge_for_move()` as `t4`, with nested coercion occurrences `t4__t7` under `_edge_for_move()` and `t10__t1` under `_adjacent_boxes()`. In the backend-inlined viewer, long source paths used most of the search detail row, leaving IDs unreadable. The sidebar also clipped long IDs, although its hover title exposed them. The reported hover values were `compound_GameState__edge_for_move`, `inline_GameState._edge_for_move__t7`, and `inline_GameState._adjacent_boxes__compound_GameState__coerce_direction`.
+
+The earlier F1–F8 pass remains recorded for the smaller guide fixture. This real Dots & Boxes long-path case fails readable occurrence presentation, so the rendered-browser acceptance row is open again. Reproduce on the supplied hardening `dots-inlined.html`, keep the occurrence ID readily readable alongside caller context, and retain access to the complete source path and full ID. Recheck the inspector with the same long IDs. Routing and outcome correctness require their own G2.2 results.
+
+### 2026-11-30 — Place inspection and copying long IDs
+
+In Section L on `1dc8d06`, the user reported that clicking some places leaves the inspector showing the previously inspected node. Clicking eligible places folds them, which prevents the user from inspecting their IDs without changing the graph. The user also could not select the handler places to rename them in L5. The generated viewer's place-click handler attempts a fold and returns, while exception-refusal handling may open the inspector. The resulting behavior depends on the place and can leave earlier information visible. Investigate reliable place inspection and a way to select a place separately from folding. Verify the intended rename support before promising the L5 rename workflow.
+
+The backend-inlined node IDs remain clipped in the inspector, though hovering reveals them. The user requests a way to copy an ID by clicking it. [Section L report](../reviews/browser-checks/L-distinct-and-nested-exceptions.md).
+
+### 2026-11-30 — Place selection and folding
+
+A single click selects and inspects a place. A separate explicit fold action runs the eligible reduction. The inspection shows the selected place and its ID, whether or not a fold is available. The **Fold** button belongs in the inspector. With the sidebar hidden, reveal the inspector to use the action.
+
+### 2026-12-01 — Round 08 working-tree progress
+
+The integrated working tree presents a place Fold action in the inspector, makes place taps inspect without folding, provides a keyboard-accessible node-ID copy action, and wraps Search details. The generated-viewer suite passed 187 tests before the subsequent clipboard fallback change. Rendered long-path, copy, hidden-sidebar, and Search Locate/Reveal checks remain open on a named build.

@@ -18,25 +18,32 @@ class TestDockedSidebarSessionVisibility(unittest.TestCase):
 const { serializeFoldStateSnapshot, parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
 const payload = {
   title: 'Example', source_file: '/src/example.py', filename: 'example.py',
-  mode: 'fold', initial_net: { places: [], transitions: [], arcs: [], compounds: [] },
-  compounds: [], fold_steps: [], final_sm: 0, fully_reducible: false
+  mode: 'composite', initial_net: { places: [], transitions: [], arcs: [], compounds: [] },
+  compounds: [], fold_steps: []
 };
+const reductionOutcome = null;
 const initialNet = payload.initial_net;
+const stepNets = [initialNet];
 const activeDocument = { function_name: 'answer', project_title: 'Example Project', return_metadata: null };
 const foldSteps = [];
 const currentStep = 0;
 const totalSteps = 0;
 const calleeNetsMap = {};
 const expandedNodes = new Map();
+const exceptionDisplay = { getOpacity: () => 1 };
 const compounds = [];
 let dockedSidebarVisible = false;
 __FUNCTION__
 const cy = { elements: () => ({ jsons: () => [] }), zoom: () => 1.25, pan: () => ({ x: 7, y: -3 }) };
 const engine = { stepCounter: 0, cfg: {}, rememberedCustomNames: new Map() };
-const captured = parseFoldStateSnapshot(serializeFoldStateSnapshot({ cy, engine, document: getFoldStateDocumentContext() }));
-if (captured.document.sidebarVisible !== false) throw new Error('Save Session omitted hidden visibility');
-dockedSidebarVisible = true;
-if (getFoldStateDocumentContext().sidebarVisible !== true) throw new Error('Save Session did not capture shown visibility');
+for (const visible of [false, true]) {
+  dockedSidebarVisible = visible;
+  const snapshot = serializeFoldStateSnapshot({ cy, engine, document: getFoldStateDocumentContext() });
+  const opened = parseFoldStateSnapshot(JSON.stringify(snapshot));
+  if (opened.document.sidebarVisible !== visible) {
+    throw new Error('Save Session did not round-trip sidebar visibility: ' + visible);
+  }
+}
 console.log('PASS');
 """.replace("__FUNCTION__", match.group(0).replace("{{TITLE_JSON}}", '"Example"'))
         result = subprocess.run(["node", "-e", script], capture_output=True, text=True)

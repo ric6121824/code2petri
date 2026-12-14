@@ -28,7 +28,7 @@
         max-content minmax(0, 1fr)
         max-content max-content
         minmax(0, 1fr)
-        max-content max-content max-content max-content;
+        max-content max-content max-content max-content max-content;
       align-items: center;
       box-shadow: 0 2px 4px rgba(0,0,0,0.15);
       z-index: 10;
@@ -55,9 +55,10 @@
     #viewer-search-controls { grid-column: 3; }
     #action-history-controls { grid-column: 4; }
     #badge-sm { grid-column: 6; }
-    #btn-open-session { grid-column: 7; }
-    #btn-save-session { grid-column: 8; }
-    #btn-export-pnml { grid-column: 9; }
+    #btn-exception-display { grid-column: 7; }
+    #btn-open-session { grid-column: 8; }
+    #btn-save-session { grid-column: 9; }
+    #btn-export-pnml { grid-column: 10; }
     .controls {
       display: flex;
       align-items: center;
@@ -69,7 +70,7 @@
       align-items: center;
       gap: 5px;
     }
-    @media (max-width: 1100px) {
+    @media (max-width: 1280px) {
       header {
         display: flex;
         justify-content: space-between;
@@ -78,7 +79,27 @@
       .toolbar {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
         gap: 8px;
+        min-width: 0;
+      }
+      #viewer-search-controls {
+        flex: 1 1 220px;
+        min-width: 0;
+      }
+      #viewer-search-field {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+      #viewer-search-input {
+        width: 100%;
+        min-width: 0;
+        max-width: 250px;
+      }
+      #badge-sm {
+        max-width: 100%;
       }
     }
     #viewer-search-field { position: relative; }
@@ -201,8 +222,8 @@
       overflow: hidden;
       color: #57606a;
       font-size: 11px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
+      white-space: normal;
     }
     .search-result-reveal {
       align-self: center;
@@ -281,6 +302,26 @@
     .status-badge .value.sm-score {
       color: #98c379;
     }
+    #badge-sm.analysis-incomplete {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-items: start;
+      column-gap: 8px;
+      row-gap: 3px;
+    }
+    #analysis-status {
+      grid-column: 1 / span 2;
+      color: #ffcc66;
+      font-size: 11px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #label-accumulated {
+      max-width: 8ch;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     #main-container {
       --inspector-sidebar-width: 320px;
       flex: 1;
@@ -309,6 +350,7 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
       z-index: 5;
       backdrop-filter: blur(4px);
+      pointer-events: none;
     }
     #inspector-panel {
       flex: 0 0 var(--inspector-sidebar-width);
@@ -483,6 +525,20 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .stat-pill #inspector-id {
+      min-width: 0;
+      max-width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .stat-pill #inspector-id:focus-visible {
+      outline: 2px solid #0366d6;
+      outline-offset: 2px;
+    }
     .inspector-stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -635,10 +691,14 @@
       </div>
 
       <div class="status-badge" id="badge-sm">
-        <span class="label">SM Score</span>
+        <span class="label" id="label-sm">SM Score</span>
         <span class="value sm-score" id="val-sm">0.0</span>
+        <span id="analysis-status" tabindex="0" style="display: none;"></span>
+        <span class="label" id="label-accumulated" title="Accumulated Reduction Weight" aria-label="Accumulated Reduction Weight" style="display: none;">Accum.</span>
+        <span class="value" id="val-accumulated" style="display: none;">0.0</span>
       </div>
 
+      <button class="btn" id="btn-exception-display" type="button" aria-pressed="false">Dim Exceptions</button>
       <button class="btn" id="btn-open-session" title="Open a saved Fold State Snapshot">Open Session...</button>
       <button class="btn" id="btn-save-session" title="Download the current Fold State Snapshot">Save Session</button>
       <button class="btn" id="btn-export-pnml" title="Export current net state to ISO/IEC 15909-2 PNML">Export PNML</button>
@@ -700,7 +760,7 @@
           <div class="inspector-stat-pills">
             <div class="stat-pill">
               <span class="pill-key">Node ID:</span>
-              <span id="inspector-id" class="pill-val">—</span>
+              <button id="inspector-id" class="pill-val" type="button" title="Copy node ID">—</button><span id="inspector-id-copy-status" class="visually-hidden" role="status" aria-live="polite"></span>
             </div>
             <div class="stat-pill">
               <span class="pill-key">Transition Weight (τ):</span>
@@ -722,6 +782,10 @@
               <span class="pill-key">SM Score:</span>
               <span id="inspector-sm" class="pill-val">—</span>
             </div>
+            <div class="stat-pill" id="inspector-accumulated-row" style="display: none;">
+              <span class="pill-key">Accumulated Reduction Weight:</span>
+              <span id="inspector-accumulated" class="pill-val">—</span>
+            </div>
           </div>
           <section id="inspector-function-return" aria-label="Called function return evidence" style="display: none; margin-top: 12px; padding-top: 10px; border-top: 1px solid #30363d;">
             <div class="inspector-label">Function return evidence</div>
@@ -736,6 +800,7 @@
             <pre id="inspector-return-expression-content" class="inspector-val" style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; font-family: inherit;"></pre>
           </section>
           <div class="inspector-actions" style="margin-top: 8px;">
+            <button id="hud-btn-fold-place" class="btn btn-primary" style="display: none; width: 100%; font-size: 11px; padding: 4px 8px;">Fold</button>
             <button id="hud-btn-contract-mg" class="btn btn-primary" style="display: none; width: 100%; font-size: 11px; padding: 4px 8px;">Contract Marked Graph</button>
             <button id="hud-btn-fold-entire-function" class="btn btn-primary" style="display: none; width: 100%; font-size: 11px; padding: 4px 8px; margin-top: 6px;">Fold Entire Function</button>
             <button id="hud-btn-unfold" class="btn" style="display: none; width: 100%; font-size: 11px; padding: 4px 8px; margin-top: 6px;">Component-Local Unfold</button>
@@ -968,7 +1033,10 @@
       let initialNet = payload.composite_net || payload.initial_net || { places: [], transitions: [], arcs: [] };
       let foldSteps = payload.fold_steps || [];
       let totalSteps = foldSteps.length;
-      let currentStep = 0;
+      let reductionOutcome = payload.mode === 'fold'
+        ? (payload.reduction_outcome || 'unknown')
+        : null;
+      let currentStep = reductionOutcome === 'incomplete' ? totalSteps : 0;
 
       // Elements cache for each step
       let stepNets = [initialNet];
@@ -987,25 +1055,57 @@
 
       function findBoundaryPlaces(calleeNet) {
         const places = calleeNet.places || [];
-        if (places.length === 0) return { sourcePlaceId: null, sinkPlaceId: null };
-
-        let sourcePlace = places.find(function(p) {
-          return (p.initial_tokens > 0 || p.label === 'start' || p.id === 'p0');
-        });
-        if (!sourcePlace) sourcePlace = places[0];
-
-        let sinkPlace = null;
-        for (let i = places.length - 1; i >= 0; i--) {
-          if (places[i].label === 'end' || (places[i].id && places[i].id.endsWith('_end'))) {
-            sinkPlace = places[i];
-            break;
-          }
+        function hasRole(place, label, role) {
+          const metadata = place.metadata || {};
+          return place.label === label || metadata.boundary_role === role;
         }
-        if (!sinkPlace) sinkPlace = places[places.length - 1];
+        const sourcePlaces = places.filter(function(place) {
+          return hasRole(place, 'start', 'source');
+        });
+        const normalExitPlaces = places.filter(function(place) {
+          return hasRole(place, 'end', 'normal_exit');
+        });
+        const exceptionalExitPlaces = places.filter(function(place) {
+          return hasRole(place, 'exception_end', 'exceptional_exit');
+        });
+        if (sourcePlaces.length !== 1) {
+          throw new Error('Cannot expand call: callee must have exactly one explicit source boundary.');
+        }
+        if (normalExitPlaces.length > 1 || exceptionalExitPlaces.length > 1 ||
+            (normalExitPlaces.length === 0 && exceptionalExitPlaces.length === 0)) {
+          throw new Error('Cannot expand call: callee normal/exceptional exit boundaries are missing or ambiguous.');
+        }
+
+        const sourcePlace = sourcePlaces[0];
+        const normalExitPlace = normalExitPlaces[0] || null;
+        const exceptionalExitPlace = exceptionalExitPlaces[0] || null;
+        const transitionIds = new Set((calleeNet.transitions || []).map(function(transition) { return transition.id; }));
+        const arcs = calleeNet.arcs || [];
+        function endpointId(endpoint) {
+          return typeof endpoint === 'object' ? endpoint.id : endpoint;
+        }
+        function exitTransitions(exitPlace) {
+          if (!exitPlace) return new Set();
+          return new Set(arcs.filter(function(arc) {
+            return endpointId(arc.target) === exitPlace.id && transitionIds.has(endpointId(arc.source));
+          }).map(function(arc) { return endpointId(arc.source); }));
+        }
+        const normalExitTransitions = exitTransitions(normalExitPlace);
+        const exceptionalExitTransitions = exitTransitions(exceptionalExitPlace);
+        if (Array.from(normalExitTransitions).some(function(id) { return exceptionalExitTransitions.has(id); })) {
+          throw new Error('Cannot expand call: one callee transition activates both normal and exceptional exits.');
+        }
+        if (sourcePlace.id === (normalExitPlace && normalExitPlace.id) ||
+            sourcePlace.id === (exceptionalExitPlace && exceptionalExitPlace.id)) {
+          throw new Error('Cannot expand call: source and exit boundaries must be distinct.');
+        }
 
         return {
-          sourcePlaceId: sourcePlace ? sourcePlace.id : null,
-          sinkPlaceId: sinkPlace ? sinkPlace.id : null
+          sourcePlaceId: sourcePlace.id,
+          normalExitPlaceId: normalExitPlace ? normalExitPlace.id : null,
+          exceptionalExitPlaceId: exceptionalExitPlace ? exceptionalExitPlace.id : null,
+          normalExitTransitions: normalExitTransitions,
+          exceptionalExitTransitions: exceptionalExitTransitions
         };
       }
 
@@ -1026,7 +1126,7 @@
         };
       }
 
-      function netToElements(net) {
+      function netToElements(net, expansionIds) {
         const elements = [];
         const places = net.places || [];
         const transitions = net.transitions || [];
@@ -1060,27 +1160,40 @@
           const depthClass = 'depth-' + (depth % 3);
           const paddingDepthClass = 'padding-depth-' + Math.min(depth, 3);
           const readableLabel = compound.label || (compound.function_name ? compound.function_name + '()' : compound.id);
+          const compoundData = {
+            id: compound.id,
+            label: readableLabel,
+            function_name: compound.function_name || '',
+            file: compound.file || '',
+            function_ref: typeof compound.function_ref === 'string' ? compound.function_ref : undefined,
+            call_refolding: compound.call_refolding && typeof compound.call_refolding === 'object'
+              ? JSON.parse(JSON.stringify(compound.call_refolding)) : undefined,
+            depth: depth,
+            is_compound: true,
+            composite_preassembled: true,
+            parent: compound.parent || undefined,
+            type: 'Compound Function Container'
+          };
+          const viewerState = compound.viewer_state || null;
+          let compoundClasses = 'compound ' + depthClass + ' ' + paddingDepthClass;
+          if (viewerState && viewerState.data) {
+            Object.assign(compoundData, JSON.parse(JSON.stringify(viewerState.data)));
+            compoundData.id = compound.id;
+            if (compound.parent) compoundData.parent = compound.parent;
+            compoundClasses = typeof viewerState.classes === 'string' ? viewerState.classes : compoundClasses;
+          }
+          if (!compoundClasses.split(/\s+/).includes('compound')) compoundClasses += ' compound';
           elements.push({
             group: 'nodes',
-            data: {
-              id: compound.id,
-              label: readableLabel,
-              function_name: compound.function_name || '',
-              file: compound.file || '',
-              function_ref: typeof compound.function_ref === 'string' ? compound.function_ref : undefined,
-              depth: depth,
-              is_compound: true,
-              composite_preassembled: true,
-              parent: compound.parent || undefined,
-              type: 'Compound Function Container'
-            },
-            classes: 'compound ' + depthClass + ' ' + paddingDepthClass
+            data: compoundData,
+            classes: compoundClasses,
+            position: viewerState && viewerState.position ? Object.assign({}, viewerState.position) : undefined
           });
         });
 
-        function formatPlaceElement(p, prefix, parentId) {
+        function formatPlaceElement(p, prefix, parentId, suppressInitialTokens) {
           prefix = prefix || '';
-          const tokens = p.initial_tokens || 0;
+          const tokens = suppressInitialTokens ? 0 : (p.initial_tokens || 0);
           const label = (p.label || p.id) + (tokens > 0 ? ' (' + tokens + ')' : '');
           const pid = parentId || p.parent || (p.metadata && p.metadata.parent) || undefined;
           const encFn = p.enclosing_function || (p.metadata && p.metadata.enclosing_function) || undefined;
@@ -1090,7 +1203,8 @@
             type: 'Place',
             tokens: tokens,
             initial_tokens: tokens,
-            raw_label: p.label || p.id
+            raw_label: p.label || p.id,
+            metadata: p.metadata ? JSON.parse(JSON.stringify(p.metadata)) : undefined
           };
           if (encFn) {
             data.enclosing_function = encFn;
@@ -1098,16 +1212,42 @@
           if (pid) {
             data.parent = pid;
           }
+          const viewerState = p.viewer_state || null;
+          if (viewerState && viewerState.data) {
+            Object.assign(data, JSON.parse(JSON.stringify(viewerState.data)));
+            data.id = prefix + p.id;
+            data.label = viewerState.data.label || label;
+            data.raw_label = viewerState.data.raw_label || p.label || p.id;
+            data.tokens = tokens;
+            data.initial_tokens = tokens;
+            if (parentId) data.parent = parentId;
+            else if (!pid) delete data.parent;
+          }
           return {
             group: 'nodes',
             data: data,
-            classes: 'place' + (tokens > 0 ? ' has-tokens' : '')
+            classes: viewerState && typeof viewerState.classes === 'string'
+              ? viewerState.classes : ('place' + (tokens > 0 ? ' has-tokens' : '')),
+            position: viewerState && viewerState.position ? Object.assign({}, viewerState.position) : undefined
           };
         }
 
         function formatTransitionElement(t, prefix, parentId) {
           prefix = prefix || '';
           const meta = t.metadata || {};
+          const clonedMeta = JSON.parse(JSON.stringify(meta));
+          if (prefix && Array.isArray(clonedMeta.call_results)) {
+            clonedMeta.call_results = clonedMeta.call_results.map(function(record) {
+              if (!record || typeof record !== 'object') return record;
+              return Object.assign({}, record, { transition_id: prefix + t.id });
+            });
+          }
+          if (prefix && clonedMeta.boundary_exit && typeof clonedMeta.boundary_exit.scope === 'string') {
+            clonedMeta.boundary_exit.scope = prefix + clonedMeta.boundary_exit.scope;
+          }
+          if (prefix && clonedMeta.exception_alternative_of) {
+            clonedMeta.exception_alternative_of = prefix + clonedMeta.exception_alternative_of;
+          }
           const isOpaque = Boolean(meta.opaque || (t.id && t.id.startsWith('t_C')));
           const tau = meta.tau !== undefined ? Number(meta.tau) : (t.tau !== undefined ? Number(t.tau) : 1.0);
           const pid = parentId || t.parent || (meta && meta.parent) || undefined;
@@ -1140,6 +1280,7 @@
           const classes = ['transition'];
           if (isOpaque) classes.push('opaque');
           if (statusClass) classes.push(statusClass);
+          if (meta.expansion_container === true) classes.push('compound');
 
           const encFn = t.enclosing_function || (meta && meta.enclosing_function) || undefined;
           const nodeData = {
@@ -1156,13 +1297,18 @@
             target_file: t.target_file,
             component_type: meta.component_type,
             omega: meta.omega !== undefined ? meta.omega : t.omega,
-            source_line: meta.source_line !== undefined ? meta.source_line : t.source_line
+            source_line: meta.source_line !== undefined ? meta.source_line : t.source_line,
+            metadata: clonedMeta,
+            exception_alternative: clonedMeta.exception_alternative === true,
+            exception_alternative_of: clonedMeta.exception_alternative_of,
+            is_compound: meta.expansion_container === true,
+            is_expansion_container: meta.expansion_container === true
           };
-          if (Array.isArray(meta.call_results)) {
-            nodeData.call_results = meta.call_results;
+          if (Array.isArray(clonedMeta.call_results)) {
+            nodeData.call_results = clonedMeta.call_results;
           }
-          if (meta.function_return_evidence && typeof meta.function_return_evidence === 'object') {
-            nodeData.function_return_evidence = meta.function_return_evidence;
+          if (clonedMeta.function_return_evidence && typeof clonedMeta.function_return_evidence === 'object') {
+            nodeData.function_return_evidence = clonedMeta.function_return_evidence;
           }
           if (typeof meta.function_ref === 'string') {
             nodeData.function_ref = meta.function_ref;
@@ -1177,10 +1323,23 @@
             nodeData.badge_svg = badgeSvg;
           }
 
+          const viewerState = t.viewer_state || null;
+          let classesText = classes.join(' ');
+          if (viewerState && viewerState.data) {
+            Object.assign(nodeData, JSON.parse(JSON.stringify(viewerState.data)));
+            nodeData.id = prefix + t.id;
+            if (parentId) nodeData.parent = parentId;
+            classesText = typeof viewerState.classes === 'string' ? viewerState.classes : classesText;
+          }
+          if (meta.expansion_container === true && !classesText.split(/\s+/).includes('compound')) {
+            classesText += ' compound';
+          }
+
           return {
             group: 'nodes',
             data: nodeData,
-            classes: classes.join(' ')
+            classes: classesText,
+            position: viewerState && viewerState.position ? Object.assign({}, viewerState.position) : undefined
           };
         }
 
@@ -1200,7 +1359,8 @@
             data: {
               id: a.id || ('arc_' + idx + '_' + src + '_' + tgt),
               source: src,
-              target: tgt
+              target: tgt,
+              weight: a.weight === undefined || a.weight === null ? 1 : Number(a.weight)
             },
             classes: 'arc'
           });
@@ -1216,16 +1376,27 @@
           const calleeNet = calleeNetsMap[calleeName];
           if (!calleeNet) return;
 
+          const boundaries = findBoundaryPlaces(calleeNet);
+          const rawSourcePlaceId = boundaries.sourcePlaceId;
+          const rawNormalExitPlaceId = boundaries.normalExitPlaceId;
+          const rawExceptionalExitPlaceId = boundaries.exceptionalExitPlaceId;
+
+          if (parentNode.data.is_expansion_container === true) return;
+          const originalParentElement = JSON.parse(JSON.stringify(parentNode));
+
           if (!parentNode.classes.includes('compound')) {
             parentNode.classes += ' compound';
           }
           parentNode.data.is_compound = true;
           parentNode.data.type = 'Compound Node (Expanded Callee)';
+          parentNode.data.is_expansion_container = true;
+          parentNode.data.tau = 0;
+          parentNode.data.metadata = Object.assign({}, parentNode.data.metadata || {}, {
+            expansion_container: true,
+            tau: 0
+          });
 
           const prefix = parentId + '__';
-          const boundaries = findBoundaryPlaces(calleeNet);
-          const rawSourcePlaceId = boundaries.sourcePlaceId;
-          const rawSinkPlaceId = boundaries.sinkPlaceId;
 
           // Discover caller preset and postset places connected to parentId
           const presetArcs = elements.filter(function(el) {
@@ -1237,23 +1408,382 @@
             return el.group === 'edges' && el.data.source === parentId;
           });
           const postsetPlaceIds = postsetArcs.map(function(el) { return el.data.target; });
+          const pairedExceptionTransitions = elements.filter(function(el) {
+            return el.group === 'nodes' && el.data.exception_alternative_of === parentId;
+          });
+          const pairedExceptionNode = pairedExceptionTransitions[0] || null;
+          let exceptionalPostsetPlaceIds = [];
+          let exceptionAlternativeArcs = [];
+          let exceptionRouteByExit = new Map();
+          let validatedExceptionRoutes = null;
+          let createdExceptionBoundaryId = null;
+          const suppliedExceptionRoutes = parentNode.data.exception_routes ||
+            (parentNode.data.metadata && parentNode.data.metadata.exception_routes);
+          if (suppliedExceptionRoutes !== undefined && boundaries.exceptionalExitTransitions.size === 0) {
+            throw new Error('Cannot expand call: explicit exception route mapping has no callee exception exits.');
+          }
+          if (pairedExceptionTransitions.length > 1 && boundaries.exceptionalExitTransitions.size > 0 &&
+              suppliedExceptionRoutes === undefined) {
+            throw new Error('Cannot expand call: multiple caller exception alternatives require an explicit exception route mapping.');
+          }
+          if (boundaries.exceptionalExitTransitions.size > 0) {
+            if (suppliedExceptionRoutes !== undefined) {
+              if (!Array.isArray(suppliedExceptionRoutes) || !pairedExceptionTransitions.length) {
+                throw new Error('Cannot expand call: explicit exception route mapping is invalid for this call.');
+              }
+              const alternativesById = new Map(pairedExceptionTransitions.map(function(node) {
+                return [node.data.id, node];
+              }));
+              const routesByAlternative = new Map();
+              const routesByExit = new Map();
+              const exitIds = new Set(boundaries.exceptionalExitTransitions);
+              const calleeTransitions = new Set((calleeNet.transitions || []).map(function(transition) { return transition.id; }));
+              function edgeWeight(edge) {
+                const value = edge.data.weight === undefined || edge.data.weight === null ? 1 : Number(edge.data.weight);
+                if (!Number.isFinite(value) || value <= 0) throw new Error('Cannot expand call: exception route weights must be positive.');
+                return value;
+              }
+              function arcSignature(edge) { return String(edge.data.source) + '\u0000' + edgeWeight(edge); }
+              const expectedPreset = presetArcs.map(arcSignature).sort();
+              suppliedExceptionRoutes.forEach(function(route) {
+                if (!route || typeof route !== 'object' || typeof route.alternative_id !== 'string' ||
+                    typeof route.destination_id !== 'string' || !Array.isArray(route.callee_exit_transition_ids) ||
+                    !route.callee_exit_transition_ids.length || routesByAlternative.has(route.alternative_id)) {
+                  throw new Error('Cannot expand call: explicit exception route mapping is malformed.');
+                }
+                if (!alternativesById.has(route.alternative_id)) {
+                  throw new Error('Cannot expand call: exception route names an unowned caller alternative.');
+                }
+                const alternative = alternativesById.get(route.alternative_id);
+                const alternativeMetadata = alternative.data.metadata || {};
+                if ((alternative.data.exception_alternative !== true && alternativeMetadata.exception_alternative !== true) ||
+                    (alternative.data.exception_alternative_of || alternativeMetadata.exception_alternative_of) !== parentId ||
+                    Number(alternative.data.tau) !== 0 ||
+                    (alternativeMetadata.tau !== undefined && Number(alternativeMetadata.tau) !== 0)) {
+                  throw new Error('Cannot expand call: mapped caller alternative must be an owned zero-contribution exception transition.');
+                }
+                const routeEdges = elements.filter(function(element) {
+                  return element.group === 'edges' &&
+                    (element.data.source === route.alternative_id || element.data.target === route.alternative_id);
+                });
+                const incoming = routeEdges.filter(function(edge) { return edge.data.target === route.alternative_id; });
+                const outgoing = routeEdges.filter(function(edge) { return edge.data.source === route.alternative_id; });
+                if (JSON.stringify(incoming.map(arcSignature).sort()) !== JSON.stringify(expectedPreset) ||
+                    outgoing.length !== 1 || outgoing[0].data.target !== route.destination_id ||
+                    !elements.some(function(element) { return element.group === 'nodes' && element.data.id === route.destination_id &&
+                      String(element.classes || '').split(/\s+/).includes('place'); })) {
+                  throw new Error('Cannot expand call: mapped caller alternative has an invalid preset or destination.');
+                }
+                const expectedWeight = edgeWeight(outgoing[0]);
+                route.callee_exit_transition_ids.forEach(function(exitId) {
+                  if (typeof exitId !== 'string' || !exitIds.has(exitId) || !calleeTransitions.has(exitId) || routesByExit.has(exitId)) {
+                    throw new Error('Cannot expand call: each exceptional callee exit must have one explicit route.');
+                  }
+                  const exitArcs = (calleeNet.arcs || []).filter(function(arc) {
+                    const source = typeof arc.source === 'object' ? arc.source.id : arc.source;
+                    const target = typeof arc.target === 'object' ? arc.target.id : arc.target;
+                    return source === exitId && target === rawExceptionalExitPlaceId;
+                  });
+                  if (!exitArcs.length || exitArcs.some(function(arc) {
+                    const weight = arc.weight === undefined || arc.weight === null ? 1 : Number(arc.weight);
+                    return !Number.isFinite(weight) || weight <= 0 || weight !== expectedWeight;
+                  })) {
+                    throw new Error('Cannot expand call: mapped exception route weights are incompatible.');
+                  }
+                  routesByExit.set(exitId, { alternative_id: route.alternative_id, destination_id: route.destination_id });
+                });
+                routesByAlternative.set(route.alternative_id, route.destination_id);
+                const alternativeArcs = routeEdges;
+                alternativeArcs.forEach(function(edge) { exceptionAlternativeArcs.push(edge); });
+              });
+              if (routesByAlternative.size !== alternativesById.size || routesByExit.size !== exitIds.size) {
+                throw new Error('Cannot expand call: explicit exception route mapping must cover every caller alternative and callee exit.');
+              }
+              validatedExceptionRoutes = suppliedExceptionRoutes.map(function(route) {
+                return { alternative_id: route.alternative_id, destination_id: route.destination_id,
+                  callee_exit_transition_ids: route.callee_exit_transition_ids.slice() };
+              });
+              exceptionRouteByExit = routesByExit;
+              exceptionalPostsetPlaceIds = Array.from(new Set(validatedExceptionRoutes.map(function(route) { return route.destination_id; })));
+            } else if (pairedExceptionNode) {
+              const pairedId = pairedExceptionNode.data.id;
+              exceptionAlternativeArcs = elements.filter(function(el) {
+                return el.group === 'edges' &&
+                  (el.data.source === pairedId || el.data.target === pairedId);
+              });
+              const pairedPresetIds = exceptionAlternativeArcs.filter(function(el) {
+                return el.data.target === pairedId;
+              }).map(function(el) { return el.data.source; }).sort();
+              if (JSON.stringify(pairedPresetIds) !== JSON.stringify(presetPlaceIds.slice().sort())) {
+                throw new Error('Cannot expand call: caller exception alternative does not share the call input.');
+              }
+              exceptionalPostsetPlaceIds = exceptionAlternativeArcs.filter(function(el) {
+                return el.data.source === pairedId;
+              }).map(function(el) { return el.data.target; });
+              if (exceptionalPostsetPlaceIds.length !== 1) {
+                throw new Error('Cannot expand call: paired exception alternative must have one caller destination.');
+              }
+              const route = { alternative_id: pairedId, destination_id: exceptionalPostsetPlaceIds[0] };
+              boundaries.exceptionalExitTransitions.forEach(function(exitId) { exceptionRouteByExit.set(exitId, route); });
+            } else {
+              // Walk outward through expanded occurrences whose exceptional boundary
+              // was fused away, until its recorded caller destination is found.
+              let scopeId = parentNode.data.parent || null;
+              let scopeOwnerId = parentId;
+              let boundaryParent = scopeId;
+              while (true) {
+                const callerBoundaryPlaces = elements.filter(function(el) {
+                  if (el.group !== 'nodes' || !String(el.classes || '').split(/\s+/).includes('place')) return false;
+                  if (el.data.raw_label !== 'exception_end') return false;
+                  return (el.data.parent || null) === scopeId;
+                });
+                if (callerBoundaryPlaces.length > 1) {
+                  throw new Error('Cannot expand call: caller exceptional boundary is ambiguous.');
+                }
+                if (callerBoundaryPlaces.length === 1) {
+                  exceptionalPostsetPlaceIds = [callerBoundaryPlaces[0].data.id];
+                  break;
+                }
+                const enclosingState = expandedNodes.get(scopeId);
+                if (!enclosingState) { boundaryParent = scopeId; break; }
+                if (enclosingState.exceptionalInterfaceKnown !== true) {
+                  throw new Error('Cannot expand call: enclosing exceptional destination provenance is unavailable.');
+                }
+                const destinations = enclosingState.exceptionalPostsetPlaceIds;
+                if (destinations !== undefined) {
+                  if (!Array.isArray(destinations) || destinations.length === 0 ||
+                      destinations.some(function(id) {
+                        return typeof id !== 'string' || !elements.some(function(el) {
+                          return el.group === 'nodes' && el.data.id === id &&
+                            String(el.classes || '').split(/\s+/).includes('place');
+                        });
+                      })) {
+                    throw new Error('Cannot expand call: enclosing exceptional destination is invalid or missing.');
+                  }
+                  exceptionalPostsetPlaceIds = destinations.slice();
+                  break;
+                }
+                const enclosingAlternatives = elements.filter(function(el) {
+                  return el.group === 'nodes' && el.data.exception_alternative_of === scopeId;
+                });
+                if (enclosingAlternatives.length > 1) {
+                  throw new Error('Cannot expand call: enclosing exception alternative is ambiguous.');
+                }
+                if (enclosingAlternatives.length === 1) {
+                  const alternativeId = enclosingAlternatives[0].data.id;
+                  const expectedPreset = (enclosingState.restoreElements || []).filter(function(el) {
+                    return el.group === 'edges' && el.data.target === scopeId;
+                  }).map(function(el) { return el.data.source; }).sort();
+                  const alternativeArcs = elements.filter(function(el) {
+                    return el.group === 'edges' && (el.data.source === alternativeId || el.data.target === alternativeId);
+                  });
+                  const actualPreset = alternativeArcs.filter(function(el) {
+                    return el.data.target === alternativeId;
+                  }).map(function(el) { return el.data.source; }).sort();
+                  const targets = alternativeArcs.filter(function(el) {
+                    return el.data.source === alternativeId;
+                  }).map(function(el) { return el.data.target; });
+                  if (!expectedPreset.length || !targets.length ||
+                      JSON.stringify(expectedPreset) !== JSON.stringify(actualPreset)) {
+                    throw new Error('Cannot expand call: enclosing exception alternative interface is invalid.');
+                  }
+                  exceptionalPostsetPlaceIds = targets;
+                  break;
+                }
+                const enclosingNode = elements.find(function(el) {
+                  return el.group === 'nodes' && el.data.id === scopeId;
+                });
+                if (!enclosingNode) throw new Error('Cannot expand call: enclosing occurrence is missing.');
+                scopeOwnerId = scopeId;
+                scopeId = enclosingNode.data.parent || null;
+              }
+              if (!exceptionalPostsetPlaceIds.length) {
+                const ids = new Set(elements.filter(function(el) { return el.group === 'nodes'; })
+                  .map(function(el) { return el.data.id; }));
+                let boundaryId = scopeOwnerId + '__exception_end';
+                let suffix = 2;
+                while (ids.has(boundaryId)) {
+                  boundaryId = scopeOwnerId + '__exception_end_' + suffix;
+                  suffix++;
+                }
+                const boundary = {
+                  group: 'nodes',
+                  data: {
+                    id: boundaryId,
+                    label: 'exception_end',
+                    raw_label: 'exception_end',
+                    type: 'Place',
+                    metadata: { boundary_role: 'exceptional_exit' },
+                    tokens: 0,
+                    initial_tokens: 0,
+                    parent: boundaryParent || undefined
+                  },
+                  classes: 'place'
+                };
+                elements.push(boundary);
+                exceptionalPostsetPlaceIds = [boundaryId];
+                createdExceptionBoundaryId = boundaryId;
+              }
+              if (exceptionalPostsetPlaceIds.length > 1) {
+                throw new Error('Cannot expand call: multiple exceptional destinations require an explicit exception route mapping.');
+              }
+              const route = { alternative_id: null, destination_id: exceptionalPostsetPlaceIds[0] };
+              boundaries.exceptionalExitTransitions.forEach(function(exitId) { exceptionRouteByExit.set(exitId, route); });
+            }
+          }
+
+          const restorationElements = [originalParentElement].concat(
+            presetArcs.map(function(element) { return JSON.parse(JSON.stringify(element)); }),
+            postsetArcs.map(function(element) { return JSON.parse(JSON.stringify(element)); })
+          );
+          if (pairedExceptionTransitions.length && boundaries.exceptionalExitTransitions.size > 0) {
+            pairedExceptionTransitions.forEach(function(node) { restorationElements.push(JSON.parse(JSON.stringify(node))); });
+            exceptionAlternativeArcs.forEach(function(element) {
+              restorationElements.push(JSON.parse(JSON.stringify(element)));
+            });
+          }
+          let collapseExceptionRefusal = null;
+          if (!pairedExceptionTransitions.length && exceptionalPostsetPlaceIds.length) {
+            const exitWeights = (calleeNet.arcs || []).filter(function(arc) {
+              return arc.target === rawExceptionalExitPlaceId;
+            }).map(function(arc) { return Number(arc.weight === undefined ? 1 : arc.weight); });
+            if (!exitWeights.length || exitWeights.some(function(weight) {
+              return !Number.isFinite(weight) || weight <= 0 || weight !== exitWeights[0];
+            })) {
+              collapseExceptionRefusal = 'The expanded call has incompatible exception-exit weights.';
+            } else {
+              const usedIds = new Set(elements.map(function(element) { return element.data.id; }));
+              function newRestorationId(base) {
+                let id = base, suffix = 2;
+                while (usedIds.has(id)) id = base + '_' + suffix++;
+                usedIds.add(id);
+                return id;
+              }
+              const alternativeId = newRestorationId(parentId + '__exception');
+              const alternative = {
+                group: 'nodes',
+                data: { id: alternativeId, label: 'exception', type: 'Transition', tau: 0,
+                  parent: originalParentElement.data.parent,
+                  exception_alternative: true, exception_alternative_of: parentId,
+                  metadata: { exception_alternative: true, exception_alternative_of: parentId, tau: 0 } },
+                classes: 'transition'
+              };
+              restorationElements.push(alternative);
+              presetArcs.forEach(function(arc, index) {
+                restorationElements.push({ group: 'edges', data: { id: newRestorationId(alternativeId + '__in_' + index),
+                  source: arc.data.source, target: alternativeId, weight: arc.data.weight === undefined ? 1 : arc.data.weight }, classes: 'arc' });
+              });
+              exceptionalPostsetPlaceIds.forEach(function(target, index) {
+                restorationElements.push({ group: 'edges', data: { id: newRestorationId(alternativeId + '__out_' + index),
+                  source: alternativeId, target: target, weight: exitWeights[0] }, classes: 'arc' });
+              });
+            }
+          }
 
           // Remove direct caller edges into/out of parentId while expanded
           const edgesToRemove = new Set();
           presetArcs.forEach(function(el) { edgesToRemove.add(el.data.id); });
           postsetArcs.forEach(function(el) { edgesToRemove.add(el.data.id); });
+          exceptionAlternativeArcs.forEach(function(el) { edgesToRemove.add(el.data.id); });
           for (let i = elements.length - 1; i >= 0; i--) {
             if (elements[i].group === 'edges' && edgesToRemove.has(elements[i].data.id)) {
               elements.splice(i, 1);
             }
           }
+          if (pairedExceptionTransitions.length && boundaries.exceptionalExitTransitions.size > 0) {
+            const pairedIds = new Set(pairedExceptionTransitions.map(function(node) { return node.data.id; }));
+            for (let i = elements.length - 1; i >= 0; i--) {
+              if (elements[i].group === 'nodes' && pairedIds.has(elements[i].data.id)) elements.splice(i, 1);
+            }
+          }
 
-          // Splice callee places inside compound node (unifying away boundary places to maintain bipartite net validity)
+          const expansionState = Object.assign({}, expandedNodes.get(parentId) || {}, {
+            calleeName: calleeName,
+            restoreElements: restorationElements,
+            createdExceptionBoundaryId: createdExceptionBoundaryId,
+            collapseExceptionRefusal: collapseExceptionRefusal,
+            exceptionalInterfaceKnown: true,
+            exceptionRoutes: validatedExceptionRoutes || undefined
+          });
+          if (exceptionalPostsetPlaceIds.length) {
+            expansionState.exceptionalPostsetPlaceIds = exceptionalPostsetPlaceIds.slice();
+          }
+          expandedNodes.set(parentId, expansionState);
+
+          // If a nested expansion exposes an exit outside an enclosing occurrence,
+          // keep that outcome when the enclosing call is later collapsed as well.
+          const exceptionWeights = pairedExceptionTransitions.length
+            ? exceptionAlternativeArcs.filter(arc => pairedExceptionTransitions.some(node => arc.data.source === node.data.id))
+              .map(arc => Number(arc.data.weight === undefined ? 1 : arc.data.weight))
+            : (calleeNet.arcs || []).filter(arc => arc.target === rawExceptionalExitPlaceId)
+              .map(arc => Number(arc.weight === undefined ? 1 : arc.weight));
+          function isInsideScope(nodeId, scopeId) {
+            let item = elements.find(el => el.group === 'nodes' && el.data.id === nodeId);
+            const seen = new Set();
+            while (item && item.data.parent && !seen.has(item.data.parent)) {
+              if (item.data.parent === scopeId) return true;
+              seen.add(item.data.parent);
+              item = elements.find(el => el.group === 'nodes' && el.data.id === item.data.parent);
+            }
+            return false;
+          }
+          let enclosingId = originalParentElement.data.parent || null;
+          while (enclosingId && exceptionalPostsetPlaceIds.length) {
+            const enclosingState = expandedNodes.get(enclosingId);
+            if (!enclosingState || !Array.isArray(enclosingState.restoreElements)) break;
+            const enclosing = elements.find(el => el.group === 'nodes' && el.data.id === enclosingId);
+            const outside = exceptionalPostsetPlaceIds.filter(id => !isInsideScope(id, enclosingId));
+            if (!outside.length) break;
+            const recorded = enclosingState.exceptionalPostsetPlaceIds || [];
+            const recordedWeights = enclosingState.restoreElements.filter(function(el) {
+              if (el.group !== 'nodes' || el.data.exception_alternative_of !== enclosingId) return false;
+              return enclosingState.restoreElements.some(arc => arc.group === 'edges' && arc.data.source === el.data.id && outside.includes(arc.data.target));
+            }).flatMap(el => enclosingState.restoreElements.filter(arc => arc.group === 'edges' && arc.data.source === el.data.id && outside.includes(arc.data.target))
+              .map(arc => Number(arc.data.weight === undefined ? 1 : arc.data.weight)));
+            if (outside.length !== exceptionalPostsetPlaceIds.length ||
+                !exceptionWeights.length || exceptionWeights.some(weight => !Number.isFinite(weight) || weight <= 0 || weight !== exceptionWeights[0]) ||
+                recordedWeights.some(weight => weight !== exceptionWeights[0])) {
+              enclosingState.collapseExceptionRefusal = 'The nested exception interface cannot be preserved safely.';
+            } else if (outside.some(id => !recorded.includes(id))) {
+              const original = enclosingState.restoreElements.find(el => el.group === 'nodes' && el.data.id === enclosingId);
+              const inputArcs = enclosingState.restoreElements.filter(el => el.group === 'edges' && el.data.target === enclosingId);
+              if (!original || !inputArcs.length) {
+                enclosingState.collapseExceptionRefusal = 'The enclosing call input interface is unavailable.';
+              } else {
+                const used = new Set(elements.map(el => el.data.id));
+                expandedNodes.forEach(state => (state.restoreElements || []).forEach(el => used.add(el.data.id)));
+                function freshId(base) { let id = base, suffix = 2; while (used.has(id)) id = base + '_' + suffix++; used.add(id); return id; }
+                const additional = outside.filter(id => !recorded.includes(id));
+                additional.forEach(function(target) {
+                  const alternativeId = freshId(enclosingId + '__exception');
+                  enclosingState.restoreElements.push({ group: 'nodes', classes: 'transition', data: {
+                    id: alternativeId, label: 'exception', type: 'Transition', tau: 0, parent: original.data.parent,
+                    exception_alternative: true, exception_alternative_of: enclosingId,
+                    metadata: { exception_alternative: true, exception_alternative_of: enclosingId, tau: 0 }
+                  }});
+                  inputArcs.forEach((arc, index) => enclosingState.restoreElements.push({group:'edges',classes:'arc',data:{
+                    id:freshId(alternativeId+'__in_'+index),source:arc.data.source,target:alternativeId,
+                    weight:arc.data.weight === undefined ? 1 : arc.data.weight
+                  }}));
+                  enclosingState.restoreElements.push({group:'edges',classes:'arc',data:{
+                    id:freshId(alternativeId+'__out'),source:alternativeId,target:target,weight:exceptionWeights[0]
+                  }});
+                });
+                enclosingState.exceptionalInterfaceKnown = true;
+                enclosingState.exceptionalPostsetPlaceIds = recorded.concat(additional);
+              }
+            }
+            enclosingId = enclosing && enclosing.data.parent || null;
+          }
+
+          const boundaryPlaceIds = new Set([rawSourcePlaceId, rawNormalExitPlaceId, rawExceptionalExitPlaceId].filter(Boolean));
+          // Splice callee places inside compound node (unifying away boundaries to maintain bipartite net validity)
           (calleeNet.places || []).forEach(function(p) {
-            if (p.id === rawSourcePlaceId || p.id === rawSinkPlaceId) {
+            if (boundaryPlaceIds.has(p.id)) {
               return;
             }
-            elements.push(formatPlaceElement(p, prefix, parentId));
+            // The backend's inliner does not add another invocation token from callee markings.
+            elements.push(formatPlaceElement(p, prefix, parentId, true));
           });
 
           // Splice callee transitions inside compound node
@@ -1261,16 +1791,28 @@
             elements.push(formatTransitionElement(t, prefix, parentId));
           });
 
-          function addArc(source, target, edgeId) {
+          function addArc(source, target, edgeId, weight) {
             elements.push({
               group: 'edges',
               data: {
                 id: edgeId,
                 source: source,
-                target: target
+                target: target,
+                weight: weight === undefined || weight === null ? 1 : Number(weight)
               },
               classes: 'arc'
             });
+          }
+
+          function retainBoundaryExit(sourceId, role) {
+            const source = elements.find(function(element) { return element.group === 'nodes' && element.data.id === sourceId; });
+            if (!source || source.data.parent !== parentId) return;
+            const metadata = source.data.metadata || (source.data.metadata = {});
+            const previous = metadata.boundary_exit;
+            metadata.boundary_exit = {
+              scope: parentId,
+              role: previous && previous.scope === parentId && previous.role !== role ? 'ambiguous' : role
+            };
           }
 
           // Splice callee arcs with boundary place unification (ADR-0002)
@@ -1282,27 +1824,38 @@
               // Arc from boundary source place to callee entrance transition tgt.
               // Rewire each caller preset place directly to callee entrance transition.
               presetPlaceIds.forEach(function(pIn) {
-                addArc(pIn, prefix + tgt, prefix + 'arc_in_' + pIn + '_' + tgt);
+                addArc(pIn, prefix + tgt, prefix + 'arc_in_' + idx + '_' + pIn + '_' + tgt, a.weight);
               });
             } else if (tgt === rawSourcePlaceId) {
               // Reverse loop arc to source place
               presetPlaceIds.forEach(function(pIn) {
-                addArc(prefix + src, pIn, prefix + 'arc_in_rev_' + src + '_' + pIn);
+                  addArc(prefix + src, pIn, prefix + 'arc_in_rev_' + idx + '_' + src + '_' + pIn, a.weight);
               });
-            } else if (tgt === rawSinkPlaceId) {
-              // Arc from callee exit transition src to boundary sink place.
-              // Rewire callee exit transition directly to each caller postset place.
+            } else if (tgt === rawNormalExitPlaceId) {
+              retainBoundaryExit(prefix + src, 'normal');
+              // A normally completing callee exit reaches only the call's normal continuation.
               postsetPlaceIds.forEach(function(pOut) {
-                addArc(prefix + src, pOut, prefix + 'arc_out_' + src + '_' + pOut);
+                addArc(prefix + src, pOut, prefix + 'arc_out_' + idx + '_' + src + '_' + pOut, a.weight);
               });
-            } else if (src === rawSinkPlaceId) {
-              // Reverse arc from sink place
+            } else if (tgt === rawExceptionalExitPlaceId) {
+              retainBoundaryExit(prefix + src, 'exceptional');
+              // Each exceptional callee exit reaches only its mapped caller destination.
+              const route = exceptionRouteByExit.get(src);
+              if (!route) throw new Error('Cannot expand call: exceptional exit has no validated caller route.');
+              const pOut = route.destination_id;
+              addArc(prefix + src, pOut, prefix + 'arc_exception_out_' + idx + '_' + src + '_' + pOut, a.weight);
+            } else if (src === rawNormalExitPlaceId) {
               postsetPlaceIds.forEach(function(pOut) {
-                addArc(pOut, prefix + tgt, prefix + 'arc_out_rev_' + pOut + '_' + tgt);
+                addArc(pOut, prefix + tgt, prefix + 'arc_out_rev_' + idx + '_' + pOut + '_' + tgt, a.weight);
               });
+            } else if (src === rawExceptionalExitPlaceId) {
+              const route = exceptionRouteByExit.get(tgt);
+              if (!route) throw new Error('Cannot expand call: exceptional entry has no validated caller route.');
+              const pOut = route.destination_id;
+              addArc(pOut, prefix + tgt, prefix + 'arc_exception_out_rev_' + idx + '_' + pOut + '_' + tgt, a.weight);
             } else {
               // Internal callee arc
-              addArc(prefix + src, prefix + tgt, prefix + 'arc_' + idx + '_' + src + '_' + tgt);
+              addArc(prefix + src, prefix + tgt, prefix + 'arc_' + idx + '_' + src + '_' + tgt, a.weight);
             }
           });
 
@@ -1316,7 +1869,8 @@
         }
 
         if (typeof expandedNodes !== 'undefined' && expandedNodes) {
-          Array.from(expandedNodes.keys()).forEach(function(nodeId) {
+          const idsToExpand = Array.isArray(expansionIds) ? expansionIds : Array.from(expandedNodes.keys());
+          idsToExpand.forEach(function(nodeId) {
             const matching = elements.some(function(el) {
               return el.group === 'nodes' && el.data.id === nodeId;
             });
@@ -1344,6 +1898,17 @@
           element.classes = classes.join(' ');
         });
 
+        elements.forEach(function(element) {
+          if (element.group !== 'nodes' || element.data.resolved !== true ||
+              !(element.classes || '').split(/\s+/).includes('transition')) return;
+          const depth = getCompoundDepthPresentation(element.data.id, function(id) {
+            const item = elementById.get(id);
+            return item ? item.data.parent || null : null;
+          }).depth;
+          element.classes = (element.classes || '').split(/\s+/).filter(function(name) {
+            return !/^resolved-depth-[0-2]$/.test(name);
+          }).concat('resolved-depth-' + (depth % 3)).join(' ');
+        });
         return elements;
       }
 
@@ -1359,6 +1924,15 @@
           node.removeClass('depth-0 depth-1 depth-2 depth-3 padding-depth-0 padding-depth-1 padding-depth-2 padding-depth-3');
           node.addClass(presentation.colorClass);
           node.addClass(presentation.paddingClass);
+        });
+        graph.nodes('.transition').forEach(function(node) {
+          if (node.data('resolved') !== true) return;
+          const depth = getCompoundDepthPresentation(node.id(), function(id) {
+            const item = graph.getElementById(id);
+            return item && item.length ? item.data('parent') || null : null;
+          }).depth;
+          node.removeClass('resolved-depth-0 resolved-depth-1 resolved-depth-2');
+          node.addClass('resolved-depth-' + (depth % 3));
         });
       }
 
@@ -1376,7 +1950,7 @@
       // Initialize Cytoscape
       const cy = cytoscape({
         container: document.getElementById('cy'),
-        elements: netToElements(stepNets[0]),
+        elements: netToElements(stepNets[currentStep]),
         style: [
           {
             selector: 'node.place',
@@ -1462,28 +2036,6 @@
               'background-color': 'rgba(188, 140, 255, 0.35)',
               'shadow-blur': 16,
               'shadow-color': 'rgba(188, 140, 255, 0.9)',
-              'shadow-opacity': 1.0
-            }
-          },
-          {
-            selector: 'node.transition.contractible-marked-graph',
-            style: {
-              'border-color': '#58a6ff',
-              'border-width': 3,
-              'border-style': 'solid',
-              'background-color': 'rgba(88, 166, 255, 0.25)',
-              'shadow-blur': 12,
-              'shadow-color': 'rgba(88, 166, 255, 0.75)',
-              'shadow-opacity': 0.9
-            }
-          },
-          {
-            selector: 'node.transition.contractible-marked-graph:selected',
-            style: {
-              'border-color': '#58a6ff',
-              'border-width': 4,
-              'shadow-blur': 16,
-              'shadow-color': 'rgba(88, 166, 255, 1.0)',
               'shadow-opacity': 1.0
             }
           },
@@ -1706,7 +2258,7 @@
             }
           },
           {
-            selector: 'node.compound.collapsed-compound, node.collapsed-compound',
+            selector: 'node.compound.collapsed-compound, node.collapsed-compound, node.transition[?is_call_refolded]',
             style: {
               'shape': 'roundrectangle',
               'background-color': 'rgba(210, 153, 34, 0.15)',
@@ -1714,7 +2266,6 @@
               'border-color': '#d29922',
               'border-style': 'solid',
               'padding': '14px 20px',
-              'label': 'data(collapsed_label)',
               'text-valign': 'center',
               'text-halign': 'center',
               'text-margin-y': 0,
@@ -1724,6 +2275,12 @@
               'color': '#b07d17',
               'text-background-opacity': 0,
               'cursor': 'pointer'
+            }
+          },
+          {
+            selector: 'node.compound.collapsed-compound, node.collapsed-compound',
+            style: {
+              'label': 'data(collapsed_label)'
             }
           },
           {
@@ -1748,6 +2305,18 @@
             }
           },
           {
+            selector: 'node.transition.resolved-depth-0',
+            style: { 'shape': 'rectangle', 'background-color': '#2e7d32', 'border-color': '#1b5e20', 'border-style': 'solid', 'color': '#ffffff' }
+          },
+          {
+            selector: 'node.transition.resolved-depth-1',
+            style: { 'shape': 'rectangle', 'background-color': '#1565c0', 'border-color': '#0d47a1', 'border-style': 'solid', 'color': '#ffffff' }
+          },
+          {
+            selector: 'node.transition.resolved-depth-2',
+            style: { 'shape': 'rectangle', 'background-color': '#7b1fa2', 'border-color': '#4a148c', 'border-style': 'solid', 'color': '#ffffff' }
+          },
+          {
             selector: 'node:selected',
             style: {
               'border-color': '#0366d6',
@@ -1755,6 +2324,28 @@
               'shadow-blur': 8,
               'shadow-color': 'rgba(3, 102, 214, 0.4)',
               'shadow-opacity': 0.8
+            }
+          },
+          {
+            selector: 'node.transition.contractible-marked-graph',
+            style: {
+              'border-color': '#58a6ff',
+              'border-width': 3,
+              'border-style': 'solid',
+              'background-color': 'rgba(88, 166, 255, 0.25)',
+              'shadow-blur': 12,
+              'shadow-color': 'rgba(88, 166, 255, 0.75)',
+              'shadow-opacity': 0.9
+            }
+          },
+          {
+            selector: 'node.transition.contractible-marked-graph:selected',
+            style: {
+              'border-color': '#58a6ff',
+              'border-width': 4,
+              'shadow-blur': 16,
+              'shadow-color': 'rgba(88, 166, 255, 1.0)',
+              'shadow-opacity': 1.0
             }
           },
           {
@@ -2041,13 +2632,16 @@
 
       function getInspectorData(node) {
         const rawLabel = node.data('custom_name') || node.data('raw_label') || node.data('label') || node.id();
+        const isPlace = node.hasClass('place') || node.data('type') === 'Place';
         const isCompound = node.hasClass('compound') || node.data('is_compound') === true;
         const isOpaque = node.data('is_opaque') === true;
         const isCollapsedCompound = node.hasClass('collapsed-compound') || node.data('is_collapsed_compound') === true;
 
         let compType = node.data('component_type');
         if (!compType) {
-          if (isCollapsedCompound) {
+          if (isPlace) {
+            compType = 'Place';
+          } else if (isCollapsedCompound) {
             compType = 'Collapsed Compound';
           } else if (isOpaque) {
             compType = 'Opaque Transition';
@@ -2071,7 +2665,7 @@
               }
             }
           }
-        } else if (!isCompound) {
+        } else if (!isCompound && !isPlace) {
           const rawTau = node.data('tau');
           const tauVal = (rawTau !== undefined && rawTau !== null) ? Number(rawTau) : 1.0;
           tauStr = Number.isInteger(tauVal) ? tauVal.toFixed(1) : String(tauVal);
@@ -2103,6 +2697,36 @@
         };
       }
 
+      if (typeof inspectorId !== 'undefined' && inspectorId && typeof inspectorId.addEventListener === 'function') {
+        inspectorId.addEventListener('click', async function() {
+          const status = document.getElementById('inspector-id-copy-status');
+          const id = selectedInspectorNode && selectedInspectorNode.inside() ? selectedInspectorNode.id() : '';
+          if (!id) return;
+          try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              await navigator.clipboard.writeText(id);
+            } else {
+              const field = document.createElement('textarea');
+              field.value = id;
+              field.setAttribute('readonly', '');
+              field.style.position = 'fixed';
+              field.style.opacity = '0';
+              document.body.appendChild(field);
+              field.select();
+              try {
+                if (!document.execCommand('copy')) throw new Error('Clipboard copy was rejected');
+              } finally {
+                field.remove();
+                inspectorId.focus();
+              }
+            }
+            inspectorId.title = 'Node ID copied';
+            if (status) { status.className = ''; status.textContent = 'Copied'; }
+          } catch (error) {
+            if (status) { status.className = ''; status.textContent = 'Copy failed'; }
+          }
+        });
+      }
       var selectedInspectorNode = null;
       let viewerActionHistory = null;
 
@@ -2125,6 +2749,7 @@
           typeEl: typeof inspectorType !== 'undefined' && inspectorType ? inspectorType : (doc ? doc.getElementById('inspector-type') : null),
           lineEl: typeof inspectorLine !== 'undefined' && inspectorLine ? inspectorLine : (doc ? doc.getElementById('inspector-line') : null),
           smEl: typeof inspectorSm !== 'undefined' && inspectorSm ? inspectorSm : (doc ? doc.getElementById('inspector-sm') : null),
+          foldPlaceBtnEl: doc ? doc.getElementById('hud-btn-fold-place') : null,
           contractMgBtnEl: typeof hudBtnContractMg !== 'undefined' && hudBtnContractMg ? hudBtnContractMg : (doc ? doc.getElementById('hud-btn-contract-mg') : null),
           unfoldBtnEl: typeof hudBtnUnfold !== 'undefined' && hudBtnUnfold ? hudBtnUnfold : (doc ? doc.getElementById('hud-btn-unfold') : null),
           foldEntireFunctionBtnEl: typeof hudBtnFoldEntireFunction !== 'undefined' && hudBtnFoldEntireFunction ? hudBtnFoldEntireFunction : (doc ? doc.getElementById('hud-btn-fold-entire-function') : null),
@@ -2181,14 +2806,32 @@
 
         if (els.labelEl) els.labelEl.textContent = data.label;
         if (els.inputEl) els.inputEl.value = data.label;
-        if (els.idEl) els.idEl.textContent = data.id;
+        if (els.idEl) { els.idEl.textContent = data.id; els.idEl.title = 'Copy node ID'; }
+        const copyStatus = document.getElementById('inspector-id-copy-status');
+        if (copyStatus) { copyStatus.textContent = ''; copyStatus.className = 'visually-hidden'; }
         if (els.tauEl) els.tauEl.textContent = data.tau;
         if (els.omegaEl) els.omegaEl.textContent = data.omega;
         if (els.typeEl) els.typeEl.textContent = data.componentType;
         if (els.lineEl) els.lineEl.textContent = data.lineNumber;
         if (els.smEl) {
-          const currentSm = (typeof foldEngine !== 'undefined' && foldEngine) ? foldEngine.calculateSMScore().toFixed(1) : (typeof initialSm !== 'undefined' ? initialSm.toFixed(1) : '—');
-          els.smEl.textContent = currentSm;
+          if (reductionOutcome === 'incomplete' || reductionOutcome === 'unknown') {
+            els.smEl.textContent = 'Unavailable';
+          } else {
+            const currentSm = (typeof foldEngine !== 'undefined' && foldEngine) ? foldEngine.calculateSMScore().toFixed(1) : (typeof initialSm !== 'undefined' ? initialSm.toFixed(1) : '—');
+            els.smEl.textContent = currentSm;
+          }
+        }
+        const accumulatedRow = document.getElementById('inspector-accumulated-row');
+        const accumulatedValue = document.getElementById('inspector-accumulated');
+        if (accumulatedRow && accumulatedValue) {
+          const showAccumulated = reductionOutcome === 'incomplete' || reductionOutcome === 'unknown';
+          accumulatedRow.style.display = showAccumulated ? '' : 'none';
+          if (showAccumulated && typeof currentGraphToNet === 'function' && typeof calculateNetReductionWeight === 'function') {
+            accumulatedValue.textContent = calculateNetReductionWeight(currentGraphToNet()).toFixed(1);
+          }
+        }
+        if (els.foldPlaceBtnEl) {
+          els.foldPlaceBtnEl.style.display = node.hasClass('place') && node.hasClass('contractible') ? 'block' : 'none';
         }
         if (els.contractMgBtnEl) {
           const isContractibleMg = node && typeof node.hasClass === 'function' && node.hasClass('contractible-marked-graph');
@@ -2235,6 +2878,7 @@
         if (els.typeEl) els.typeEl.textContent = '—';
         if (els.lineEl) els.lineEl.textContent = '—';
         if (els.smEl) els.smEl.textContent = '—';
+        if (els.foldPlaceBtnEl) els.foldPlaceBtnEl.style.display = 'none';
         if (els.contractMgBtnEl) els.contractMgBtnEl.style.display = 'none';
         if (els.unfoldBtnEl) els.unfoldBtnEl.style.display = 'none';
         if (els.foldEntireFunctionBtnEl) els.foldEntireFunctionBtnEl.style.display = 'none';
@@ -2249,6 +2893,16 @@
         hudEls.saveBtnEl.addEventListener('click', function(e) {
           if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
           applyComponentNodeRename();
+        });
+      }
+
+      if (hudEls.foldPlaceBtnEl) {
+        hudEls.foldPlaceBtnEl.addEventListener('click', function(e) {
+          if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+          const target = selectedInspectorNode;
+          if (!target || !target.inside() || !target.hasClass('place')) return;
+          const fallback = LiveFoldReductionEngine.getMatchingFoldType(target);
+          handleFoldReduction(target, fallback);
         });
       }
 
@@ -2274,11 +2928,405 @@
 
       function handleFoldEntireFunction(compoundNode) {
         if (!foldEngine || !compoundNode || !compoundNode.inside()) return null;
+        function restoreOuterNodePositions(beforeElements, localNodeIds) {
+          (Array.isArray(beforeElements) ? beforeElements : []).forEach(function(element) {
+            if (element.group !== 'nodes' || !element.data || localNodeIds.has(element.data.id) ||
+                !element.position || typeof element.position.x !== 'number' || typeof element.position.y !== 'number') return;
+            const node = cy.getElementById(element.data.id);
+            if (node && node.length > 0) {
+              node.position({ x: element.position.x, y: element.position.y });
+            }
+          });
+        }
+        function getFunctionFoldRemovalNodeIds(beforeLocalNodeIds, afterElements, reduction) {
+          const removalNodeIds = new Set(beforeLocalNodeIds);
+          (Array.isArray(reduction && reduction.folded) ? reduction.folded : []).forEach(function(step) {
+            if (step && typeof step.componentId === 'string' && step.componentId) {
+              removalNodeIds.add(step.componentId);
+            }
+          });
+          return collectDescendantNodeIds(afterElements, Array.from(removalNodeIds));
+        }
+        function ownsException(element, callId) {
+          return element.group === 'nodes' && element.data.exception_alternative === true &&
+            element.data.exception_alternative_of === callId &&
+            (element.data.parent || null) === (compoundNode.data('parent') || null);
+        }
+        function captureLocalElements(elements, localNodeIds, alternatives) {
+          const ids = new Set([...localNodeIds, ...alternatives.map(element => element.data.id)]);
+          return elements.filter(function(element) {
+            return element.group === 'nodes'
+              ? ids.has(element.data.id)
+              : ids.has(element.data.source) || ids.has(element.data.target);
+          });
+        }
+        function retainedWeight(alternatives) {
+          return alternatives.reduce(function(total, element) {
+            const tau = Number(element.data.tau);
+            return total + (Number.isFinite(tau) ? tau : 1);
+          }, 0);
+        }
         return performViewerAction('Fold entire function', function() {
           const viewportBefore = captureViewport(cy);
+          const compoundId = compoundNode.id();
+          const expansionState = expandedNodes.get(compoundId);
+          if (expansionState && Array.isArray(expansionState.restoreElements)) {
+            if (expansionState.collapseExceptionRefusal) {
+              const refusal = { success: false, message: expansionState.collapseExceptionRefusal };
+              const els = _resolveHudElements();
+              if (els.actionResultEl) els.actionResultEl.textContent = refusal.message;
+              return refusal;
+            }
+            const restorationCollision = expansionState.restoreElements.find(function(element) {
+              return element && element.data && element.data.id !== compoundId &&
+                cy.getElementById(element.data.id).length > 0;
+            });
+            if (restorationCollision) {
+              const refusal = {
+                success: false,
+                message: 'Call restoration cannot proceed because ID "' + restorationCollision.data.id + '" is now used by another graph element.'
+              };
+              const els = _resolveHudElements();
+              if (els.actionResultEl) els.actionResultEl.textContent = refusal.message;
+              return refusal;
+            }
+            const beforeElements = cy.elements().jsons().map(function(element) {
+              return JSON.parse(JSON.stringify(element));
+            });
+            const localNodeIds = collectDescendantNodeIds(beforeElements, [compoundId]);
+            const retainedAlternatives = beforeElements.filter(function(element) {
+              return ownsException(element, compoundId) && !localNodeIds.has(element.data.id);
+            });
+            const localElements = captureLocalElements(beforeElements, localNodeIds, retainedAlternatives);
+            const nestedExpansionEntries = Array.from(expandedNodes.entries()).filter(function(entry) {
+              return entry[0] === compoundId || entry[0].startsWith(compoundId + '__');
+            }).map(function(entry) { return JSON.parse(JSON.stringify(entry)); });
+            const originalCallElement = expansionState.restoreElements.find(function(element) {
+              return element.group === 'nodes' && element.data && element.data.id === compoundId;
+            });
+            const originalCallPosition = originalCallElement && originalCallElement.position
+              ? Object.assign({}, originalCallElement.position) : null;
+            const preActionAnalysis = {
+              reductionOutcome: typeof reductionOutcome === 'string' ? reductionOutcome : null,
+              incompleteReason: typeof payload !== 'undefined' ? payload.incomplete_reason || null : null,
+              finalSm: typeof payload !== 'undefined' ? payload.final_sm : undefined,
+              finalSmAvailable: typeof payload !== 'undefined' ? payload.final_sm_available : undefined
+            };
+
+            const reduction = foldEngine.executeFoldEntireFunction(compoundNode);
+            const activeCall = cy.getElementById(compoundId);
+            const accumulatedWeight = activeCall.descendants().filter(function(node) {
+              return node.hasClass('transition');
+            }).toArray().reduce(function(total, node) {
+              const tau = Number(node.data('tau'));
+              return total + (Number.isFinite(tau) ? tau : 1.0);
+            }, retainedWeight(retainedAlternatives));
+            const afterReductionElements = cy.elements().jsons();
+            const postReductionRemovalNodeIds = getFunctionFoldRemovalNodeIds(
+              localNodeIds, afterReductionElements, reduction
+            );
+            const collapsedElements = collapseCallExpansion(
+              afterReductionElements, compoundId, expansionState, Array.from(postReductionRemovalNodeIds)
+            );
+            if (!collapsedElements) {
+              throw new Error('Call restoration data is unavailable; the expanded function was preserved.');
+            }
+
+            const callElement = collapsedElements.find(function(element) {
+              return element.group === 'nodes' && element.data.id === compoundId;
+            });
+            if (!callElement) throw new Error('Call restoration did not produce the original call node.');
+            const callMetadata = Object.assign({}, callElement.data.metadata || {}, {
+              opaque: true,
+              tau: accumulatedWeight,
+              call_refolded: true,
+              component_type: 'Call Refolding'
+            });
+            callElement.data.metadata = callMetadata;
+            callElement.data.type = 'Opaque Transition';
+            callElement.data.is_opaque = true;
+            callElement.data.is_compound = false;
+            callElement.data.is_expansion_container = false;
+            callElement.data.is_call_refolded = true;
+            callElement.data.tau = accumulatedWeight;
+            callElement.data.function_restoration = {
+              version: 1,
+              capturesRetainedAlternatives: true,
+              elements: localElements,
+              removeNodeIds: Array.from(new Set(
+                Array.from(postReductionRemovalNodeIds).concat(
+                  localElements.filter(function(element) {
+                    return element.group === 'nodes';
+                  }).map(function(element) { return element.data.id; }),
+                  expansionState.restoreElements.filter(function(element) {
+                    return element.group === 'nodes';
+                  }).map(function(element) { return element.data.id; })
+                )
+              )),
+              expandedNodes: nestedExpansionEntries
+            };
+            if (originalCallPosition) callElement.position = Object.assign({}, originalCallPosition);
+            callElement.classes = (callElement.classes || 'transition').split(/\s+/)
+              .filter(function(name) { return name !== 'compound'; })
+              .concat(['transition', 'opaque', 'component'])
+              .filter(function(name, index, all) { return all.indexOf(name) === index; })
+              .join(' ');
+            collapsedElements.forEach(function(element) {
+              if (element.group !== 'nodes' || element.data.exception_alternative_of !== compoundId) return;
+              const metadata = Object.assign({}, element.data.metadata || {}, {
+                tau: 0,
+                call_refolded_alternative: true
+              });
+              element.data.metadata = metadata;
+              element.data.tau = 0;
+            });
+
+            Array.from(expandedNodes.keys()).forEach(function(id) {
+              if (id === compoundId || id.startsWith(compoundId + '__')) expandedNodes.delete(id);
+            });
+            const hasAlternative = collapsedElements.some(function(element) {
+              return element.group === 'nodes' && element.data.exception_alternative_of === compoundId;
+            });
+            renderGraphElements(collapsedElements, false, true);
+            restoreOuterNodePositions(beforeElements, localNodeIds);
+            if (originalCallPosition) {
+              const refoldedCall = cy.getElementById(compoundId);
+              if (refoldedCall && refoldedCall.length > 0) {
+                refoldedCall.position({ x: originalCallPosition.x, y: originalCallPosition.y });
+              }
+            }
+            const hasExceptionOutcome = hasAlternative || reduction.folded.some(function(item) { return (item.foldType === 'exception_sequence' || item.foldType === 'exception_choice' || item.foldType === 'exception_while'); });
+            if (hasExceptionOutcome && typeof reductionOutcome !== 'undefined') reductionOutcome = 'incomplete';
+            if (hasExceptionOutcome && typeof payload !== 'undefined') {
+              payload.reduction_outcome = 'incomplete';
+              payload.final_sm = null;
+              payload.final_sm_available = false;
+              payload.incomplete_reason = 'Outcome-aware SM for a refolded call with exception outcomes is not validated.';
+            }
+            refreshFoldActionView(viewportBefore, true);
+            openInspector(cy.getElementById(compoundId));
+            const reductionCount = Array.isArray(reduction.folded) ? reduction.folded.length : 0;
+            return {
+              success: true,
+              complete: true,
+              reductionOutcome: hasExceptionOutcome ? 'incomplete' : preActionAnalysis.reductionOutcome,
+              finalSmAvailable: hasExceptionOutcome ? false : preActionAnalysis.finalSmAvailable === true,
+              accumulatedReductionWeight: foldEngine.calculateSMScore(),
+              folded: reduction.folded || [],
+              skipped: reduction.skipped || [],
+              message: `Refolded function call '${compoundId}' after ${reductionCount} eligible structural reduction${reductionCount === 1 ? '' : 's'}.${hasExceptionOutcome ? ' Final SM is unavailable because outcome-aware scoring is not validated.' : ''}`
+            };
+          }
+
+          const backendCallRefolding = compoundNode.data('call_refolding');
+          if (backendCallRefolding && backendCallRefolding.version === 1 &&
+              backendCallRefolding.call_transition &&
+              Array.isArray(backendCallRefolding.call_input_arcs) &&
+              Array.isArray(backendCallRefolding.call_output_arcs)) {
+            const beforeElements = cy.elements().jsons().map(function(element) {
+              return JSON.parse(JSON.stringify(element));
+            });
+            const localNodeIds = collectDescendantNodeIds(beforeElements, [compoundId]);
+            const callRecord = backendCallRefolding.call_transition;
+            const callId = callRecord.id;
+            const exceptionRecords = Array.isArray(backendCallRefolding.exception_transitions)
+              ? backendCallRefolding.exception_transitions : [];
+            const exceptionIds = new Set(exceptionRecords.map(record => record.id));
+            const retainedAlternatives = beforeElements.filter(function(element) {
+              if (!exceptionIds.has(element.data.id) || localNodeIds.has(element.data.id)) return false;
+              if (!ownsException(element, callId)) {
+                throw new Error('Can’t refold the call: an exception alternative ID is in use outside this occurrence.');
+              }
+              return true;
+            });
+            const retainedAlternativeIds = new Set(retainedAlternatives.map(element => element.data.id));
+            const localElements = captureLocalElements(beforeElements, localNodeIds, retainedAlternatives);
+            const nestedExpansionEntries = Array.from(expandedNodes.entries()).filter(function(entry) {
+              return localNodeIds.has(entry[0]) || entry[0].startsWith(compoundId + '__');
+            }).map(function(entry) { return JSON.parse(JSON.stringify(entry)); });
+            const preActionAnalysis = {
+              reductionOutcome: typeof reductionOutcome === 'string' ? reductionOutcome : null,
+              incompleteReason: typeof payload !== 'undefined' ? payload.incomplete_reason || null : null,
+              finalSm: typeof payload !== 'undefined' ? payload.final_sm : undefined,
+              finalSmAvailable: typeof payload !== 'undefined' ? payload.final_sm_available : undefined
+            };
+
+            const reduction = foldEngine.executeFoldEntireFunction(compoundNode);
+            const activeCompound = cy.getElementById(compoundId);
+            const accumulatedWeight = activeCompound.descendants().filter(function(node) {
+              return node.hasClass('transition');
+            }).toArray().reduce(function(total, node) {
+              const tau = Number(node.data('tau'));
+              return total + (Number.isFinite(tau) ? tau : 1.0);
+            }, retainedWeight(retainedAlternatives));
+            const afterReduction = cy.elements().jsons();
+            const postReductionRemovalNodeIds = getFunctionFoldRemovalNodeIds(
+              localNodeIds, afterReduction, reduction
+            );
+            const remaining = afterReduction.filter(function(element) {
+              if (element.group === 'nodes') return !postReductionRemovalNodeIds.has(element.data.id);
+              return !postReductionRemovalNodeIds.has(element.data.source) && !postReductionRemovalNodeIds.has(element.data.target);
+            });
+            const restoredNodeIds = [];
+            const existingElementIds = new Set(remaining.map(function(element) { return element.data.id; }));
+            const callPosition = compoundNode.position();
+            const callMetadata = Object.assign({}, callRecord.metadata || {}, {
+              opaque: true,
+              tau: accumulatedWeight,
+              call_refolded: true,
+              component_type: 'Call Refolding'
+            });
+            const callData = {
+              id: callId,
+              label: callRecord.label || callId,
+              raw_label: callRecord.label || callId,
+              type: 'Opaque Transition',
+              line_number: callRecord.line_number,
+              is_opaque: true,
+              is_call_refolded: true,
+              is_compound: false,
+              is_expansion_container: false,
+              tau: accumulatedWeight,
+              metadata: callMetadata,
+              resolved: callRecord.resolved,
+              resolved_to: callRecord.resolved_to,
+              target_file: callRecord.target_file,
+              parent: callRecord.parent || callMetadata.parent,
+              function_ref: callMetadata.function_ref,
+              call_results: callMetadata.call_results,
+              function_return_evidence: callMetadata.function_return_evidence
+            };
+            const hasAlternative = exceptionRecords.length > 0;
+            callData.function_restoration = {
+              version: 1,
+              capturesRetainedAlternatives: true,
+              elements: localElements,
+              removeNodeIds: Array.from(new Set(
+                Array.from(postReductionRemovalNodeIds).concat(
+                  [callId].concat(exceptionRecords.map(function(record) { return record.id; }))
+                )
+              )),
+              expandedNodes: nestedExpansionEntries
+            };
+            remaining.push({
+              group: 'nodes', data: callData,
+              classes: 'transition opaque component',
+              position: { x: callPosition.x, y: callPosition.y }
+            });
+            restoredNodeIds.push(callId);
+
+            const weightedArcs = [];
+            ['call_input_arcs', 'call_output_arcs', 'exception_input_arcs', 'exception_output_arcs']
+              .forEach(function(key) {
+                (backendCallRefolding[key] || []).forEach(function(arc) {
+                  weightedArcs.push(arc);
+                });
+              });
+            exceptionRecords.forEach(function(exceptionRecord) {
+              if (existingElementIds.has(exceptionRecord.id)) {
+                remaining.forEach(function(element) {
+                  if (element.group === 'nodes' && element.data.id === exceptionRecord.id) {
+                    element.data.tau = 0;
+                    element.data.metadata = Object.assign({}, element.data.metadata || {}, {
+                      tau: 0,
+                      call_refolded_alternative: true
+                    });
+                  }
+                });
+                return;
+              }
+              const metadata = Object.assign({}, exceptionRecord.metadata || {}, {
+                tau: 0,
+                call_refolded_alternative: true
+              });
+              const data = {
+                id: exceptionRecord.id,
+                label: exceptionRecord.label || exceptionRecord.id,
+                raw_label: exceptionRecord.label || exceptionRecord.id,
+                type: 'Transition',
+                line_number: exceptionRecord.line_number,
+                is_opaque: false,
+                tau: 0,
+                metadata: metadata,
+                exception_alternative: metadata.exception_alternative === true,
+                exception_alternative_of: metadata.exception_alternative_of,
+                resolved: exceptionRecord.resolved,
+                resolved_to: exceptionRecord.resolved_to,
+                target_file: exceptionRecord.target_file,
+                parent: exceptionRecord.parent || metadata.parent
+              };
+              remaining.push({
+                group: 'nodes', data: data,
+                classes: 'transition',
+                position: { x: callPosition.x, y: callPosition.y }
+              });
+              restoredNodeIds.push(exceptionRecord.id);
+            });
+
+            const usedEdgeIds = new Set(remaining.filter(function(element) {
+              return element.group === 'edges';
+            }).map(function(element) { return element.data.id; }));
+            weightedArcs.forEach(function(arc, index) {
+              if (retainedAlternativeIds.has(arc.source) || retainedAlternativeIds.has(arc.target)) return;
+              if (!remaining.some(function(element) {
+                return element.group === 'nodes' && element.data.id === arc.source;
+              }) && !existingElementIds.has(arc.source)) return;
+              if (!remaining.some(function(element) {
+                return element.group === 'nodes' && element.data.id === arc.target;
+              }) && !existingElementIds.has(arc.target)) return;
+              const baseId = 'call_refold_' + compoundId + '_' + index;
+              let edgeId = baseId;
+              let suffix = 2;
+              while (usedEdgeIds.has(edgeId)) edgeId = baseId + '_' + suffix++;
+              usedEdgeIds.add(edgeId);
+              remaining.push({
+                group: 'edges',
+                data: { id: edgeId, source: arc.source, target: arc.target, weight: Number(arc.weight || 1) },
+                classes: 'arc'
+              });
+            });
+
+            Array.from(expandedNodes.keys()).forEach(function(id) {
+              if (localNodeIds.has(id) || id.startsWith(compoundId + '__')) expandedNodes.delete(id);
+            });
+            renderGraphElements(remaining, false, true);
+            restoreOuterNodePositions(beforeElements, localNodeIds);
+            const hasExceptionOutcome = hasAlternative || reduction.folded.some(function(item) { return (item.foldType === 'exception_sequence' || item.foldType === 'exception_choice' || item.foldType === 'exception_while'); });
+            if (hasExceptionOutcome && typeof reductionOutcome !== 'undefined') reductionOutcome = 'incomplete';
+            if (hasExceptionOutcome && typeof payload !== 'undefined') {
+              payload.reduction_outcome = 'incomplete';
+              payload.final_sm = null;
+              payload.final_sm_available = false;
+              payload.incomplete_reason = 'Outcome-aware SM for a refolded call with exception outcomes is not validated.';
+            }
+            refreshFoldActionView(viewportBefore, true);
+            openInspector(cy.getElementById(callId));
+            const reductionCount = Array.isArray(reduction.folded) ? reduction.folded.length : 0;
+            return {
+              success: true,
+              complete: true,
+              reductionOutcome: hasExceptionOutcome ? 'incomplete' : preActionAnalysis.reductionOutcome,
+              finalSmAvailable: hasExceptionOutcome ? false : preActionAnalysis.finalSmAvailable === true,
+              accumulatedReductionWeight: foldEngine.calculateSMScore(),
+              folded: reduction.folded || [],
+              skipped: reduction.skipped || [],
+              message: `Refolded inlined call '${callId}' after ${reductionCount} eligible structural reduction${reductionCount === 1 ? '' : 's'}.${hasExceptionOutcome ? ' Final SM is unavailable because outcome-aware scoring is not validated.' : ''}`
+            };
+          }
+
           const result = foldEngine.executeFoldEntireFunction(compoundNode);
           if (result.success) {
-            refreshFoldActionView(viewportBefore);
+            const hasExceptionOutcome = result.folded.some(function(item) {
+              return (item.foldType === 'exception_sequence' || item.foldType === 'exception_choice' || item.foldType === 'exception_while');
+            });
+            if (hasExceptionOutcome) {
+              reductionOutcome = 'incomplete';
+              payload.reduction_outcome = 'incomplete';
+              payload.incomplete_reason = 'Exception-outcome sequence contribution is not yet validated.';
+              payload.final_sm = null;
+              payload.final_sm_available = false;
+            }
+            refreshFoldActionView(viewportBefore, hasExceptionOutcome);
             openInspector(compoundNode);
           }
           const els = _resolveHudElements();
@@ -2331,6 +3379,12 @@
         }
 
         const activeStructural = foldEngine.getActiveStructuralCandidates();
+        const scopedCandidates = new Map();
+        function candidatesForScope(scopeId) {
+          if (!scopeId) return activeStructural;
+          if (!scopedCandidates.has(scopeId)) scopedCandidates.set(scopeId, foldEngine.getActiveStructuralCandidates(scopeId));
+          return scopedCandidates.get(scopeId);
+        }
 
         const boundaryTypeMap = new Map();
         for (const [foldType, candidates] of Object.entries(activeStructural)) {
@@ -2348,9 +3402,9 @@
               return ancestor && ancestor.length > 0 && ancestor.hasClass('compound');
             }) || null;
           }
-          let foldType = functionFoldScope ? foldEngine.getFoldType(p, functionFoldScope) : null;
+          let foldType = functionFoldScope ? foldEngine.getFoldType(p, functionFoldScope, null, candidatesForScope(functionFoldScope)) : null;
           if (foldType && functionFoldScope) p.data('function_fold_scope', functionFoldScope);
-          if (!foldType && !functionFoldScope) foldType = foldEngine.getFoldType(p) || boundaryTypeMap.get(p.id()) || null;
+          if (!foldType && !functionFoldScope) foldType = foldEngine.getFoldType(p, null, null, activeStructural) || boundaryTypeMap.get(p.id()) || null;
           const meta = foldType ? LiveFoldReductionEngine.FOLD_TYPE_REGISTRY[foldType] : null;
           const targetClass = (meta && meta.targetGroup === 'place') ? meta.className : null;
           const markedGraphPlaceTrigger = Boolean(functionFoldScope && foldType === 'marked_graph');
@@ -2376,7 +3430,7 @@
         });
 
         cy.nodes('.transition').forEach(function(t) {
-          const foldType = foldEngine.getFoldType(t) || boundaryTypeMap.get(t.id()) || null;
+          const foldType = foldEngine.getFoldType(t, null, null, activeStructural) || boundaryTypeMap.get(t.id()) || null;
           const meta = foldType ? LiveFoldReductionEngine.FOLD_TYPE_REGISTRY[foldType] : null;
           const isContractible = meta && meta.targetGroup === 'transition';
 
@@ -2392,7 +3446,7 @@
         });
       }
 
-      const foldEngine = new LiveFoldReductionEngine(cy);
+      const foldEngine = new LiveFoldReductionEngine(cy, { expandedNodes: expandedNodes, classifyEscapingExceptions: classifyEscapingExceptionBranches });
       updateFoldableHighlights();
 
       function handleFoldReduction(node, fallbackType) {
@@ -2400,8 +3454,21 @@
         const scopeId = node.data('function_fold_scope') || null;
         const foldType = scopeId
           ? foldEngine.getFoldType(node, scopeId)
-          : foldEngine.getFoldType(node) || fallbackType;
-        if (!foldType) return false;
+          : foldEngine.getFoldType(node) || (typeof foldEngine.hasAdjacentExceptionAlternative === 'function' && foldEngine.hasAdjacentExceptionAlternative(node) ? null : fallbackType);
+        if (!foldType) {
+          if (typeof node.hasClass === 'function' && node.hasClass('place') && typeof foldEngine.hasAdjacentExceptionAlternative === 'function') {
+            const hasException = foldEngine.hasAdjacentExceptionAlternative(node);
+            if (hasException) {
+              const rejection = foldEngine.canFoldSequenceWithException(node);
+              if (!rejection.ok && typeof openInspector === 'function') {
+                openInspector(node);
+                const hud = _resolveHudElements();
+                if (hud.actionResultEl) hud.actionResultEl.textContent = rejection.reason;
+              }
+            }
+          }
+          return false;
+        }
         const meta = LiveFoldReductionEngine.FOLD_TYPE_REGISTRY[foldType];
         if (!meta || typeof meta.execute !== 'function') return false;
 
@@ -2411,16 +3478,25 @@
           const res = meta.execute(foldEngine, node, scopeId);
           if (!res || !res.success) return false;
 
-          if (cy.elements().length > 0 && typeof cy.layout === 'function' && typeof DAGRE_LAYOUT_OPTIONS !== 'undefined') {
+          if (!res.preserveViewport && cy.elements().length > 0 && typeof cy.layout === 'function' && typeof DAGRE_LAYOUT_OPTIONS !== 'undefined') {
             cy.layout(Object.assign({}, DAGRE_LAYOUT_OPTIONS, { fit: false })).run();
+          }
+          if (res.exceptionOutcomes && typeof reductionOutcome !== 'undefined') {
+            reductionOutcome = 'incomplete';
+            if (typeof payload !== 'undefined' && payload) {
+              payload.reduction_outcome = 'incomplete';
+              payload.incomplete_reason = 'Exception-outcome sequence contribution is not yet validated.';
+              payload.final_sm = null;
+              payload.final_sm_available = false;
+            }
           }
           const postFoldTransitionPos = (res.node && typeof res.node.position === 'function') ? res.node.position() : null;
           const targetPan = computeAnchoredPan(viewportBefore.pan, preFoldPlacePos, postFoldTransitionPos, viewportBefore.zoom);
-          restoreViewport(cy, viewportBefore.zoom, targetPan);
+          restoreViewport(cy, viewportBefore.zoom, res.preserveViewport ? viewportBefore.pan : targetPan);
           if (typeof updateFoldableHighlights === 'function') updateFoldableHighlights();
           if (res.node && typeof openInspector === 'function') openInspector(res.node);
           if (typeof valSm !== 'undefined' && valSm && typeof foldEngine !== 'undefined' && foldEngine) {
-            valSm.textContent = foldEngine.calculateSMScore().toFixed(1);
+            updateScoreBadge();
           }
           return true;
         });
@@ -2444,31 +3520,26 @@
         const targetNode = evt.target;
         const targetId = targetNode.id();
 
-        // 1. Left-clicking an eligible place node contracts it (Single-Place Contraction, Choice, While Loop, State Machine, or Well-Structured)
+        // Place selection does not change the graph or history.
         if (targetNode.hasClass('place') || targetNode.data('type') === 'Place') {
-          if (typeof handleFoldReduction === 'function') {
-            const fallback = typeof LiveFoldReductionEngine !== 'undefined' ? LiveFoldReductionEngine.getMatchingFoldType(targetNode) : null;
-            handleFoldReduction(targetNode, fallback);
-          }
+          openInspector(targetNode);
           return;
         }
 
-        // An expanded call remains a resolved transition, so handle its graph action before inspection.
+        // An expanded occurrence is inspected; folding is an explicit action.
         if (!targetNode.hasClass('collapsed-compound') && expandedNodes.has(targetId)) {
-          performViewerAction('Collapse function call', function() {
-            const prefix = targetId + '__';
-            Array.from(expandedNodes.keys()).forEach(function(id) {
-              if (id.startsWith(prefix)) expandedNodes.delete(id);
-            });
-            expandedNodes.delete(targetId);
-            renderStep(currentStep, true);
-            return true;
-          });
+          openInspector(targetNode);
+          return;
+        }
+
+        // Restore the retained local diagram as one history action when a refolded call is clicked.
+        if (targetNode.data('is_call_refolded') === true && targetNode.data('function_restoration')) {
+          handleRightClickUnfold(targetNode);
           return;
         }
 
         // Resolved calls expand before the generic transition inspector handler.
-        if (targetNode.data('resolved') === true) {
+        if (targetNode.data('resolved') === true && targetNode.data('is_call_refolded') !== true) {
           const resolvedTo = targetNode.data('resolved_to');
           const rawLabel = targetNode.data('raw_label');
           let calleeName = null;
@@ -2482,11 +3553,17 @@
           }
 
           if (calleeName && calleeNetsMap[calleeName]) {
-            performViewerAction('Expand function call', function() {
-              expandedNodes.set(targetId, { calleeName: calleeName });
-              renderStep(currentStep, true);
-              return true;
-            });
+            try {
+              performViewerAction('Expand function call', function() {
+                const expandedElements = buildCurrentGraphWithExpandedCall(targetId, calleeName);
+                renderGraphElements(expandedElements, true, true);
+                const expandedCall = cy.getElementById(targetId);
+                if (expandedCall && expandedCall.length > 0) openInspector(expandedCall);
+                return true;
+              });
+            } catch (error) {
+              alert('Could not expand function call: ' + (error && error.message ? error.message : 'Unknown error'));
+            }
             return;
           }
         }
@@ -2499,18 +3576,171 @@
 
       function performComponentLocalUnfold(node) {
         if (typeof foldEngine === 'undefined' || !foldEngine || !node) return false;
+        function recoverLegacyAlternatives(restoration, currentElements) {
+          // Older refolds saved the interior but overwrote an alternative outside its compound.
+          const callId = node.id();
+          const savedIds = new Set(restoration.elements.map(element => element.data.id));
+          const compound = restoration.elements.find(function(element) {
+            return element.data.call_refolding?.call_transition?.id === callId;
+          });
+          const refolding = compound?.data.call_refolding;
+          const expansion = restoration.expandedNodes.find(entry => entry[0] === callId)?.[1];
+          const owned = currentElements.filter(function(element) {
+            return element.group === 'nodes' && element.data.exception_alternative_of === callId;
+          });
+          const candidateIds = refolding
+            ? (refolding.exception_transitions || []).map(record => record.id)
+            : owned.filter(function(element) {
+                return !(expansion?.restoreElements || []).some(record => record.data.id === element.data.id);
+              }).map(element => element.data.id);
+          const arcSignature = arcs => JSON.stringify(arcs.map(function(arc) {
+            return JSON.stringify([arc.source, arc.target, Number(arc.weight ?? 1)]);
+          }).sort());
+          const incident = (arcs, id) => arcs.filter(arc => arc.source === id || arc.target === id);
+          const original = typeof initialNet !== 'undefined' ? initialNet : null;
+          const recovered = [];
+
+          for (const id of candidateIds) {
+            if (savedIds.has(id)) continue;
+            const alternative = owned.find(element => element.data.id === id);
+            const originalAlternative = (original?.transitions || []).find(record => record.id === id);
+            const originalCompound = (original?.compounds || []).find(record => record.id === compound?.data.id);
+            if (!originalAlternative && originalCompound?.call_refolding?.call_transition?.id === callId) {
+              // The original inlined net shows this summary was introduced only at refold time.
+              continue;
+            }
+            const originalMetadata = originalAlternative?.metadata || {};
+            const recordedMetadata = refolding?.exception_transitions.find(record => record.id === id)?.metadata;
+            const liveEdges = currentElements.filter(function(element) {
+              return element.group === 'edges' && (element.data.source === id || element.data.target === id);
+            });
+            const originalArcs = incident(original?.arcs || [], id);
+            const referenceArcs = refolding ? incident([
+              ...(refolding.exception_input_arcs || []), ...(refolding.exception_output_arcs || [])
+            ], id) : originalArcs;
+            const tau = Number(originalMetadata.tau ?? originalAlternative?.tau ?? 1);
+            if (!alternative || !originalAlternative || originalMetadata.exception_alternative !== true ||
+                originalMetadata.exception_alternative_of !== callId ||
+                (refolding && recordedMetadata?.exception_alternative_of !== callId) ||
+                (alternative.data.parent || null) !== (originalAlternative.parent || originalMetadata.parent || null) ||
+                (alternative.data.parent || null) !== (node.data('parent') || null) ||
+                alternative.data.metadata?.call_refolded_alternative !== true || alternative.data.tau !== 0 ||
+                !Number.isFinite(tau) || tau < 0 ||
+                !originalArcs.some(arc => arc.target === id) || !originalArcs.some(arc => arc.source === id) ||
+                arcSignature(originalArcs) !== arcSignature(referenceArcs) ||
+                arcSignature(originalArcs) !== arcSignature(liveEdges.map(element => element.data))) {
+              throw new Error('Can’t verify the original exception route for ' + id + '.');
+            }
+            const metadata = { ...alternative.data.metadata };
+            delete metadata.call_refolded_alternative;
+            if (originalMetadata.tau === undefined) delete metadata.tau;
+            else metadata.tau = originalMetadata.tau;
+            recovered.push({ ...alternative, data: { ...alternative.data, metadata, tau } }, ...liveEdges);
+          }
+          return recovered;
+        }
         const viewportBefore = captureViewport(cy);
-        const result = foldEngine.executeComponentLocalUnfold(node);
+        const functionRestoration = node.data('function_restoration');
+        let result;
+        let restoredFunction = false;
+        if (functionRestoration && functionRestoration.version === 1 &&
+            Array.isArray(functionRestoration.elements) &&
+            Array.isArray(functionRestoration.removeNodeIds) &&
+            Array.isArray(functionRestoration.expandedNodes)) {
+          restoredFunction = true;
+          const currentElements = cy.elements().jsons();
+          const restoreElements = functionRestoration.elements.slice();
+          const removalIds = new Set(functionRestoration.removeNodeIds);
+          const refuse = function(message) {
+            openInspector(node);
+            const hud = _resolveHudElements();
+            if (hud.actionResultEl) hud.actionResultEl.textContent = message;
+            return false;
+          };
+          if (!functionRestoration.capturesRetainedAlternatives) {
+            let recovered;
+            try {
+              recovered = recoverLegacyAlternatives(functionRestoration, currentElements);
+            } catch (error) {
+              return refuse(error.message);
+            }
+            recovered.forEach(function(element) {
+              if (element.group === 'nodes') removalIds.add(element.data.id);
+              restoreElements.push(element);
+            });
+          }
+          const currentNodes = new Map(currentElements.filter(element => element.group === 'nodes')
+            .map(element => [element.data.id, element.data]));
+          for (const element of restoreElements) {
+            if (element.group !== 'nodes' || element.data.exception_alternative_of !== node.id()) continue;
+            const summary = currentNodes.get(element.data.id);
+            if (!summary?.metadata?.call_refolded_alternative || summary.exception_alternative_of !== node.id() ||
+                (summary.parent || null) !== (element.data.parent || null) || !removalIds.has(summary.id)) {
+              return refuse('Can’t verify the active exception alternative for "' + element.data.id + '".');
+            }
+          }
+          let foundDescendant = true;
+          while (foundDescendant) {
+            foundDescendant = false;
+            currentElements.forEach(function(element) {
+              if (element.group === 'nodes' && element.data.id !== node.id() &&
+                  removalIds.has(element.data.parent) && !removalIds.has(element.data.id)) {
+                removalIds.add(element.data.id);
+                foundDescendant = true;
+              }
+            });
+          }
+          const remaining = currentElements.filter(function(element) {
+            if (element.group === 'nodes') return !removalIds.has(element.data.id);
+            return !removalIds.has(element.data.source) && !removalIds.has(element.data.target);
+          });
+          const merged = new Map(remaining.map(function(element) {
+            return [element.data.id, JSON.parse(JSON.stringify(element))];
+          }));
+          for (const element of restoreElements) {
+            if (merged.has(element.data.id)) {
+              return refuse('Can’t restore the call because ID "' + element.data.id + '" is already in use.');
+            }
+            merged.set(element.data.id, JSON.parse(JSON.stringify(element)));
+          }
+          const hasNode = id => merged.get(id)?.group === 'nodes';
+          for (const element of restoreElements) {
+            const data = element.data;
+            if ((element.group === 'edges' && (!hasNode(data.source) || !hasNode(data.target))) ||
+                (element.group === 'nodes' && data.parent && !hasNode(data.parent))) {
+              return refuse('Can’t restore the call: a boundary or parent for "' + data.id + '" is missing.');
+            }
+          }
+          Array.from(expandedNodes.keys()).forEach(function(id) {
+            if (removalIds.has(id) || id.startsWith(node.id() + '__')) expandedNodes.delete(id);
+          });
+          functionRestoration.expandedNodes.forEach(function(entry) {
+            expandedNodes.set(entry[0], JSON.parse(JSON.stringify(entry[1])));
+          });
+          const restoredElements = Array.from(merged.values());
+          renderGraphElements(restoredElements, false, true, true);
+          restoreElements.forEach(function(element) {
+            if (element.group !== 'nodes' || !element.position) return;
+            const restoredNode = cy.getElementById(element.data.id);
+            if (restoredNode && restoredNode.length > 0) {
+              restoredNode.position({ x: element.position.x, y: element.position.y });
+            }
+          });
+          result = { success: true, restored: restoreElements.length };
+        } else {
+          result = foldEngine.executeComponentLocalUnfold(node);
+        }
         if (!result || !result.success) return false;
         if (typeof refreshCompoundDepthPresentation === 'function') refreshCompoundDepthPresentation(cy);
-        if (cy.elements().length > 0 && typeof cy.layout === 'function' && typeof DAGRE_LAYOUT_OPTIONS !== 'undefined') {
+        if (!restoredFunction && !result.preserveViewport && cy.elements().length > 0 && typeof cy.layout === 'function' &&
+            typeof DAGRE_LAYOUT_OPTIONS !== 'undefined') {
           cy.layout(Object.assign({}, DAGRE_LAYOUT_OPTIONS, { fit: false })).run();
         }
         restoreViewport(cy, viewportBefore.zoom, viewportBefore.pan);
         if (typeof updateFoldableHighlights === 'function') updateFoldableHighlights();
         if (typeof closeInspector === 'function') closeInspector();
         if (typeof valSm !== 'undefined' && valSm && typeof foldEngine !== 'undefined' && foldEngine) {
-          valSm.textContent = foldEngine.calculateSMScore().toFixed(1);
+          updateScoreBadge();
         }
         return result;
       }
@@ -2548,13 +3778,68 @@
       const inputOpenSession = document.getElementById('input-open-session');
       const btnSaveSession = document.getElementById('btn-save-session');
       const btnExportPnml = document.getElementById('btn-export-pnml');
+      const btnExceptionDisplay = document.getElementById('btn-exception-display');
+      const exceptionDisplay = createExceptionDisplay(cy, btnExceptionDisplay, { expandedNodes: expandedNodes });
       const selectionFoldControls = document.getElementById('selection-fold-controls');
       const btnFoldSelectedPlaces = document.getElementById('btn-fold-selected-places');
       const batchFoldResult = document.getElementById('batch-fold-result');
       const valStep = document.getElementById('val-step');
       const valSm = document.getElementById('val-sm');
+      const labelSm = document.getElementById('label-sm');
+      const analysisStatus = document.getElementById('analysis-status');
+      const labelAccumulated = document.getElementById('label-accumulated');
+      const valAccumulated = document.getElementById('val-accumulated');
       const infoTitle = document.getElementById('info-step-title');
       const infoDesc = document.getElementById('info-step-desc');
+
+      function calculateNetReductionWeight(net) {
+        return ((net && net.transitions) || []).reduce(function(total, transition) {
+          const metadata = transition.metadata || {};
+          const tau = metadata.tau !== undefined ? Number(metadata.tau) :
+            (transition.tau !== undefined ? Number(transition.tau) : 1.0);
+          return total + (Number.isFinite(tau) ? tau : 1.0);
+        }, 0.0);
+      }
+
+      function updateScoreBadge(net) {
+        if (reductionOutcome === 'incomplete' || reductionOutcome === 'unknown') {
+          if (badgeSm) badgeSm.classList.add('analysis-incomplete');
+          if (labelSm) labelSm.textContent = 'Final SM';
+          if (valSm) valSm.textContent = 'Unavailable';
+          if (analysisStatus) {
+            analysisStatus.textContent = reductionOutcome === 'incomplete'
+              ? 'Reduction incomplete'
+              : 'Score status unknown';
+            analysisStatus.style.display = 'block';
+            analysisStatus.title = payload.incomplete_reason || '';
+            if (typeof analysisStatus.setAttribute === 'function') {
+              analysisStatus.setAttribute('aria-label', analysisStatus.textContent + (payload.incomplete_reason ? ': ' + payload.incomplete_reason : ''));
+            }
+          }
+          if (infoDesc && reductionOutcome === 'incomplete') {
+            infoDesc.textContent = 'Final SM unavailable—reduction incomplete. ' +
+              (payload.incomplete_reason || 'The result does not have a validated final score.');
+          }
+          if (labelAccumulated) labelAccumulated.style.display = 'inline';
+          if (valAccumulated) {
+            const retainedNet = net || (typeof currentGraphToNet === 'function'
+              ? currentGraphToNet() : (stepNets[totalSteps] || initialNet));
+            valAccumulated.textContent = calculateNetReductionWeight(retainedNet).toFixed(1);
+            valAccumulated.style.display = 'inline';
+          }
+          return;
+        }
+
+        if (badgeSm) badgeSm.classList.remove('analysis-incomplete');
+        if (labelSm) labelSm.textContent = 'SM Score';
+        if (analysisStatus) analysisStatus.style.display = 'none';
+        if (labelAccumulated) labelAccumulated.style.display = 'none';
+        if (valAccumulated) valAccumulated.style.display = 'none';
+        if (valSm) {
+          const score = foldEngine ? foldEngine.calculateSMScore() : initialSm;
+          valSm.textContent = score.toFixed(1);
+        }
+      }
       const viewerSearchInput = document.getElementById('viewer-search-input');
       const viewerSearchClear = document.getElementById('viewer-search-clear');
       const viewerSearchDropdown = document.getElementById('viewer-search-dropdown');
@@ -2840,6 +4125,15 @@
               valSm.textContent = (foldEngine ? foldEngine.calculateSMScore() : initialSm).toFixed(1);
             }
           }
+        } else if (reductionOutcome !== null) {
+          if (badgeSm) badgeSm.style.display = 'flex';
+          if (infoTitle) infoTitle.textContent = 'Reduction status';
+          if (infoDesc) {
+            infoDesc.textContent = reductionOutcome === 'incomplete'
+              ? 'Final SM unavailable—reduction incomplete. ' + (payload.incomplete_reason || '')
+              : 'Final SM availability is unknown for this analysis.';
+          }
+          updateScoreBadge(initialNet);
         } else {
           if (badgeSm) {
             badgeSm.style.display = 'none';
@@ -2881,33 +4175,235 @@
           }
           infoDesc.textContent = desc;
         }
+        if (reductionOutcome !== null) {
+          if (reductionOutcome === 'incomplete' && payload.incomplete_reason) {
+            infoDesc.textContent += ' Final SM unavailable—reduction incomplete. ' + payload.incomplete_reason;
+          }
+          updateScoreBadge(stepNets[currentStep]);
+        }
       }
 
-      function renderStep(stepIndex, animate) {
-        if (animate === undefined) animate = true;
-        currentStep = Math.max(0, Math.min(stepIndex, totalSteps));
-        const net = stepNets[currentStep];
+      function collectDescendantNodeIds(elements, rootNodeIds) {
+        const nodeIds = new Set(Array.isArray(rootNodeIds) ? rootNodeIds : []);
+        const nodes = (Array.isArray(elements) ? elements : []).filter(function(element) {
+          return element.group === 'nodes' && element.data && typeof element.data.id === 'string';
+        });
+        let foundDescendant = true;
+        while (foundDescendant) {
+          foundDescendant = false;
+          nodes.forEach(function(element) {
+            const id = element.data.id;
+            if (!nodeIds.has(id) && nodeIds.has(element.data.parent)) {
+              nodeIds.add(id);
+              foundDescendant = true;
+            }
+          });
+        }
+        return nodeIds;
+      }
 
+      function currentGraphToNet() {
+        const graphElements = cy.elements().jsons();
+        const currentPositions = new Map(cy.nodes().map(function(node) {
+          return [node.id(), Object.assign({}, node.position())];
+        }));
+        const places = [];
+        const transitions = [];
+        const arcs = [];
+        const compounds = [];
+        graphElements.forEach(function(element) {
+          const data = element.data || {};
+          if (element.group === 'edges') {
+            arcs.push({
+              id: data.id,
+              source: data.source,
+              target: data.target,
+              weight: data.weight === undefined || data.weight === null ? 1 : Number(data.weight)
+            });
+            return;
+          }
+          if (element.group !== 'nodes') return;
+          const classNames = String(element.classes || '').split(/\s+/).filter(Boolean);
+          const metadata = data.metadata && typeof data.metadata === 'object'
+            ? JSON.parse(JSON.stringify(data.metadata)) : {};
+          const viewerState = {
+            data: JSON.parse(JSON.stringify(data)),
+            classes: String(element.classes || ''),
+            position: currentPositions.get(data.id)
+          };
+          if (classNames.includes('place') || data.type === 'Place') {
+            places.push({
+              id: data.id,
+              label: data.custom_name || data.raw_label || data.label || data.id,
+              line_number: data.line_number,
+              initial_tokens: Number(data.initial_tokens || 0),
+              metadata: metadata,
+              parent: data.parent,
+              enclosing_function: data.enclosing_function,
+              viewer_state: viewerState
+            });
+          } else if (classNames.includes('transition') || data.type === 'Transition' || data.type === 'Opaque Transition') {
+            if (data.tau !== undefined && data.tau !== null) metadata.tau = Number(data.tau);
+            if (data.omega !== undefined && data.omega !== null) metadata.omega = Number(data.omega);
+            if (classNames.includes('opaque') || data.is_opaque === true) metadata.opaque = true;
+            if (data.is_expansion_container === true) metadata.expansion_container = true;
+            if (data.exception_alternative_of) metadata.exception_alternative_of = data.exception_alternative_of;
+            if (data.exception_alternative === true) metadata.exception_alternative = true;
+            if (Array.isArray(data.call_results)) metadata.call_results = JSON.parse(JSON.stringify(data.call_results));
+            if (data.function_ref && !metadata.function_ref) metadata.function_ref = data.function_ref;
+            if (data.function_return_evidence && !metadata.function_return_evidence) {
+              metadata.function_return_evidence = JSON.parse(JSON.stringify(data.function_return_evidence));
+            }
+            transitions.push({
+              id: data.id,
+              label: data.custom_name || data.raw_label || data.label || data.id,
+              line_number: data.line_number,
+              metadata: metadata,
+              resolved: data.resolved,
+              resolved_to: data.resolved_to,
+              target_file: data.target_file,
+              parent: data.parent,
+              enclosing_function: data.enclosing_function,
+              viewer_state: viewerState
+            });
+          } else if (classNames.includes('compound') || data.is_compound === true) {
+            compounds.push({
+              id: data.id,
+              label: data.label || data.id,
+              function_name: data.function_name || '',
+              file: data.file || '',
+              function_ref: data.function_ref,
+              call_refolding: data.call_refolding && typeof data.call_refolding === 'object'
+                ? JSON.parse(JSON.stringify(data.call_refolding)) : undefined,
+              parent: data.parent || null,
+              viewer_state: viewerState
+            });
+          }
+        });
+        return { places: places, transitions: transitions, arcs: arcs, compounds: compounds };
+      }
+
+      function buildCurrentGraphWithExpandedCall(parentId, calleeName) {
+        const currentNet = currentGraphToNet();
+        const previousExpansions = new Map(expandedNodes);
+        expandedNodes.set(parentId, { calleeName: calleeName });
+        try {
+          return netToElements(currentNet, [parentId]);
+        } catch (error) {
+          expandedNodes.clear();
+          previousExpansions.forEach(function(state, id) { expandedNodes.set(id, state); });
+          throw error;
+        }
+      }
+
+      function collapseCallExpansion(elements, parentId, expansionState, additionalRemovalNodeIds) {
+        if (!expansionState || !Array.isArray(expansionState.restoreElements)) return null;
+        if (expansionState.collapseExceptionRefusal) throw new Error(expansionState.collapseExceptionRefusal);
+        const nodes = elements.filter(function(element) { return element.group === 'nodes'; });
+        const nodeById = new Map(nodes.map(function(element) { return [element.data.id, element]; }));
+        const descendants = collectDescendantNodeIds(
+          elements,
+          [parentId].concat(Array.isArray(additionalRemovalNodeIds) ? additionalRemovalNodeIds : [])
+        );
+        descendants.delete(parentId);
+        const remaining = elements.filter(function(element) {
+          if (element.group === 'nodes') return !descendants.has(element.data.id);
+          return !descendants.has(element.data.source) && !descendants.has(element.data.target);
+        });
+        const restoreById = new Map();
+        expansionState.restoreElements.forEach(function(element) {
+          if (!element || !element.data || typeof element.data.id !== 'string' ||
+              !['nodes', 'edges'].includes(element.group)) {
+            throw new Error('Saved call expansion restoration data is invalid.');
+          }
+          restoreById.set(element.data.id, JSON.parse(JSON.stringify(element)));
+        });
+        const restoredParent = restoreById.get(parentId);
+        const currentParent = nodeById.get(parentId);
+        if (!restoredParent || !currentParent) {
+          throw new Error('Saved call expansion restoration data is incomplete.');
+        }
+        ['label', 'raw_label', 'custom_name'].forEach(function(key) {
+          if (currentParent.data[key] !== undefined) restoredParent.data[key] = currentParent.data[key];
+        });
+        if (currentParent.position) restoredParent.position = Object.assign({}, currentParent.position);
+        const merged = new Map(remaining.map(function(element) { return [element.data.id, element]; }));
+        restoreById.forEach(function(element, id) {
+          const existing = merged.get(id);
+          if (!existing) return;
+          if (id === parentId && existing.group === 'nodes' && element.group === 'nodes') return;
+          throw new Error('Call restoration ID "' + id + '" is now used by another graph element.');
+        });
+        restoreById.forEach(function(element, id) {
+          merged.set(id, element);
+        });
+        if (expansionState.createdExceptionBoundaryId) {
+          const boundaryId = expansionState.createdExceptionBoundaryId;
+          const stillUsed = Array.from(merged.values()).some(function(element) {
+            return element.group === 'edges' &&
+              (element.data.source === boundaryId || element.data.target === boundaryId);
+          });
+          if (!stillUsed) merged.delete(boundaryId);
+        }
+        return Array.from(merged.values());
+      }
+
+      function renderGraphElements(elements, animate, preserveExistingPositions, skipLayout) {
+        const selectedIds = cy.nodes(':selected').map(function(node) { return node.id(); });
+        const inspectorNodeId = selectedInspectorNode && selectedInspectorNode.inside()
+          ? selectedInspectorNode.id() : null;
+        const viewport = captureViewport(cy);
         const oldPositions = {};
-        cy.nodes().forEach(function(n) {
-          const pos = n.position();
-          if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
-            oldPositions[n.id()] = { x: pos.x, y: pos.y };
+        cy.nodes().forEach(function(node) {
+          const position = node.position();
+          if (position && typeof position.x === 'number' && typeof position.y === 'number') {
+            oldPositions[node.id()] = { x: position.x, y: position.y };
           }
         });
-
-        const elements = netToElements(net);
-        elements.forEach(function(el) {
-          if (el.group === 'nodes' && oldPositions[el.data.id]) {
-            el.position = { x: oldPositions[el.data.id].x, y: oldPositions[el.data.id].y };
+        elements.forEach(function(element) {
+          if (element.group === 'nodes' && oldPositions[element.data.id]) {
+            element.position = { x: oldPositions[element.data.id].x, y: oldPositions[element.data.id].y };
           }
         });
-
         cy.elements().remove();
         cy.add(elements);
-        applyLayout(animate);
+        if (typeof refreshCompoundDepthPresentation === 'function') refreshCompoundDepthPresentation(cy);
+        if (!skipLayout) applyLayout(animate);
+        if (preserveExistingPositions) {
+          const expansionRoots = cy.nodes().filter(function(node) {
+            return node.data('is_expansion_container') === true && oldPositions[node.id()];
+          });
+          expansionRoots.forEach(function(root) {
+            const previous = oldPositions[root.id()];
+            root.position({ x: previous.x, y: previous.y });
+          });
+          cy.nodes().forEach(function(node) {
+            const position = oldPositions[node.id()];
+            if (position && !node.data('is_expansion_container')) {
+              node.position({ x: position.x, y: position.y });
+            }
+          });
+        }
         updateUI();
         updateFoldableHighlights();
+        selectedIds.forEach(function(id) {
+          const node = cy.getElementById(id);
+          if (node && node.length > 0) node.select();
+        });
+        if (inspectorNodeId) {
+          const inspectorNode = cy.getElementById(inspectorNodeId);
+          if (inspectorNode && inspectorNode.length > 0) openInspector(inspectorNode);
+          else closeInspector();
+        }
+        restoreViewport(cy, viewport.zoom, viewport.pan);
+      }
+
+      function renderStep(stepIndex, animate, netOverride, expansionIds) {
+        if (animate === undefined) animate = true;
+        currentStep = Math.max(0, Math.min(stepIndex, totalSteps));
+        const net = netOverride || stepNets[currentStep];
+        const elements = netToElements(net, expansionIds);
+        renderGraphElements(elements, animate);
       }
 
       if (btnFold) {
@@ -2945,13 +4441,13 @@
         return cy.nodes('.place:selected').map(function(place) { return place.id(); });
       }
 
-      function refreshFoldActionView(viewportBefore) {
-        if (cy.elements().length > 0 && typeof cy.layout === 'function') {
+      function refreshFoldActionView(viewportBefore, preservePositions) {
+        if (!preservePositions && cy.elements().length > 0 && typeof cy.layout === 'function' && typeof DAGRE_LAYOUT_OPTIONS !== 'undefined') {
           cy.layout(Object.assign({}, DAGRE_LAYOUT_OPTIONS, { fit: false, animate: false })).run();
         }
         restoreViewport(cy, viewportBefore.zoom, viewportBefore.pan);
         updateFoldableHighlights();
-        if (valSm && foldEngine) valSm.textContent = foldEngine.calculateSMScore().toFixed(1);
+        updateScoreBadge();
       }
 
       function formatFoldActionResult(result) {
@@ -3012,7 +4508,11 @@
             cfg: foldEngine.cfg,
             rememberedCustomNames: Array.from(foldEngine.rememberedCustomNames.entries()),
             expandedNodes: Array.from(expandedNodes.entries()),
-            currentStep: currentStep
+            currentStep: currentStep,
+            reductionOutcome: reductionOutcome,
+            incompleteReason: payload.incomplete_reason || null,
+            finalSm: payload.final_sm === undefined ? null : payload.final_sm,
+            finalSmAvailable: payload.final_sm_available === true
           };
         },
         restoreContext: function(state) {
@@ -3022,13 +4522,19 @@
           expandedNodes.clear();
           state.expandedNodes.forEach(function(entry) { expandedNodes.set(entry[0], entry[1]); });
           currentStep = state.currentStep;
+          reductionOutcome = state.reductionOutcome;
+          payload.reduction_outcome = state.reductionOutcome;
+          payload.incomplete_reason = state.incompleteReason;
+          payload.final_sm = state.finalSm;
+          payload.final_sm_available = state.finalSmAvailable;
         },
         captureUi: captureHistoryUi,
         restoreUi: restoreHistoryUi,
         afterRestore: function() {
+          refreshCompoundDepthPresentation(cy);
           updateFoldableHighlights();
           if (isFoldMode) updateUI();
-          if (valSm) valSm.textContent = foldEngine.calculateSMScore().toFixed(1);
+          updateScoreBadge();
           updateBatchPlaceFoldControls();
           updateActionHistoryControls();
           if (typeof refreshViewerSearch === 'function') refreshViewerSearch({ preserveActive: true });
@@ -3111,7 +4617,15 @@
             const viewportBefore = captureViewport(cy);
             const actionResult = foldEngine.executeBatchFold(selectedPlaceIds);
             if (actionResult.folded.length > 0) {
-              refreshFoldActionView(viewportBefore);
+              const hasExceptionOutcome = actionResult.folded.some(item => (item.foldType === 'exception_sequence' || item.foldType === 'exception_choice' || item.foldType === 'exception_while'));
+              if (hasExceptionOutcome) {
+                reductionOutcome = 'incomplete';
+                payload.reduction_outcome = 'incomplete';
+                payload.incomplete_reason = 'Exception-outcome sequence contribution is not yet validated.';
+                payload.final_sm = null;
+                payload.final_sm_available = false;
+              }
+              refreshFoldActionView(viewportBefore, hasExceptionOutcome);
               if (selectedInspectorNode && selectedInspectorNode.inside()) {
                 openInspector(selectedInspectorNode);
               } else {
@@ -3150,10 +4664,16 @@
         const originalNet = payload.composite_net || payload.initial_net || initialNet;
         const compounds = payload.compounds || (originalNet && originalNet.compounds) || [];
         const rootCompound = compounds.find(function(compound) { return !compound.parent; }) || null;
+        const hasReductionOutcome = typeof reductionOutcome === 'string';
+        const liveNet = hasReductionOutcome && typeof currentGraphToNet === 'function'
+          ? currentGraphToNet()
+          : null;
+        const reductionWeightNet = liveNet || stepNets[totalSteps] || originalNet;
         return {
           title: payload.title || {{TITLE_JSON}},
           projectTitle: typeof activeDocument.project_title === 'string' ? activeDocument.project_title : '',
           sidebarVisible: dockedSidebarVisible,
+          exceptionOpacity: exceptionDisplay.getOpacity(),
           sourceFile: payload.source_file || '',
           filename: payload.filename || '',
           functionName: activeDocument.function_name ||
@@ -3166,8 +4686,17 @@
           originalNet: originalNet,
           compounds: compounds,
           foldSteps: foldSteps,
-          finalSm: payload.final_sm,
+          ...(hasReductionOutcome ||
+              (payload.final_sm !== null && payload.final_sm !== undefined)
+            ? { finalSm: reductionOutcome === 'unknown' ? null : payload.final_sm }
+            : {}),
           fullyReducible: payload.fully_reducible,
+          ...(hasReductionOutcome ? {
+            reductionOutcome: reductionOutcome,
+            incompleteReason: payload.incomplete_reason || null,
+            finalSmAvailable: payload.final_sm_available === true,
+            accumulatedReductionWeight: calculateNetReductionWeight(reductionWeightNet)
+          } : {}),
           calleeNets: calleeNetsMap,
           expandedNodes: Array.from(expandedNodes.entries()),
           playback: { currentStep: currentStep, totalSteps: totalSteps }
@@ -3205,12 +4734,14 @@
         // Replace graph and all document/playback state only after parsing has fully validated.
         const previousElements = cy.elements().jsons();
         const previousViewport = captureViewport(cy);
-        cy.elements().remove();
+        cy.elements('edge').remove();
+        cy.elements('node').remove();
         try {
           cy.add(nextElements);
           if (typeof refreshCompoundDepthPresentation === 'function') refreshCompoundDepthPresentation(cy);
         } catch (error) {
-          cy.elements().remove();
+          cy.elements('edge').remove();
+          cy.elements('node').remove();
           cy.add(previousElements);
           restoreViewport(cy, previousViewport.zoom, previousViewport.pan);
           throw error;
@@ -3224,7 +4755,16 @@
         payload.composite_net = doc.originalNet;
         payload.compounds = doc.compounds || doc.originalNet.compounds || [];
         payload.fold_steps = doc.foldSteps;
-        payload.final_sm = doc.finalSm;
+        reductionOutcome = typeof doc.reductionOutcome === 'string'
+          ? doc.reductionOutcome
+          : (doc.mode === 'fold' ? 'unknown' : null);
+        payload.reduction_outcome = reductionOutcome;
+        payload.final_sm_available = doc.finalSmAvailable === true;
+        payload.final_sm = payload.final_sm_available ? doc.finalSm : null;
+        payload.accumulated_reduction_weight = Number.isFinite(doc.accumulatedReductionWeight)
+          ? doc.accumulatedReductionWeight
+          : 0.0;
+        payload.incomplete_reason = typeof doc.incompleteReason === 'string' ? doc.incompleteReason : null;
         payload.fully_reducible = doc.fullyReducible;
         document.title = doc.title + ' - code2petri Viewer';
         const headerTitle = document.querySelector('.header-title');
@@ -3259,11 +4799,20 @@
           typeof doc.sidebarVisible === 'boolean' ? doc.sidebarVisible : true,
           { preserveViewport: false }
         );
+        if (typeof exceptionDisplay !== 'undefined') {
+          exceptionDisplay.setOpacity(doc.exceptionOpacity === undefined ? 1 : doc.exceptionOpacity);
+        }
         isFoldMode = doc.mode === 'fold' && totalSteps > 0;
         if (foldControls) foldControls.style.display = isFoldMode ? 'flex' : 'none';
-        if (badgeSm) badgeSm.style.display = (isFoldMode || doc.mode === 'composite') ? 'flex' : 'none';
+        if (badgeSm) badgeSm.style.display = (isFoldMode || doc.mode === 'composite' || doc.mode === 'fold') ? 'flex' : 'none';
         if (isFoldMode) updateUI();
-        if (valSm && foldEngine) valSm.textContent = foldEngine.calculateSMScore().toFixed(1);
+        else if (doc.mode === 'fold') {
+          if (infoTitle) infoTitle.textContent = 'Reduction status';
+          if (infoDesc) infoDesc.textContent = reductionOutcome === 'incomplete'
+            ? 'Final SM unavailable—reduction incomplete. ' + (payload.incomplete_reason || '')
+            : 'Final SM availability is unknown for this analysis.';
+        }
+        updateScoreBadge();
         cy.nodes(':selected').unselect();
         closeInspector();
         updateFoldableHighlights();
@@ -3299,10 +4848,30 @@
         });
       }
 
+      function exportCurrentViewerGraph() {
+        if (reductionOutcome === 'incomplete' || reductionOutcome === 'unknown') {
+          const retainedNet = currentGraphToNet();
+          const exportCy = cytoscape({ headless: true, elements: netToElements(retainedNet) });
+          try {
+            return exportClientSidePnml(exportCy, undefined, {
+              reductionOutcome: reductionOutcome,
+              finalSmAvailable: false,
+              accumulatedReductionWeight: calculateNetReductionWeight(retainedNet),
+              incompleteReason: reductionOutcome === 'incomplete'
+                ? payload.incomplete_reason || ''
+                : 'Analysis completion evidence is unavailable.'
+            });
+          } finally {
+            exportCy.destroy();
+          }
+        }
+        return exportClientSidePnml(cy);
+      }
+
       if (btnExportPnml) {
         btnExportPnml.addEventListener('click', function(e) {
           if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-          exportClientSidePnml(cy);
+          exportCurrentViewerGraph();
         });
       }
     })();

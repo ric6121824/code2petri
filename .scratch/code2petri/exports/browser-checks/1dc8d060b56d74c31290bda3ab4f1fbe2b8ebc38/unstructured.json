@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 1,
+  "snapshotType": "code2petri-fold-state",
+  "elements": [
+    {
+      "data": {
+        "id": "p_in",
+        "label": "in (1)",
+        "type": "Place",
+        "tokens": 1,
+        "initial_tokens": 1,
+        "raw_label": "in"
+      },
+      "position": {
+        "x": 100.5,
+        "y": 20.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place has-tokens contractible-unstructured contractible"
+    },
+    {
+      "data": {
+        "id": "p1",
+        "label": "p1",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "p1"
+      },
+      "position": {
+        "x": 20,
+        "y": 162
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "p2",
+        "label": "p2",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "p2"
+      },
+      "position": {
+        "x": 75,
+        "y": 303
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "p_out",
+        "label": "out",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "out"
+      },
+      "position": {
+        "x": 47.5,
+        "y": 444.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place contractible-unstructured contractible"
+    },
+    {
+      "data": {
+        "id": "p_error",
+        "label": "exception_end",
+        "type": "Place",
+        "tokens": 0,
+        "initial_tokens": 0,
+        "raw_label": "exception_end",
+        "metadata": {
+          "boundary_role": "exceptional_exit"
+        }
+      },
+      "position": {
+        "x": 155.5,
+        "y": 162
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "place"
+    },
+    {
+      "data": {
+        "id": "t1",
+        "label": "t1",
+        "raw_label": "t1",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 1,
+        "fillcolor": "#ffffff",
+        "metadata": {
+          "tau": 1
+        },
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 20,
+        "y": 91.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "t2",
+        "label": "t2",
+        "raw_label": "t2",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 1,
+        "fillcolor": "#ffffff",
+        "metadata": {
+          "tau": 1
+        },
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 100.5,
+        "y": 232.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "t3",
+        "label": "t3",
+        "raw_label": "t3",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 1,
+        "fillcolor": "#ffffff",
+        "metadata": {
+          "tau": 1
+        },
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 47.5,
+        "y": 373.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "t4",
+        "label": "t4",
+        "raw_label": "t4",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 1,
+        "fillcolor": "#ffffff",
+        "metadata": {
+          "tau": 1
+        },
+        "exception_alternative": false,
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 47.5,
+        "y": 232.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "te",
+        "label": "exception",
+        "raw_label": "exception",
+        "type": "Transition",
+        "is_opaque": false,
+        "tau": 0,
+        "fillcolor": "#ffffff",
+        "metadata": {
+          "exception_alternative": true,
+          "exception_alternative_of": "t1"
+        },
+        "exception_alternative": true,
+        "exception_alternative_of": "t1",
+        "is_compound": false,
+        "is_expansion_container": false
+      },
+      "position": {
+        "x": 155.5,
+        "y": 91.5
+      },
+      "group": "nodes",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": false,
+      "classes": "transition"
+    },
+    {
+      "data": {
+        "id": "arc_0_p_in_t1",
+        "source": "p_in",
+        "target": "t1",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_1_p_in_t2",
+        "source": "p_in",
+        "target": "t2",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_2_t1_p1",
+        "source": "t1",
+        "target": "p1",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_3_t2_p2",
+        "source": "t2",
+        "target": "p2",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_4_p1_t3",
+        "source": "p1",
+        "target": "t3",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_5_p2_t3",
+        "source": "p2",
+        "target": "t3",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_6_p1_t4",
+        "source": "p1",
+        "target": "t4",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_7_t3_p_out",
+        "source": "t3",
+        "target": "p_out",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_8_p_in_te",
+        "source": "p_in",
+        "target": "te",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_9_te_p_error",
+        "source": "te",
+        "target": "p_error",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    },
+    {
+      "data": {
+        "id": "arc_10_t4_p2",
+        "source": "t4",
+        "target": "p2",
+        "weight": 1
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "group": "edges",
+      "removed": false,
+      "selected": false,
+      "selectable": true,
+      "locked": false,
+      "grabbable": true,
+      "pannable": true,
+      "classes": "arc"
+    }
+  ],
+  "engine": {
+    "stepCounter": 0,
+    "cfg": {
+      "sequence": 0,
+      "choice": 1,
+      "loop": 3,
+      "marked_graph": 2,
+      "state_machine": 2,
+      "well_structured": 2,
+      "unstructured": 7
+    },
+    "rememberedCustomNames": []
+  },
+  "viewport": {
+    "zoom": 0.85,
+    "pan": {
+      "x": 260,
+      "y": 40
+    }
+  },
+  "document": {
+    "title": "exception_unstructured",
+    "projectTitle": "Browser check exception_unstructured",
+    "sourceFile": "/fixtures/control.py",
+    "filename": "control.py",
+    "functionName": "exception_unstructured",
+    "mode": "no-fold",
+    "originalNet": {
+      "places": [
+        {
+          "id": "p_in",
+          "label": "in",
+          "initial_tokens": 1
+        },
+        {
+          "id": "p1",
+          "label": "p1",
+          "initial_tokens": 0
+        },
+        {
+          "id": "p2",
+          "label": "p2",
+          "initial_tokens": 0
+        },
+        {
+          "id": "p_out",
+          "label": "out",
+          "initial_tokens": 0
+        },
+        {
+          "id": "p_error",
+          "label": "exception_end",
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "t1",
+          "tau": 1,
+          "metadata": {
+            "tau": 1
+          }
+        },
+        {
+          "id": "t2",
+          "label": "t2",
+          "tau": 1,
+          "metadata": {
+            "tau": 1
+          }
+        },
+        {
+          "id": "t3",
+          "label": "t3",
+          "tau": 1,
+          "metadata": {
+            "tau": 1
+          }
+        },
+        {
+          "id": "t4",
+          "label": "t4",
+          "tau": 1,
+          "metadata": {
+            "tau": 1
+          }
+        },
+        {
+          "id": "te",
+          "label": "exception",
+          "tau": 0,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t1"
+          }
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p_in",
+          "target": "t1"
+        },
+        {
+          "source": "p_in",
+          "target": "t2"
+        },
+        {
+          "source": "t1",
+          "target": "p1"
+        },
+        {
+          "source": "t2",
+          "target": "p2"
+        },
+        {
+          "source": "p1",
+          "target": "t3"
+        },
+        {
+          "source": "p2",
+          "target": "t3"
+        },
+        {
+          "source": "p1",
+          "target": "t4"
+        },
+        {
+          "source": "t3",
+          "target": "p_out"
+        },
+        {
+          "source": "p_in",
+          "target": "te"
+        },
+        {
+          "source": "te",
+          "target": "p_error"
+        },
+        {
+          "source": "t4",
+          "target": "p2"
+        }
+      ]
+    },
+    "compounds": [],
+    "foldSteps": [],
+    "calleeNets": {},
+    "expandedNodes": [],
+    "playback": {
+      "currentStep": 0,
+      "totalSteps": 0
+    },
+    "exceptionOpacity": 1
+  }
+}

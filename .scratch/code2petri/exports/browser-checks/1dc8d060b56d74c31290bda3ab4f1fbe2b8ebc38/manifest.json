@@ -1,0 +1,132 @@
+{
+  "generator_commit": "1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38",
+  "date": "2026-11-18",
+  "files": {
+    "browser_cases.py": "9f0ea32aaf55a2868fb96532d96b95c667e5c2552f0f1ac53c537cd13f95cc95",
+    "ui.html": "1ab3c1c726656c0849445a9a05d4280a94cd5c5aae956cf49b1f5be065ba3125",
+    "other-project.html": "7d8d3d8bb3d8ef7fb4b1a92439d0167b131ccfc20d53015ceb571d881d7328ed",
+    "long-title.html": "5391379409c46810d1f70541bfe28537bf5389d20a4ced314f2a2e4fa927aebb",
+    "no-title.html": "5a5d60d616e7fa75d6bea2baac1ee2c3bab23eac6a77babf7b5689f4ac370cbf",
+    "global.html": "bc1621971e00120e189ff9a306dbac362a102b27109db441485c486bf7d40509",
+    "dots-browser.html": "9982aec5efe95d54ab91716d0d400849b3db54b6765d2e5c1cdfc83f6d6c382f",
+    "dots-inlined.html": "134eed3a84b14a9cfb6c097469e8808277bba700cd78d69c03e233c65fe62c3d",
+    "incomplete.html": "81f9a7f5073be9ecfd91cf2e9db55cf8d08b2321b1009f5d0f218db84cfc23f5",
+    "completed.html": "32cf067564ce1cc0a5ab56f202b48583415325eaa99374ca0e0353c0856bb16e",
+    "ui-session.json": "0d0fed0e794c464c34ad4c7aa97a57c28bf780621e078765721e33535308605d",
+    "legacy-session.json": "44b86617be65b5152e90030fef56aa4fc1931eee96d412214f5799b04a36176b",
+    "invalid-title.json": "d330f09c3fb1a5c38bf08b5641426fc0af91fbdf6869336ea3d4691eb32a829a",
+    "invalid-sidebar.json": "f6b45c1c78cdef3be0e6e116ded6522748ba94f8c02301e4954cf2059b8e877e",
+    "invalid-call-results.json": "c722fdbba7aaf5714217e87e3ef37a0b246178129291e210df35b7ea1c6f5e4b",
+    "invalid-score.json": "0833db832bf20eef08fe2f5e1033dd9640b203d7b212c38a17b0b5c5731a974c",
+    "nested-session.json": "ff69d56c407895fcf21d975257543c4430444c819ddbdde183074665b6697a4f",
+    "invalid-restoration.json": "e62389fa250a5828b35f248109f67241fabc7cd6370b54cb36188b6fdb4a3678",
+    "distinct-handlers.json": "af1030c0e3f8a6718a7df486fa3fc564047879d48c7b65db3d32ce899fc98568",
+    "mixed-destinations.json": "dd2490738f1f404e43151a0c68f4ee95a364c51ee433a7e229022206af3c8e85",
+    "choice.json": "d2d349caf3d61e3b1f71cf2c564de33b12893c69ee5c9a1a8ee2a4b1aa445f55",
+    "while.json": "3e8e3f273bb46ccc0e9750b496bc1ddbcb933fa091419dc0575adb280d943a0c",
+    "marked-graph.json": "3ca73466a0acf328b1ae74ae1c20a6149d76593ab5b6c2d8c83e64290d67d44d",
+    "nested-structural.json": "28196f58ae982d5150be43fa83ed909b437403ccc02ab9316e0a96f4f7c31fa4",
+    "state-machine.json": "823331a6aa9dc4b0e2dbfcce0a6ccbcecad27957233720b04aba9fb8a4ae7909",
+    "well-structured.json": "a9ec85ad2ee945d34796741ec7f3802d61e7ce83a1284b688374047aa094d6be",
+    "unstructured.json": "96d40dba716e0da4f6e175e94aadfa12843effacdf7bdf4e50b5cc18219e218f",
+    "invalid-opacity.json": "2b94566675dc804a3b5aad7a7fbd5e38e86ce2aadfbe10a1dcd2b4457d961b64",
+    "unsupported-weight.json": "ac6148e7170c73c52a3ef124e8cca5de69629093c4f7c3b77086345f2c605fec",
+    "unsupported-marking.json": "95eab42777952ea9ce9780407f4a117e9063f4498708e46d7c774a6f50454774",
+    "demo.html": "6e3abc1b8e7689561853ce51777aa215162f96b4283b3f54686ca15ad9b5749b",
+    "two-exits.html": "dc3a369bddbee4a1efacf1a7652e93add9cd5b5623d7a4350ea8d2bdb5f699ea",
+    "recovery.html": "859ddbdd61343ff1c63f08b24748f7872e1fbfb5d9a31e89e109607491e532bf",
+    "exception_only.py": "5b5c4d674518114d7ee78116177e0c9f95dfc868b669e7455a00de10a7d557b0",
+    "exception-only.html": "83fc412e1c6ef354c4d3b30d28c53a7543cfa0f9b53627dd29d3566c893d4825",
+    "pong.html": "b445b5979cc7cf87d9b4d959657ea084d66d42bac4a0aecbe5a9fe032db14721",
+    "distinct-three.json": "80cd211dec1c50dcf67337aba01f244ffb640ea43e6199d561454ba48e7bb0bb"
+  },
+  "dots_source_commit": "3f9b5bfab39540a056e7a7fa152b686974c20b67",
+  "dots_rules_sha256": "5071aaf108850e9b9e76a547788536f9c7b0a74dcf94f18a4cc3ff9c7e9d4db6",
+  "generator_branch": "codex/exception-ticket77-hardening",
+  "controls": [
+    {
+      "triggerId": "middle",
+      "kind": "exception_sequence",
+      "destinations": [
+        "handler_a",
+        "handler_b"
+      ],
+      "file": "distinct-handlers.json"
+    },
+    {
+      "triggerId": "a",
+      "kind": "exception_sequence",
+      "destinations": [
+        "ha",
+        "hb"
+      ],
+      "file": "distinct-three.json"
+    },
+    {
+      "triggerId": "middle",
+      "kind": "exception_sequence",
+      "destinations": [
+        "failure",
+        "handler"
+      ],
+      "file": "mixed-destinations.json"
+    },
+    {
+      "triggerId": "entry",
+      "kind": "exception_choice",
+      "destinations": [
+        "ha",
+        "hb"
+      ],
+      "file": "choice.json"
+    },
+    {
+      "triggerId": "head",
+      "kind": "exception_while",
+      "destinations": [
+        "failure"
+      ],
+      "file": "while.json"
+    },
+    {
+      "triggerId": "t_src",
+      "kind": "exception_marked_graph",
+      "destinations": [
+        "p_error"
+      ],
+      "file": "marked-graph.json"
+    },
+    {
+      "triggerId": "t_src",
+      "kind": "exception_marked_graph",
+      "destinations": [
+        "p_error"
+      ],
+      "file": "nested-structural.json"
+    },
+    {
+      "triggerId": "p_src",
+      "kind": "exception_state_machine",
+      "destinations": [
+        "p_error"
+      ],
+      "file": "state-machine.json"
+    },
+    {
+      "triggerId": "pw1",
+      "kind": "exception_well_structured",
+      "destinations": [
+        "p_error"
+      ],
+      "file": "well-structured.json"
+    },
+    {
+      "triggerId": "p_in",
+      "kind": "exception_unstructured",
+      "destinations": [
+        "p_error"
+      ],
+      "file": "unstructured.json"
+    }
+  ]
+}

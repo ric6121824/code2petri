@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+  <net id="net0" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <name>
+      <text>Final_SM_unavailable___reduction_incomplete</text>
+    </name>
+    <page id="page0">
+      <place id="start">
+        <name>
+          <text>start</text>
+        </name>
+        <initialMarking>
+          <text>1</text>
+        </initialMarking>
+      </place>
+      <place id="normal_end">
+        <name>
+          <text>end</text>
+        </name>
+      </place>
+      <place id="exception_end">
+        <name>
+          <text>exception_end</text>
+        </name>
+      </place>
+      <transition id="normal">
+        <name>
+          <text>return 1</text>
+        </name>
+      </transition>
+      <transition id="error">
+        <name>
+          <text>Error</text>
+        </name>
+      </transition>
+      <arc id="arc_0_start_normal" source="start" target="normal">
+      </arc>
+      <arc id="arc_1_normal_normal_end" source="normal" target="normal_end">
+      </arc>
+      <arc id="arc_2_start_error" source="start" target="error">
+      </arc>
+      <arc id="arc_3_error_exception_end" source="error" target="exception_end">
+      </arc>
+    </page>
+    <toolspecific tool="code2petri" version="1.0">
+      <property name="reduction_outcome" value="incomplete"/>
+      <property name="final_sm_available" value="false"/>
+      <property name="accumulated_reduction_weight" value="2"/>
+      <property name="incomplete_reason" value="whole-net fallback requires one sink place; found 2"/>
+    </toolspecific>
+  </net>
+</pnml>

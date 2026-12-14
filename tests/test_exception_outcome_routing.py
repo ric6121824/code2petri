@@ -102,6 +102,26 @@ class TestExceptionOutcomeRouting(unittest.TestCase):
     def setUp(self):
         self.walker = PythonWalker()
 
+    def test_extracted_function_keeps_boundary_roles_in_generated_viewer(self):
+        from code2petri.viewer import generate_html
+
+        net = self._walk_source("def example():\n    raise ValueError()\n", "example")
+        roles = {place.label: (place.metadata or {}).get("boundary_role") for place in net.places}
+        self.assertEqual(roles["start"], "source")
+        self.assertEqual(roles["end"], "normal_exit")
+        self.assertEqual(roles["exception_end"], "exceptional_exit")
+        html = generate_html(net, title="Boundary roles")
+        self.assertIn('"boundary_role": "source"', html)
+        self.assertIn('"boundary_role": "normal_exit"', html)
+        self.assertIn('"boundary_role": "exceptional_exit"', html)
+
+    def test_javascript_function_keeps_semantic_boundary_roles(self):
+        net = self._walk_javascript_source("function example() { throw new Error(); }", "example")
+        roles = {place.label: (place.metadata or {}).get("boundary_role") for place in net.places}
+        self.assertEqual(roles["start"], "source")
+        self.assertEqual(roles["end"], "normal_exit")
+        self.assertEqual(roles["exception_end"], "exceptional_exit")
+
     def _walk_source(self, source, function_name):
         tree = ast.parse(source)
         function = self.walker.find_function(tree, function_name)

@@ -63,13 +63,13 @@ def _extract_template_net_to_elements() -> str:
     """Helper to extract the depth presentation helper and element builder from template.html."""
     html = _read_template_html()
     depth_match = re.search(r'function getCompoundDepthPresentation\(compoundId, getParentId\) \{.*?\n      \}', html, re.DOTALL)
-    match = re.search(r'function netToElements\(net\) \{(.*?)\n      \}', html, re.DOTALL)
+    match = re.search(r'function netToElements\(net(?:, expansionIds)?\) \{(.*?)\n      \}', html, re.DOTALL)
     if not depth_match or not match:
         raise ValueError("Could not extract netToElements from template.html")
     return depth_match.group(0) + "\n" + match.group(0)
 
 
-def _setup_live_fold_test_harness(net_json_literal: str, test_logic_js: str) -> str:
+def _setup_live_fold_test_harness(net_json_literal: str, test_logic_js: str, cytoscape_style_js=None) -> str:
     """Helper to construct a self-contained Node.js harness containing Cytoscape, LiveFoldReductionEngine, and inspector mocks."""
     html = _read_template_html()
     net_to_elements_js = _extract_template_net_to_elements()
@@ -88,6 +88,9 @@ def _setup_live_fold_test_harness(net_json_literal: str, test_logic_js: str) -> 
     m_tap = re.search(r"cy\.on\('tap', 'node', function\(evt\) \{(.*?)\n      \}\);", html, re.DOTALL)
     assert m_tap is not None, "Could not extract cy.on('tap', 'node') from template.html"
     tap_handler_js = m_tap.group(0)
+
+    m_fold_place_button = re.search(r"if \(hudEls\.foldPlaceBtnEl\) \{.*?\n      \}", html, re.DOTALL)
+    assert m_fold_place_button is not None
 
     m_fold_reduce = re.search(r'function handleFoldReduction\(node, fallbackType\) \{(.*?)\n      \}', html, re.DOTALL)
     assert m_fold_reduce is not None, "Could not extract handleFoldReduction from template.html"
@@ -111,6 +114,24 @@ def _setup_live_fold_test_harness(net_json_literal: str, test_logic_js: str) -> 
     fold_entire_function_js = extract_function(
         "handleFoldEntireFunction", "\n\n      if (hudEls.foldEntireFunctionBtnEl)"
     )
+    fold_entire_function_button_js = re.search(
+        r"if \(hudEls\.foldEntireFunctionBtnEl\) \{.*?\n      \}", html, re.DOTALL
+    )
+    assert fold_entire_function_button_js is not None, "Could not extract Fold Entire Function button handler"
+    calculate_net_reduction_weight_js = extract_function(
+        "calculateNetReductionWeight", "\n\n      function updateScoreBadge("
+    )
+    export_current_viewer_graph_js = extract_function(
+        "exportCurrentViewerGraph", "\n\n      if (btnExportPnml)"
+    )
+    current_graph_expansion_js = "\n".join([
+        extract_function("findBoundaryPlaces", "\n\n      // Convert PetriNet dict to Cytoscape elements"),
+        extract_function("collectDescendantNodeIds", "\n\n      function currentGraphToNet("),
+        extract_function("currentGraphToNet", "\n      function buildCurrentGraphWithExpandedCall("),
+        extract_function("buildCurrentGraphWithExpandedCall", "\n      function collapseCallExpansion("),
+        extract_function("collapseCallExpansion", "\n      function renderGraphElements("),
+    ])
+    render_graph_js = extract_function("renderGraphElements", "\n      function renderStep(")
     get_selected_place_ids_js = extract_function("getSelectedPlaceIds", "\n      function refreshFoldActionView(")
     refresh_fold_action_view_js = extract_function("refreshFoldActionView", "\n      function formatFoldActionResult(")
     format_fold_action_result_js = extract_function("formatFoldActionResult", "\n      function updateBatchPlaceFoldControls(")
@@ -121,6 +142,14 @@ def _setup_live_fold_test_harness(net_json_literal: str, test_logic_js: str) -> 
     assert m_pnml is not None, "Could not extract PNML export functions from template.html"
     pnml_js = m_pnml.group(0)
 
+    viewer_style_setup_js = ""
+    viewer_style_options_js = ""
+    viewer_style_cleanup_js = ""
+    if cytoscape_style_js is not None:
+        viewer_style_setup_js = f"const generatedViewerStyles = {cytoscape_style_js};"
+        viewer_style_options_js = ",\n  headless: true,\n  styleEnabled: true,\n  style: generatedViewerStyles"
+        viewer_style_cleanup_js = "cy.destroy();"
+
     return f"""
 const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
 const {{ ViewerActionHistory }} = require('./code2petri/viewer/engine/action_history.js');
@@ -128,6 +157,11 @@ const {{ captureViewport, computeAnchoredPan, restoreViewport }} = require('./co
 global.captureViewport = captureViewport;
 global.computeAnchoredPan = computeAnchoredPan;
 global.restoreViewport = restoreViewport;
+global.alert = function(message) {{ throw new Error(message); }};
+
+global.reductionOutcome = null;
+global.payload = {{}};
+global.trackScoreState = false;
 
 {net_to_elements_js}
 {sese_js}
@@ -187,6 +221,7 @@ const inspectorType = {{ textContent: '' }};
 const inspectorTau = {{ textContent: '' }};
 const inspectorOmega = {{ textContent: '—' }};
 const inspectorLine = {{ textContent: '' }};
+const inspectorActionResult = {{ textContent: '' }};
 const btnUndo = {{ disabled: true, addEventListener: function(name, listener) {{}} }};
 const btnRedo = {{ disabled: true, addEventListener: function(name, listener) {{}} }};
 const inspectorCloseBtn = {{
@@ -213,7 +248,13 @@ const btnExportPnml = {{
 const infoFilename = {{ textContent: 'sample_test.py' }};
 const headerTitle = {{ textContent: 'Sample Test' }};
 const valSm = {{ textContent: '0.0' }};
+function updateScoreBadge() {{}}
 const inspectorSm = {{ textContent: '—' }};
+const hudBtnFoldPlace = {{
+  style: {{ display: 'none' }}, _listeners: {{}},
+  addEventListener: function(evt, cb) {{ this._listeners[evt] = cb; }},
+  click: function() {{ if (this._listeners.click) this._listeners.click({{}}); }}
+}};
 const hudBtnContractMg = {{
   style: {{ display: 'none' }},
   _listeners: {{}},
@@ -240,6 +281,17 @@ const hudBtnUnfold = {{
     }}
   }}
 }};
+const hudBtnFoldEntireFunction = {{
+  style: {{ display: 'none' }},
+  _listeners: {{}},
+  addEventListener: function(evt, cb) {{
+    this._listeners[evt] = this._listeners[evt] || [];
+    this._listeners[evt].push(cb);
+  }},
+  click: function() {{
+    if (this._listeners['click']) this._listeners['click'].forEach(cb => cb({{}}));
+  }}
+}};
 let dockedSidebarVisible = true;
 
 const document = {{
@@ -256,10 +308,13 @@ const document = {{
     if (id === 'inspector-tau') return inspectorTau;
     if (id === 'inspector-omega') return inspectorOmega;
     if (id === 'inspector-line') return inspectorLine;
+    if (id === 'inspector-action-result') return inspectorActionResult;
     if (id === 'inspector-sm') return inspectorSm;
     if (id === 'val-sm') return valSm;
+    if (id === 'hud-btn-fold-place') return hudBtnFoldPlace;
     if (id === 'hud-btn-contract-mg') return hudBtnContractMg;
     if (id === 'hud-btn-unfold') return hudBtnUnfold;
+    if (id === 'hud-btn-fold-entire-function') return hudBtnFoldEntireFunction;
     if (id === 'inspector-close' || id === 'btn-close-hud') return inspectorCloseBtn;
     if (id === 'btn-export-pnml') return btnExportPnml;
     if (id === 'info-filename') return infoFilename;
@@ -289,6 +344,10 @@ const document = {{
 
 {inspector_js}
 
+let layoutShiftHook = null;
+function applyLayout() {{ if (layoutShiftHook) layoutShiftHook(); }}
+function updateUI() {{}}
+
 if (inspectorSaveBtn) {{
   inspectorSaveBtn.addEventListener('click', function(e) {{
     applyComponentNodeRename();
@@ -305,13 +364,17 @@ if (inspectorCloseBtn) {{
 
 {pnml_js}
 
+{calculate_net_reduction_weight_js}
+{export_current_viewer_graph_js}
+
 if (btnExportPnml) {{
   btnExportPnml.addEventListener('click', function(e) {{
-    exportClientSidePnml(cy);
+    exportCurrentViewerGraph();
   }});
 }}
 
 const net = {net_json_literal};
+{viewer_style_setup_js}
 
 const expandedNodes = new Map();
 const calleeNetsMap = {{}};
@@ -320,7 +383,7 @@ function renderStep() {{}}
 
 const cy = cytoscape({{
   elements: netToElements(net),
-  userPanningEnabled: false
+  userPanningEnabled: false{viewer_style_options_js}
 }});
 
 cy.on('tap', function(evt) {{
@@ -329,7 +392,7 @@ cy.on('tap', function(evt) {{
   }}
 }});
 
-const foldEngine = new LiveFoldReductionEngine(cy);
+const foldEngine = new LiveFoldReductionEngine(cy, {{ expandedNodes: expandedNodes, classifyEscapingExceptions: require('./code2petri/viewer/engine/exception_display.js').classifyEscapingExceptionBranches }});
 viewerActionHistory = new ViewerActionHistory({{
   cy,
   captureContext: () => ({{
@@ -337,7 +400,14 @@ viewerActionHistory = new ViewerActionHistory({{
     cfg: foldEngine.cfg,
     rememberedCustomNames: Array.from(foldEngine.rememberedCustomNames.entries()),
     expandedNodes: Array.from(expandedNodes.entries()),
-    currentStep
+    currentStep,
+    ...(global.trackScoreState ? {{
+      scoreState: true,
+      reductionOutcome: global.reductionOutcome,
+      incompleteReason: global.payload.incomplete_reason || null,
+      finalSm: global.payload.final_sm === undefined ? null : global.payload.final_sm,
+      finalSmAvailable: global.payload.final_sm_available === true
+    }} : {{}})
   }}),
   restoreContext: state => {{
     foldEngine.stepCounter = state.stepCounter;
@@ -346,6 +416,12 @@ viewerActionHistory = new ViewerActionHistory({{
     expandedNodes.clear();
     state.expandedNodes.forEach(entry => expandedNodes.set(entry[0], entry[1]));
     currentStep = state.currentStep;
+    if (global.trackScoreState && state.scoreState) {{
+      global.reductionOutcome = state.reductionOutcome;
+      global.payload.incomplete_reason = state.incompleteReason;
+      global.payload.final_sm = state.finalSm;
+      global.payload.final_sm_available = state.finalSmAvailable;
+    }}
   }},
   captureUi: () => ({{
     selectionIds: cy.nodes(':selected').map(node => node.id()),
@@ -376,12 +452,17 @@ updateFoldableHighlights();
 {fold_reduce_js}
 
 {fold_entire_function_js}
+const hudEls = _resolveHudElements();
+{fold_entire_function_button_js.group(0)}
+{m_fold_place_button.group(0)}
 
 {get_selected_place_ids_js}
 {refresh_fold_action_view_js}
 {format_fold_action_result_js}
 {update_batch_controls_js}
 {batch_place_fold_js}
+{current_graph_expansion_js}
+{render_graph_js}
 
 let hasDragged = false;
 
@@ -408,6 +489,7 @@ if (hudBtnUnfold) {{
 {cxttap_handler_js}
 
 {test_logic_js}
+{viewer_style_cleanup_js}
 """
 
 
@@ -1158,6 +1240,36 @@ if (renderCalls !== 0 || inspectCalls !== 1 || expandedNodes.size !== 0) {{
         proc = _run_node_script(script)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
+    def test_resolved_call_colors_follow_four_hierarchy_levels(self):
+        script = _extract_template_net_to_elements() + r"""
+const net = {
+  compounds: [
+    { id: 'a', function_name: 'a' },
+    { id: 'b', function_name: 'b', parent: 'a' },
+    { id: 'c', function_name: 'c', parent: 'b' }
+  ], places: [], arcs: [], transitions: [
+    { id: 't0', label: 'outer()', resolved: true },
+    { id: 't1', label: 'one()', resolved: true, parent: 'a' },
+    { id: 't2', label: 'two()', resolved: true, parent: 'b' },
+    { id: 't3', label: 'three()', resolved: true, parent: 'c' },
+    { id: 'unknown', label: 'external()', resolved: false, parent: 'c' }
+  ]
+};
+const nodes = netToElements(net);
+for (let depth = 0; depth < 4; depth++) {
+  const node = nodes.find(item => item.data.id === 't' + depth);
+  if (!node.classes.split(/\s+/).includes('resolved-depth-' + (depth % 3))) {
+    throw new Error('Wrong call color class at depth ' + depth);
+  }
+}
+const unresolved = nodes.find(item => item.data.id === 'unknown');
+if (!unresolved.classes.includes('unresolved') || unresolved.classes.includes('resolved-depth-')) {
+  throw new Error('Unresolved call received resolved-call presentation');
+}
+"""
+        result = _run_node_script(script)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_nested_compound_nodes_hierarchy_and_depth_classes(self):
         """Validates that netToElements sorts compounds topologically, assigns depth and depth classes."""
         import subprocess
@@ -1426,8 +1538,8 @@ console.log('PASS');
         self.assertNotIn('class="inspector-panel hud-popover" style="display: none;"', html)
         self.assertIn('background: #ffffff;', html)
 
-    def test_place_left_click_does_not_pan_or_inspect_headless(self):
-        """Validates that tapping a place node does not move viewport or open inspector."""
+    def test_place_left_click_inspects_without_moving_or_folding(self):
+        """Tapping a place inspects it without moving or modifying the graph."""
         html = _read_template_html()
         net_to_elements_js = _extract_template_net_to_elements()
 
@@ -1440,6 +1552,9 @@ console.log('PASS');
         tap_handler_js = m_tap.group(0)
 
         node_script = f"""
+let reductionOutcome = null;
+let dockedSidebarVisible = true;
+const document = {{ getElementById: () => null }};
 const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
 
 {net_to_elements_js}
@@ -1496,10 +1611,14 @@ if (zoomAfter !== initialZoom) {{
   throw new Error('Zoom changed when tapping place');
 }}
 
-// Verify inspector panel did not open
-if (inspectorPanel.style.display !== 'flex' || inspectorEmpty.style.display !== 'block' || inspectorContent.style.display !== 'none') {{
-  throw new Error('Place tap replaced the docked inspector empty state');
+// A place tap opens its own details without changing graph structure.
+if (inspectorPanel.style.display !== 'flex' || inspectorEmpty.style.display !== 'none' || inspectorContent.style.display !== 'block' || inspectorLabel.textContent !== 'start') {{
+  throw new Error('Place tap did not inspect the selected place');
 }}
+if (cy.nodes().length !== 2 || cy.edges().length !== 1) throw new Error('Place tap changed graph structure');
+expandedNodes.set('t0', {{}});
+cy.getElementById('t0').emit('tap');
+if (inspectorLabel.textContent !== 'step()' || !expandedNodes.has('t0') || cy.nodes().length !== 2) throw new Error('Expanded call tap did not inspect without collapsing');
 
 console.log('PASS');
 """
@@ -1521,6 +1640,8 @@ console.log('PASS');
         tap_handler_js = m_tap.group(0)
 
         node_script = f"""
+let reductionOutcome = null;
+const document = {{ getElementById: () => null }};
 const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
 
 {net_to_elements_js}
@@ -1848,6 +1969,7 @@ if (!p1.hasClass('contractible')) {
 }
 
 p1.emit('tap');
+hudBtnFoldPlace.click();
 
 // Verify consumed nodes removed
 if (cy.getElementById('p1').length !== 0) {
@@ -2068,6 +2190,7 @@ if (!pSplit.hasClass('contractible-choice')) {
 }
 
 pSplit.emit('tap');
+hudBtnFoldPlace.click();
 
 // Verify parallel transitions were removed
 if (cy.getElementById('t_left').length !== 0) {
@@ -2306,6 +2429,7 @@ const pLoop = cy.getElementById('p_loop');
 
 // Simulate left-click on p_loop
 pLoop.emit('tap');
+hudBtnFoldPlace.click();
 
 // Verify consumed nodes removed: p_loop, t_loop, t_src, t_snk
 if (cy.getElementById('p_loop').length !== 0) {
@@ -3156,6 +3280,7 @@ console.log('PASS');
         test_logic_sm = """
 const pSrc = cy.getElementById('p_src');
 pSrc.emit('tap');
+hudBtnFoldPlace.click();
 
 const c01 = cy.getElementById('c_01');
 if (c01.length === 0) throw new Error('c_01 was not created upon tapping p_src');
@@ -3321,6 +3446,7 @@ console.log(JSON.stringify(result));
         test_logic_ws = """
 const pw1 = cy.getElementById('pw1');
 pw1.emit('tap');
+hudBtnFoldPlace.click();
 
 const c01 = cy.getElementById('c_01');
 if (c01.length === 0) throw new Error('c_01 was not created upon tapping pw1');
@@ -3732,88 +3858,77 @@ console.log(JSON.stringify(result));
         self.assertEqual(js_data["tau"], expected_tau)
         self.assertEqual(js_data["omega"], expected_omega)
 
-    def test_unstructured_global_fallback_headless(self):
-        """Validates that when no internal SESE pair exists, global fallback collapses entire net matching Python."""
-        from code2petri.model import PetriNet
-        from code2petri.fold import fold_unstructured, FoldConfig
-
-        # 1. Python calculation on single-place looping net
-        py_net = PetriNet()
-        p0 = py_net.add_place("p0", initial_tokens=1)
-        t1 = py_net.add_transition("t1")
-        t2 = py_net.add_transition("t2")
-        py_net.add_arc(p0, t1)
-        py_net.add_arc(t1, p0)
-        py_net.add_arc(p0, t2)
-        py_net.add_arc(t2, p0)
-
-        py_folded, py_step = fold_unstructured(py_net, step_number=1, config=FoldConfig())
-        self.assertIsNotNone(py_step)
-        expected_tau = py_step.tau
-        expected_omega = py_step.omega
-
-        # 2. JS calculation
+    def test_unstructured_global_fallback_rejects_identical_boundaries_headless(self):
+        """A one-place loop cannot be collapsed with the same place as source and sink."""
         test_logic = """
-const cands = foldEngine.detectUnstructured();
-if (cands.length !== 1) {
-  throw new Error('Expected 1 global fallback candidate, got ' + cands.length);
+const rejections = [];
+const cands = foldEngine.detectUnstructured(null, rejections);
+if (cands.length !== 0) throw new Error('Unsafe one-place fallback was offered');
+if (!rejections.some(reason => reason.includes('distinct structural source and sink'))) {
+  throw new Error('Expected a specific source/sink rejection reason, got ' + JSON.stringify(rejections));
 }
-if (!cands[0].isGlobalFallback) {
-  throw new Error('Expected isGlobalFallback flag to be true');
+const before = JSON.stringify(cy.elements().jsons());
+const stepCounter = foldEngine.stepCounter;
+const result = foldEngine.executeUnstructuredContraction('p0');
+if (result.success) throw new Error('Unsafe one-place fallback executed');
+if (foldEngine.stepCounter !== stepCounter || JSON.stringify(cy.elements().jsons()) !== before) {
+  throw new Error('Refused fallback changed graph state or allocated a component ID');
 }
-
-const res = foldEngine.executeUnstructuredContraction(cands[0]);
-if (!res.success) {
-  throw new Error('Unstructured fallback contraction failed: ' + res.message);
-}
-
-// Single place p0 remains on canvas
-if (cy.getElementById('p0').length !== 1) {
-  throw new Error('p0 should remain on canvas');
-}
-
-// Opaque component created with looping arcs
-const c01 = cy.getElementById('c_01');
-if (c01.length === 0) throw new Error('c_01 was not created');
-if (c01.data('component_type') !== 'Unstructured') throw new Error('Expected component_type Unstructured');
-
-const inEdges = c01.incomers('edge');
-const outEdges = c01.outgoers('edge');
-if (inEdges.length !== 1 || inEdges[0].source().id() !== 'p0') {
-  throw new Error('Expected incoming arc p0 -> c_01');
-}
-if (outEdges.length !== 1 || outEdges[0].target().id() !== 'p0') {
-  throw new Error('Expected outgoing arc c_01 -> p0');
-}
-
-const result = {
-  tau: c01.data('tau'),
-  omega: c01.data('omega')
-};
-console.log(JSON.stringify(result));
+console.log('PASS');
 """
         node_script = _setup_live_fold_test_harness(self.UNSTRUCTURED_SINGLE_PLACE_NET_JSON, test_logic)
         proc = _run_node_script(node_script)
         self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
-        js_data = json.loads(proc.stdout.strip())
+        self.assertIn("PASS", proc.stdout)
 
-        self.assertEqual(js_data["tau"], expected_tau)
-        self.assertEqual(js_data["omega"], expected_omega)
+    def test_unstructured_candidate_revalidated_before_execution_headless(self):
+        """Stale internal candidates are refused before the viewer mutates or advances IDs."""
+        test_logic = """
+const candidate = foldEngine.detectUnstructured()[0];
+if (!candidate) throw new Error('Expected an initially eligible knot');
+cy.add({ group: 'nodes', data: { id: 'p_exit', label: 'p_exit', initial_tokens: 0 }, position: { x: 900, y: 900 }, classes: 'place' });
+cy.add({ group: 'edges', data: { id: 'stale_crossing', source: 't1', target: 'p_exit', weight: 1 }, classes: 'arc' });
+const before = JSON.stringify(cy.elements().jsons());
+const stepCounter = foldEngine.stepCounter;
+const result = foldEngine.executeUnstructuredContraction(candidate);
+if (result.success || !result.message.includes('crossing outgoing interface')) {
+  throw new Error('Stale candidate was not rejected with an interface reason: ' + result.message);
+}
+if (foldEngine.stepCounter !== stepCounter || JSON.stringify(cy.elements().jsons()) !== before) {
+  throw new Error('Refusal changed graph state or allocated a component ID');
+}
+console.log('PASS');
+"""
+        node_script = _setup_live_fold_test_harness(self.UNSTRUCTURED_IRREDUCIBLE_NET_JSON, test_logic)
+        proc = _run_node_script(node_script)
+        self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
+        self.assertIn("PASS", proc.stdout)
 
     def test_unstructured_custom_config_respected_headless(self):
         """Validates that LiveFoldReductionEngine respects custom unstructured Fold Config penalty weight matching Python."""
         from code2petri.model import PetriNet
         from code2petri.fold import fold_unstructured, FoldConfig
 
-        # 1. Python calculation with unstructured=14.0
+        # 1. Python calculation on a valid single-exit unstructured knot.
         py_net = PetriNet()
-        p0 = py_net.add_place("p0", initial_tokens=1)
+        p_start = py_net.add_place("p_start", initial_tokens=1)
+        p_in = py_net.add_place("p_knot_in")
+        p1 = py_net.add_place("p_k1")
+        p2 = py_net.add_place("p_k2")
+        p_out = py_net.add_place("p_knot_out")
+        p_end = py_net.add_place("p_end")
+        head = py_net.add_transition("t_head")
         t1 = py_net.add_transition("t1")
         t2 = py_net.add_transition("t2")
-        py_net.add_arc(p0, t1)
-        py_net.add_arc(t1, p0)
-        py_net.add_arc(p0, t2)
-        py_net.add_arc(t2, p0)
+        t3 = py_net.add_transition("t3")
+        t4 = py_net.add_transition("t4")
+        tail = py_net.add_transition("t_tail")
+        for source, target in [
+            (p_start, head), (head, p_in), (p_in, t1), (p_in, t2),
+            (t1, p1), (t2, p2), (p1, t3), (p2, t3), (p1, t4),
+            (t3, p_out), (t4, p2), (p_out, tail), (tail, p_end),
+        ]:
+            py_net.add_arc(source, target)
 
         py_folded, py_step = fold_unstructured(py_net, step_number=1, config=FoldConfig(unstructured=14.0))
         self.assertIsNotNone(py_step)
@@ -3838,7 +3953,7 @@ const result = {
 };
 console.log(JSON.stringify(result));
 """
-        node_script = _setup_live_fold_test_harness(self.UNSTRUCTURED_SINGLE_PLACE_NET_JSON, test_logic)
+        node_script = _setup_live_fold_test_harness(self.UNSTRUCTURED_KNOT_NET_JSON, test_logic)
         proc = _run_node_script(node_script)
         self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
         js_data = json.loads(proc.stdout.strip())
@@ -3851,6 +3966,7 @@ console.log(JSON.stringify(result));
         test_logic = """
 const pIn = cy.getElementById('p_in');
 pIn.emit('tap');
+hudBtnFoldPlace.click();
 
 const c01 = cy.getElementById('c_01');
 if (c01.length === 0) throw new Error('c_01 was not created upon tapping p_in');
@@ -5248,6 +5364,46 @@ console.log('PASS');
         arc_pairs = {(a.attrib.get("source"), a.attrib.get("target")) for a in arcs}
         self.assertEqual(arc_pairs, {("p0", "t0"), ("t0", "p1")})
 
+    def test_client_side_pnml_export_carries_incomplete_status(self):
+        net_literal = """{
+  places: [
+    { id: 'p_start', label: 'start', initial_tokens: 1 },
+    { id: 'p_return', label: 'return' },
+    { id: 'p_exception', label: 'exception' }
+  ],
+  transitions: [
+    { id: 't_return', label: 'return', tau: 1 },
+    { id: 't_raise', label: 'raise', tau: 1 }
+  ],
+  arcs: [
+    { source: 'p_start', target: 't_return' },
+    { source: 't_return', target: 'p_return' },
+    { source: 'p_start', target: 't_raise' },
+    { source: 't_raise', target: 'p_exception' }
+  ]
+}"""
+        test_logic = """
+const xml = serializeToPnml(cy, 'Incomplete', {
+  reductionOutcome: 'incomplete', finalSmAvailable: false,
+  accumulatedReductionWeight: 22, incompleteReason: 'Two exit places remain.'
+});
+console.log('___XML_START___' + xml + '___XML_END___');
+console.log('PASS');
+"""
+        root, _, _ = self._run_pnml_export_test(net_literal, test_logic)
+        net_el = root.find("{http://www.pnml.org/version-2009/grammar/pnml}net")
+        place_ids = {place.attrib.get("id") for place in net_el.iter() if place.tag.endswith("place")}
+        self.assertEqual(place_ids, {"p_start", "p_return", "p_exception"})
+        properties = {
+            prop.attrib.get("name"): prop.attrib.get("value")
+            for prop in net_el.iter()
+            if prop.tag.endswith("property")
+        }
+        self.assertEqual(properties["reduction_outcome"], "incomplete")
+        self.assertEqual(properties["final_sm_available"], "false")
+        self.assertEqual(properties["accumulated_reduction_weight"], "22")
+        self.assertEqual(properties["incomplete_reason"], "Two exit places remain.")
+
     def test_client_side_pnml_export_after_live_fold_reduction_headless(self):
         """Validates that PNML export accurately reflects live fold reductions (Ticket 42)."""
         net_literal = """{
@@ -5486,6 +5642,63 @@ console.log('PASS');
     # =========================================================================
     # Ticket 48 — Save Session as a Fold State Snapshot
     # =========================================================================
+
+    def test_exception_opacity_session_round_trip_and_invalid_value(self):
+        """Open Session keeps the opacity preference and rejects malformed values."""
+        script = r"""
+const { parseFoldStateSnapshot, serializeFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const saved = {
+  schemaVersion: 1, snapshotType: 'code2petri-fold-state', elements: [],
+  engine: { stepCounter: 0, cfg: {}, rememberedCustomNames: [] },
+  viewport: { zoom: 1, pan: { x: 0, y: 0 } },
+  document: { title: 'example', sourceFile: '/src/example.py', filename: 'example.py',
+    functionName: '(global)', mode: 'no-fold', originalNet: { places: [], transitions: [], arcs: [] },
+    compounds: [], foldSteps: [], calleeNets: {}, expandedNodes: [], playback: { currentStep: 0, totalSteps: 0 } }
+};
+const old = parseFoldStateSnapshot(saved);
+if (old.document.exceptionOpacity !== 1) throw new Error('Legacy session must show exceptions');
+old.document.exceptionOpacity = 0.7;
+const cy = { elements: () => ({ jsons: () => old.elements }), zoom: () => old.viewport.zoom, pan: () => old.viewport.pan };
+const engine = { stepCounter: old.engine.stepCounter, cfg: old.engine.cfg, rememberedCustomNames: new Map(old.engine.rememberedCustomNames) };
+const reopened = parseFoldStateSnapshot(serializeFoldStateSnapshot({ cy, engine, document: old.document }));
+if (reopened.document.exceptionOpacity !== 0.7) throw new Error('Dimmed preference did not survive save/open');
+const invalidBoundary = JSON.parse(JSON.stringify(saved));
+invalidBoundary.elements.push({ group: 'nodes', data: { id: 'p0', type: 'Place', metadata: { boundary_role: 'ordinary_end' } }, classes: 'place' });
+try { parseFoldStateSnapshot(invalidBoundary); throw new Error('accepted invalid boundary role'); }
+catch (error) {
+  if (!String(error.message).includes('boundary_role')) throw error;
+}
+const invalidAlternative = JSON.parse(JSON.stringify(saved));
+invalidAlternative.elements.push({ group: 'nodes', data: { id: 't1', type: 'Transition', metadata: { exception_alternative: true, exception_alternative_of: 42 } }, classes: 'transition' });
+try { parseFoldStateSnapshot(invalidAlternative); throw new Error('accepted invalid exception owner'); }
+catch (error) {
+  if (!String(error.message).includes('exception_alternative')) throw error;
+}
+const conflictingAlternative = JSON.parse(JSON.stringify(saved));
+conflictingAlternative.elements.push({ group: 'nodes', data: { id: 't1', type: 'Transition', exception_alternative: true, exception_alternative_of: 't2', metadata: { exception_alternative: true, exception_alternative_of: 't3' } }, classes: 'transition' });
+try { parseFoldStateSnapshot(conflictingAlternative); throw new Error('accepted contradictory exception owners'); }
+catch (error) {
+  if (!String(error.message).includes('exception_alternative')) throw error;
+}
+const invalidTypedExit = JSON.parse(JSON.stringify(saved));
+invalidTypedExit.elements.push({ group: 'nodes', data: { id: 't1', type: 'Transition', metadata: { boundary_exit: { scope: 'wrong', role: 'guessed' } } }, classes: 'transition' });
+try { parseFoldStateSnapshot(invalidTypedExit); throw new Error('accepted invalid typed exit'); }
+catch (error) {
+  if (!String(error.message).includes('boundary_exit')) throw error;
+}
+for (const value of [null, 0, 0.8, '0.7', true]) {
+  const invalid = JSON.parse(JSON.stringify(saved));
+  invalid.document.exceptionOpacity = value;
+  try { parseFoldStateSnapshot(invalid); throw new Error('accepted invalid preference'); }
+  catch (error) {
+    if (!String(error.message).includes('document.exceptionOpacity')) throw error;
+  }
+}
+console.log('PASS');
+"""
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn('PASS', proc.stdout)
 
     def test_save_session_button_visible_in_generated_viewer(self):
         """The generated offline viewer exposes Save Session in every viewer mode."""
@@ -5894,7 +6107,7 @@ function outer() { function nested() { return false; } return "outer"; }
                 global_metadata = _extract_embedded_data(html_file.read())["document"]["return_metadata"]
             self.assertEqual(global_metadata["function_name"], "Global Scope")
             self.assertEqual(global_metadata["analysis_status"], "not_applicable")
-            self.assertEqual(global_result.initial_net.to_dict()["return_metadata"], global_metadata)
+            self.assertEqual(global_result.to_dict()["return_metadata"], global_metadata)
 
             for target, declared in [("asyncValue", "Promise<number>"), ("generatorValue", "number")]:
                 html_path = os.path.join(temp_dir, target + ".html")
@@ -6138,6 +6351,7 @@ if (!trigger.hasClass('contractible-choice')) throw new Error('shared-boundary t
 cy.zoom(1.4);
 cy.pan({ x: 27, y: -13 });
 trigger.emit('tap');
+hudBtnFoldPlace.click();
 if (cy.getElementById('t1').length || cy.getElementById('t2').length) throw new Error('Choice transitions were not folded');
 if (!cy.getElementById('p_entry').length || !cy.getElementById('p_exit').length) throw new Error('Caller boundaries were consumed');
 if (cy.getElementById('p_entry').data('initial_tokens') !== 1) throw new Error('Caller boundary tokens changed');
@@ -6228,43 +6442,18 @@ console.log('PASS');
         self.assertIn("PASS", proc.stdout)
 
     def test_fold_entire_function_sidebar_action_completes_both_boundary_directions(self):
-        html = _read_template_html()
-        action_match = re.search(
-            r"function handleFoldEntireFunction\(compoundNode\) \{.*?"
-            r"if \(hudEls\.foldEntireFunctionBtnEl\) \{.*?\n      \}",
-            html,
-            re.DOTALL,
-        )
-        fold_helpers = re.search(
-            r"function refreshFoldActionView\(viewportBefore\) \{.*?"
-            r"function formatFoldActionResult\(result\) \{.*?\n      \}",
-            html,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(action_match, "Could not find the sidebar Fold-Entire-Function action")
-        self.assertIsNotNone(fold_helpers, "Could not find the shared fold-action helpers")
-
         for direction in ('split', 'merge'):
             with self.subTest(direction=direction):
                 test_logic = f"""
-const inspectorActionResult = {{ textContent: '' }};
-const hudBtnFoldEntireFunction = {{
-  style: {{ display: 'none' }},
-  listener: null,
-  addEventListener: function(name, listener) {{ this.listener = listener; }}
-}};
-const hudEls = {{ foldEntireFunctionBtnEl: hudBtnFoldEntireFunction }};
 const DAGRE_LAYOUT_OPTIONS = {{ name: 'dagre' }};
 let layoutCount = 0;
 cy.layout = function() {{ layoutCount++; return {{ run: function() {{}} }}; }};
 cy.zoom(1.4);
 cy.pan({{ x: 27, y: -13 }});
-{action_match.group(0)}
-{fold_helpers.group(0)}
 const compound = cy.getElementById('fn');
 openInspector(compound);
 if (hudBtnFoldEntireFunction.style.display !== 'block') throw new Error('Sidebar fold action was hidden');
-hudBtnFoldEntireFunction.listener({{ stopPropagation: function() {{}} }});
+hudBtnFoldEntireFunction.click();
 if (!compound.hasClass('collapsed-compound')) throw new Error('Function did not collapse');
 if (!inspectorActionResult.textContent.includes('fully collapsed')) throw new Error('Sidebar did not report completion');
 if (layoutCount !== 1) throw new Error('Expected one final layout, got ' + layoutCount);
@@ -7092,17 +7281,6 @@ console.log('PASS');
         self.assertIn("PASS", proc.stdout)
 
     def test_ordinary_singleton_sidebar_action_and_boundary_sequence_unfold_preserve_prior_state(self):
-        html = _read_template_html()
-        action_match = re.search(
-            r"function handleFoldEntireFunction\(compoundNode\) \{.*?"
-            r"if \(hudEls\.foldEntireFunctionBtnEl\) \{.*?\n      \}", html, re.DOTALL
-        )
-        fold_helpers = re.search(
-            r"function refreshFoldActionView\(viewportBefore\) \{.*?"
-            r"function formatFoldActionResult\(result\) \{.*?\n      \}", html, re.DOTALL
-        )
-        self.assertIsNotNone(action_match)
-        self.assertIsNotNone(fold_helpers)
         net = """{
   compounds: [{ id: 'caller', label: 'caller()' }, { id: 'fn', label: 'create_board()', function_name: 'create_board', parent: 'caller' }],
   places: [{ id: 'entry', parent: 'caller' }, { id: 'exit', parent: 'caller' }],
@@ -7110,19 +7288,14 @@ console.log('PASS');
   arcs: [{ source: 'before', target: 'entry' }, { source: 'entry', target: 'body' }, { source: 'body', target: 'exit' }, { source: 'exit', target: 'after' }]
 }"""
         test_logic = f"""
-const inspectorActionResult = {{ textContent: '' }};
-const hudBtnFoldEntireFunction = {{ style: {{ display: 'none' }}, listener: null, addEventListener: function(name, listener) {{ this.listener = listener; }} }};
-const hudEls = {{ foldEntireFunctionBtnEl: hudBtnFoldEntireFunction }};
 const DAGRE_LAYOUT_OPTIONS = {{ name: 'dagre' }};
 let layoutCount = 0;
 cy.layout = function() {{ layoutCount++; return {{ run: function() {{}} }}; }};
 cy.zoom(1.4); cy.pan({{ x: 27, y: -13 }});
-{action_match.group(0)}
-{fold_helpers.group(0)}
 const compound = cy.getElementById('fn');
 openInspector(compound);
 if (hudBtnFoldEntireFunction.style.display !== 'block') throw new Error('Singleton function action was hidden initially');
-hudBtnFoldEntireFunction.listener({{ stopPropagation: function() {{}} }});
+hudBtnFoldEntireFunction.click();
 if (!compound.hasClass('collapsed-compound') || !inspectorActionResult.textContent.includes('fully collapsed')) throw new Error('Sidebar did not complete singleton function');
 if (layoutCount !== 1 || cy.zoom() !== 1.4 || cy.pan().x !== 27 || cy.pan().y !== -13) throw new Error('Sidebar action did not preserve the viewport with one layout');
 if (hudBtnFoldEntireFunction.style.display !== 'none') throw new Error('Fold action remained visible after completion');
@@ -7148,21 +7321,6 @@ console.log('PASS');
         self.assertIn('id="hud-btn-fold-entire-function"', html)
         self.assertIn('id="inspector-action-result"', html)
         self.assertIn("foldEngine.executeFoldEntireFunction(compoundNode)", html)
-
-        action_match = re.search(
-            r"function handleFoldEntireFunction\(compoundNode\) \{.*?"
-            r"if \(hudEls\.foldEntireFunctionBtnEl\) \{.*?\n      \}",
-            html,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(action_match, "Could not find the compound inspector action")
-        fold_helpers = re.search(
-            r"function refreshFoldActionView\(viewportBefore\) \{.*?"
-            r"function formatFoldActionResult\(result\) \{.*?\n      \}",
-            html,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(fold_helpers, "Could not find shared fold-action helpers")
         net_literal = """{
   compounds: [
     { id: 'function_process', function_name: 'process', label: 'process()' }
@@ -7184,24 +7342,15 @@ console.log('PASS');
   ]
 }"""
         test_logic = f"""
-const inspectorActionResult = {{ textContent: '' }};
-const hudBtnFoldEntireFunction = {{
-  style: {{ display: 'none' }},
-  listener: null,
-  addEventListener: function(name, listener) {{ this.listener = listener; }}
-}};
-const hudEls = {{ foldEntireFunctionBtnEl: hudBtnFoldEntireFunction }};
 const DAGRE_LAYOUT_OPTIONS = {{ name: 'dagre' }};
 let layoutCount = 0;
 cy.layout = function() {{ layoutCount++; return {{ run: function() {{}} }}; }};
 cy.zoom(1.5);
 cy.pan({{ x: 31, y: -12 }});
-{action_match.group(0)}
-{fold_helpers.group(0)}
 const compound = cy.getElementById('function_process');
 openInspector(compound);
 if (hudBtnFoldEntireFunction.style.display !== 'block') throw new Error('Compound fold action was hidden');
-hudBtnFoldEntireFunction.listener({{ stopPropagation: function() {{}} }});
+hudBtnFoldEntireFunction.click();
 if (!compound.hasClass('collapsed-compound')) throw new Error('Compound was not collapsed');
 if (hudBtnFoldEntireFunction.style.display !== 'none') throw new Error('Completed compound action remained enabled');
 if (!inspectorActionResult.textContent.includes('fully collapsed')) throw new Error('Completion was not reported');
@@ -7211,6 +7360,80 @@ console.log('PASS');
 """
         proc = _run_node_script(_setup_live_fold_test_harness(net_literal, test_logic))
         self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
+        self.assertIn("PASS", proc.stdout)
+
+    def test_unresolved_call_reappears_orange_after_saved_function_unfold(self):
+        net = """{
+  compounds: [
+    { id: 'caller', label: 'caller()' },
+    { id: 'fn', label: 'load_plugin()', function_name: 'load_plugin', parent: 'caller' }
+  ],
+  places: [
+    { id: 'p_entry', label: 'caller entry', parent: 'caller', initial_tokens: 1 },
+    { id: 'p_exit', label: 'caller exit', parent: 'caller' }
+  ],
+  transitions: [
+    { id: 't_unresolved', label: 'call: optional_plugin.run()', line_number: 42, parent: 'fn', resolved: false,
+      metadata: { resolved: false, resolution_reason: 'No project definition was indexed' } }
+  ],
+  arcs: [
+    { source: 'p_entry', target: 't_unresolved' },
+    { source: 't_unresolved', target: 'p_exit' }
+  ]
+}"""
+        test_logic = r"""
+const { serializeFoldStateSnapshot, parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const expectedReason = 'No project definition was indexed';
+function assertUnresolvedOrangeCall(graph, stage) {
+  const call = graph.getElementById('t_unresolved');
+  if (!call.length) throw new Error(stage + ': unresolved call node is missing');
+  if (call.data('label') !== 'call: optional_plugin.run() (line 42)' ||
+      call.data('raw_label') !== 'call: optional_plugin.run()' ||
+      call.data('line_number') !== 42) {
+    throw new Error(stage + ': unresolved call identity, label, or source location changed');
+  }
+  if (call.data('resolved') !== false || !call.hasClass('transition') || !call.hasClass('unresolved') ||
+      call.data('fillcolor') !== '#e65100') {
+    throw new Error(stage + ': unresolved call lost its unresolved orange presentation');
+  }
+  const metadata = call.data('metadata') || {};
+  if (metadata.resolved !== false || metadata.resolution_reason !== expectedReason) {
+    throw new Error(stage + ': unresolved call resolution metadata changed: ' + JSON.stringify(metadata));
+  }
+}
+
+assertUnresolvedOrangeCall(cy, 'before fold');
+const fn = cy.getElementById('fn');
+openInspector(fn);
+if (hudBtnFoldEntireFunction.style.display !== 'block') throw new Error('Function fold action was hidden');
+hudBtnFoldEntireFunction.click();
+if (!fn.hasClass('collapsed-compound') || cy.getElementById('t_unresolved').length) {
+  throw new Error('Function did not fold around the unresolved call: ' + inspectorActionResult.textContent +
+    '; function classes=' + fn.classes() + '; call exists=' + Boolean(cy.getElementById('t_unresolved').length));
+}
+
+const documentContext = {
+  title: 'load_plugin', sourceFile: '/src/plugins.py', filename: 'plugins.py', functionName: 'caller', mode: 'fold',
+  originalNet: net, compounds: net.compounds, foldSteps: [], calleeNets: {}, expandedNodes: [],
+  playback: { currentStep: 0, totalSteps: 0 }
+};
+const saved = parseFoldStateSnapshot(serializeFoldStateSnapshot({ cy, engine: foldEngine, document: documentContext }));
+const resumedCy = cytoscape({ elements: saved.elements });
+const resumedEngine = new LiveFoldReductionEngine(resumedCy);
+resumedEngine.cfg = saved.engine.cfg;
+resumedEngine.stepCounter = saved.engine.stepCounter;
+resumedEngine.rememberedCustomNames = new Map(saved.engine.rememberedCustomNames);
+const resumedFn = resumedCy.getElementById('fn');
+if (!resumedFn.hasClass('collapsed-compound')) throw new Error('Saved function did not reopen collapsed');
+const unfolded = resumedEngine.executeComponentLocalUnfold(resumedFn);
+if (!unfolded.success || resumedFn.hasClass('collapsed-compound')) {
+  throw new Error('Reopened function could not be locally unfolded: ' + JSON.stringify(unfolded));
+}
+assertUnresolvedOrangeCall(resumedCy, 'after save/open/unfold');
+console.log('PASS');
+"""
+        proc = _run_node_script(_setup_live_fold_test_harness(net, test_logic))
+        self.assertEqual(proc.returncode, 0, f"Unresolved-call fold/unfold restoration failed: {proc.stderr}")
         self.assertIn("PASS", proc.stdout)
 
     def test_fold_entire_function_repeats_until_compound_is_collapsed(self):
@@ -7252,22 +7475,6 @@ console.log('PASS');
         self.assertIn("PASS", proc.stdout)
 
     def test_fused_function_entrance_loop_head_is_scoped_state_machine_and_reversible(self):
-        html = _read_template_html()
-        action_match = re.search(
-            r"function handleFoldEntireFunction\(compoundNode\) \{.*?"
-            r"if \(hudEls\.foldEntireFunctionBtnEl\) \{.*?\n      \}",
-            html,
-            re.DOTALL,
-        )
-        fold_helpers = re.search(
-            r"function refreshFoldActionView\(viewportBefore\) \{.*?"
-            r"function formatFoldActionResult\(result\) \{.*?\n      \}",
-            html,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(action_match, "Could not find the generated viewer's function fold action")
-        self.assertIsNotNone(fold_helpers, "Could not find the shared fold action helpers")
-
         net = """{
   compounds: [
     { id: 'caller', label: 'caller()' },
@@ -7312,17 +7519,8 @@ console.log('PASS');
         test_logic = f"""
 const {{ serializeFoldStateSnapshot, parseFoldStateSnapshot }} = require('./code2petri/viewer/engine/session_snapshot.js');
 const DAGRE_LAYOUT_OPTIONS = {{ name: 'dagre' }};
-const inspectorActionResult = {{ textContent: '' }};
-const hudBtnFoldEntireFunction = {{
-  style: {{ display: 'none' }},
-  listener: null,
-  addEventListener: function(name, listener) {{ this.listener = listener; }}
-}};
-const hudEls = {{ foldEntireFunctionBtnEl: hudBtnFoldEntireFunction }};
 let layoutCount = 0;
 cy.layout = function() {{ layoutCount++; return {{ run: function() {{}} }}; }};
-{action_match.group(0)}
-{fold_helpers.group(0)}
 cy.zoom(1.35);
 cy.pan({{ x: 24, y: -17 }});
 ['caller_in', 'a_for_in', 'a_for_out', 'a_else_in', 'a_else_back', 'a_return_in', 'a_return_out', 'a_loop_exit_in', 'a_loop_exit_out', 'caller_out']
@@ -7423,10 +7621,10 @@ const callerOut = cy.getElementById('caller_out');
 const functionNode = cy.getElementById('fn');
 const viewportBeforeFunctionFold = {{ zoom: cy.zoom(), pan: Object.assign({{}}, cy.pan()) }};
 openInspector(functionNode);
-if (!hudBtnFoldEntireFunction.listener || hudBtnFoldEntireFunction.style.display !== 'block') {{
+if (hudBtnFoldEntireFunction.style.display !== 'block') {{
   throw new Error('Generated viewer did not expose the Fold Entire Function button');
 }}
-hudBtnFoldEntireFunction.listener({{ stopPropagation: function() {{}} }});
+hudBtnFoldEntireFunction.click();
 if (!inspectorActionResult.textContent.includes('fully collapsed')) throw new Error('Function button did not report completion');
 if (!functionNode.hasClass('collapsed-compound')) throw new Error('Completed function did not enter collapsed state');
 if (cy.getElementById('p80').data('initial_tokens') !== 1 || cy.getElementById('p80').data('parent') !== 'caller' ||
@@ -7548,6 +7746,49 @@ console.log('PASS');
         self.assertEqual(proc.returncode, 0, f"Multiple-exit function scope report failed: {proc.stderr}")
         self.assertIn("PASS", proc.stdout)
 
+    def test_external_exit_diagnostic_outranks_unrelated_sibling_candidate(self):
+        fixture_path = os.path.join(
+            os.path.dirname(__file__),
+            "fixtures",
+            "function_scope_external_exits.json",
+        )
+        with open(fixture_path, "r", encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+        net = json.dumps(fixture)
+        test_logic = r"""
+function assertExternalExitReason(result, expectedPhrase, expectedLabels) {
+  if (result.success || result.complete) throw new Error('Unsupported multi-exit scope was folded: ' + JSON.stringify(result));
+  if (!result.message.includes(expectedPhrase)) {
+    throw new Error('Function result did not explain its external exits: ' + result.message);
+  }
+  for (const label of expectedLabels) {
+    if (!result.message.includes(label)) throw new Error('Function result omitted ' + label + ': ' + result.message);
+  }
+  if (result.message.includes('c_41') || result.message.includes('out-of-scope node')) {
+    throw new Error('An unrelated sibling candidate became the function explanation: ' + result.message);
+  }
+}
+
+assertExternalExitReason(
+  foldEngine.executeFoldEntireFunction('coerce_direct'),
+  'multiple caller continuations',
+  ['try_exit', 'except_entry']
+);
+
+const outerExceptionCy = cytoscape({ elements: netToElements(net) });
+const outerExceptionEngine = new LiveFoldReductionEngine(outerExceptionCy);
+assertExternalExitReason(
+  outerExceptionEngine.executeFoldEntireFunction('coerce_outer_exception'),
+  'multiple external continuations',
+  ['normal_return', 'exception_end']
+);
+outerExceptionCy.destroy();
+console.log('PASS');
+"""
+        proc = _run_node_script(_setup_live_fold_test_harness(net, test_logic))
+        self.assertEqual(proc.returncode, 0, f"External-exit scope report failed: {proc.stderr}")
+        self.assertIn("PASS", proc.stdout)
+
     def test_fresh_export_preserves_exception_alternatives_and_reports_scope_exits(self):
         fixture_path = os.path.join(
             os.path.dirname(__file__),
@@ -7609,6 +7850,127 @@ console.log('PASS');
 
 
 class TestFoldStateSnapshotValidation(unittest.TestCase):
+    def test_reduction_outcome_snapshot_round_trip_and_validation(self):
+        script = r"""
+const { parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+function snapshot(reductionFields) {
+  const document = Object.assign({
+    title: 'Example', sourceFile: '/src/example.py', filename: 'example.py',
+    functionName: 'answer', mode: 'fold',
+    originalNet: { places: [], transitions: [], arcs: [] }, compounds: [], foldSteps: [],
+    calleeNets: {}, expandedNodes: [], playback: { currentStep: 0, totalSteps: 0 }
+  }, reductionFields || {});
+  return { schemaVersion: 1, snapshotType: 'code2petri-fold-state', elements: [],
+    engine: { stepCounter: 0, cfg: {}, rememberedCustomNames: [] },
+    viewport: { zoom: 1, pan: { x: 0, y: 0 } }, document };
+}
+const legacy = parseFoldStateSnapshot(snapshot());
+if (Object.prototype.hasOwnProperty.call(legacy.document, 'reductionOutcome')) {
+  throw new Error('Legacy snapshot was assigned unsupported completion evidence');
+}
+const incomplete = parseFoldStateSnapshot(snapshot({
+  finalSm: null, reductionOutcome: 'incomplete', finalSmAvailable: false,
+  accumulatedReductionWeight: 22, incompleteReason: 'Two exit places remain.'
+}));
+if (incomplete.document.accumulatedReductionWeight !== 22 ||
+    incomplete.document.reductionOutcome !== 'incomplete' || incomplete.document.finalSm !== null) {
+  throw new Error('Incomplete reduction evidence did not round-trip');
+}
+const complete = parseFoldStateSnapshot(snapshot({
+  finalSm: 13, reductionOutcome: 'completed_unstructured', finalSmAvailable: true,
+  accumulatedReductionWeight: 13, incompleteReason: null
+}));
+if (complete.document.finalSm !== 13 || !complete.document.finalSmAvailable) {
+  throw new Error('Completed reduction evidence did not round-trip');
+}
+for (const fields of [
+  { finalSm: 0, reductionOutcome: 'incomplete', finalSmAvailable: false,
+    accumulatedReductionWeight: 22, incompleteReason: 'Two exits remain.' },
+  { finalSm: null, reductionOutcome: 'incomplete', finalSmAvailable: false,
+    accumulatedReductionWeight: 22, incompleteReason: '' },
+  { finalSm: null, reductionOutcome: 'completed_structured', finalSmAvailable: true,
+    accumulatedReductionWeight: 13, incompleteReason: null },
+  { finalSm: null, reductionOutcome: 'unknown', finalSmAvailable: false,
+    accumulatedReductionWeight: NaN, incompleteReason: null }
+]) {
+  let rejected = false;
+  try { parseFoldStateSnapshot(snapshot(fields)); }
+  catch (error) { rejected = error.message.includes('Invalid Fold State Snapshot'); }
+  if (!rejected) throw new Error('Malformed reduction outcome metadata was accepted');
+}
+console.log('PASS');
+""";
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("PASS", proc.stdout)
+
+    def test_recovers_known_composite_null_score_browser_download(self):
+        script = r"""
+const fs = require('fs');
+const crypto = require('crypto');
+const { parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const filename = '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/user-sessions/ui_session_save-7.json';
+const bytes = fs.readFileSync(filename, 'utf8');
+if (crypto.createHash('sha256').update(bytes).digest('hex') !==
+    'dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf') {
+  throw new Error('The retained failing browser download changed');
+}
+const source = JSON.parse(bytes);
+const restored = parseFoldStateSnapshot(source);
+if (source.document.finalSm !== null) throw new Error('Parser mutated its caller-owned input');
+if (Object.prototype.hasOwnProperty.call(restored.document, 'finalSm')) {
+  throw new Error('Known stray null finalSm was not normalized on the parser copy');
+}
+if (Object.prototype.hasOwnProperty.call(restored.document, 'reductionOutcome')) {
+  throw new Error('Recovery invented completion evidence');
+}
+if (restored.elements.length !== 41 || restored.viewport.zoom !== 0.45 ||
+    restored.viewport.pan.x !== 280 || restored.viewport.pan.y !== 40) {
+  throw new Error('Recovered browser download lost graph or viewport data');
+}
+const legacy = JSON.parse(fs.readFileSync(
+  '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json', 'utf8'));
+const openedLegacy = parseFoldStateSnapshot(legacy);
+if (Object.prototype.hasOwnProperty.call(openedLegacy.document, 'finalSm')) {
+  throw new Error('A legacy composite session acquired final-score metadata');
+}
+const numericLegacy = JSON.parse(bytes);
+numericLegacy.document.finalSm = 7;
+const openedNumericLegacy = parseFoldStateSnapshot(numericLegacy);
+if (openedNumericLegacy.document.finalSm !== 7 ||
+    Object.prototype.hasOwnProperty.call(openedNumericLegacy.document, 'reductionOutcome')) {
+  throw new Error('Legacy numeric score without completion evidence changed meaning');
+}
+for (const mutate of [
+  doc => { doc.mode = 'fold'; },
+  doc => { doc.final_sm = 2200; },
+  doc => { doc.finalSmAvailable = false; },
+  doc => { doc.final_sm_available = false; },
+  doc => { doc.accumulatedReductionWeight = 22; },
+  doc => { doc.accumulated_reduction_weight = 22; },
+  doc => { doc.incompleteReason = 'Two exits remain.'; },
+  doc => { doc.incomplete_reason = 'Two exits remain.'; },
+  doc => { doc.reductionOutcome = 'unknown'; }
+]) {
+  const invalid = JSON.parse(bytes);
+  mutate(invalid.document);
+  let rejected = false;
+  try { parseFoldStateSnapshot(invalid); }
+  catch (error) { rejected = error.message.includes('Invalid Fold State Snapshot'); }
+  if (!rejected) throw new Error('A snapshot outside the known compatibility signature was normalized');
+}
+const invalidGraph = JSON.parse(bytes);
+invalidGraph.elements.find(element => element.group === 'edges').data.target = 'missing-node';
+let malformedRejected = false;
+try { parseFoldStateSnapshot(invalidGraph); }
+catch (error) { malformedRejected = error.message.includes('graph edge references a missing node'); }
+if (!malformedRejected) throw new Error('Normalization bypassed ordinary graph validation');
+console.log('PASS');
+""";
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("PASS", proc.stdout)
+
     def test_return_metadata_validation_accepts_old_records_and_rejects_malformed(self):
         script = r"""
 const { parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
@@ -7726,6 +8088,15 @@ console.log('PASS');
         from code2petri.viewer import _load_template
 
         html = _load_template()
+        self.assertIn("reductionOutcome: reductionOutcome", html)
+        self.assertRegex(
+            html,
+            r"reductionOutcome = typeof doc\.reductionOutcome === 'string'\s+\? doc\.reductionOutcome\s+"
+            r": \(doc\.mode === 'fold' \? 'unknown' : null\);",
+        )
+        self.assertIn("const retainedNet = currentGraphToNet();", html)
+        self.assertIn("const liveNet = hasReductionOutcome && typeof currentGraphToNet === 'function'", html)
+        self.assertIn("calculateNetReductionWeight(reductionWeightNet)", html)
         self.assertIn('id="btn-open-session"', html)
         self.assertIn('id="input-open-session" type="file" accept=".json,application/json"', html)
         self.assertIn("restoreFoldStateSnapshot(parseFoldStateSnapshot(reader.result))", html)
@@ -7792,6 +8163,13 @@ shownError = '';
 inputOpenSession.listeners.change();
 if (restoreCalls !== 0 || activeGraph !== 'previous-session' || historyClearCalls !== 0) throw new Error('Invalid sidebar state replaced the active graph or cleared history');
 if (!shownError.includes('document.sidebarVisible')) throw new Error('Invalid sidebar state error was not shown');
+delete invalidNetSnapshot.document.sidebarVisible;
+invalidNetSnapshot.document.exceptionOpacity = 0.5;
+invalidSnapshot = JSON.stringify(invalidNetSnapshot);
+shownError = '';
+inputOpenSession.listeners.change();
+if (restoreCalls !== 0 || activeGraph !== 'previous-session' || historyClearCalls !== 0) throw new Error('Invalid exception view replaced the active graph or cleared history');
+if (!shownError.includes('document.exceptionOpacity')) throw new Error('Invalid exception view error was not shown');
 console.log('PASS');
 """.replace('__OPEN_HANDLER__', open_handler.group(0))
         proc = _run_node_script(script)
@@ -7807,6 +8185,7 @@ console.log('PASS');
         context_function = context_match.group(0).replace("{{TITLE_JSON}}", '"Fallback Title"')
         script = """
 const activeDocument = { function_name: 'module.Processor.run', filename: 'processor.py', source_file: '/src/processor.py' };
+const exceptionDisplay = { getOpacity: () => 1 };
 const payload = { title: 'Processor', document: activeDocument, compounds: [] };
 const dockedSidebarVisible = true;
 const initialNet = { places: [], transitions: [], arcs: [] };
@@ -7815,9 +8194,85 @@ const totalSteps = 0;
 const currentStep = 0;
 const calleeNetsMap = {};
 const expandedNodes = new Map();
+let reductionOutcome = null;
+const stepNets = [initialNet];
+function calculateNetReductionWeight(net) { return (net.transitions || []).length; }
 __CONTEXT_FUNCTION__
 const context = getFoldStateDocumentContext();
 if (context.functionName !== 'module.Processor.run') throw new Error('Snapshot lost the explicit active function identity');
+if (Object.prototype.hasOwnProperty.call(context, 'finalSm')) throw new Error('No-score composite context wrote null finalSm');
+payload.final_sm = undefined;
+if (Object.prototype.hasOwnProperty.call(getFoldStateDocumentContext(), 'finalSm')) throw new Error('Undefined legacy score was serialized as null');
+payload.final_sm = 7;
+if (getFoldStateDocumentContext().finalSm !== 7) throw new Error('Legacy numeric score was dropped');
+reductionOutcome = 'unknown';
+payload.final_sm_available = false;
+payload.incomplete_reason = null;
+const unknownContext = getFoldStateDocumentContext();
+if (unknownContext.finalSm !== null || unknownContext.finalSmAvailable !== false ||
+    unknownContext.reductionOutcome !== 'unknown' || unknownContext.accumulatedReductionWeight !== 0) {
+  throw new Error('Unknown outcome fields were not preserved');
+}
+reductionOutcome = 'incomplete';
+payload.final_sm = null;
+payload.incomplete_reason = 'Two exits remain.';
+const incompleteContext = getFoldStateDocumentContext();
+if (incompleteContext.finalSm !== null || incompleteContext.finalSmAvailable !== false ||
+    incompleteContext.reductionOutcome !== 'incomplete' || incompleteContext.incompleteReason !== 'Two exits remain.' ||
+    incompleteContext.accumulatedReductionWeight !== 0) {
+  throw new Error('Incomplete outcome fields were not preserved');
+}
+payload.final_sm = 7;
+payload.final_sm_available = true;
+reductionOutcome = 'completed_structured';
+const completedContext = getFoldStateDocumentContext();
+if (completedContext.finalSm !== 7 || !completedContext.finalSmAvailable ||
+    completedContext.reductionOutcome !== 'completed_structured') {
+  throw new Error('Completed score fields were changed');
+}
+console.log('PASS');
+""".replace("__CONTEXT_FUNCTION__", context_function)
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
+        self.assertIn("PASS", proc.stdout)
+
+    def test_saved_document_context_omits_score_when_reduction_outcome_is_undefined(self):
+        html = _read_template_html()
+        context_match = re.search(
+            r"function getFoldStateDocumentContext\(\) \{.*?(?=\n      if \(btnSaveSession)", html, re.S
+        )
+        self.assertIsNotNone(context_match)
+        context_function = context_match.group(0).replace("{{TITLE_JSON}}", '"Fallback Title"')
+        script = r"""
+const { serializeFoldStateSnapshot, parseFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const activeDocument = {};
+const payload = { mode: 'composite', final_sm: null, final_sm_available: false, compounds: [] };
+const dockedSidebarVisible = true;
+const initialNet = { places: [], transitions: [], arcs: [] };
+const foldSteps = [];
+const totalSteps = 0;
+const currentStep = 0;
+const calleeNetsMap = {};
+const expandedNodes = new Map();
+const exceptionDisplay = { getOpacity: () => 1, setOpacity() {} };
+let reductionOutcome;
+const stepNets = [initialNet];
+function calculateNetReductionWeight(net) { return (net.transitions || []).length; }
+__CONTEXT_FUNCTION__
+const cy = {
+  elements: () => ({ jsons: () => [] }),
+  zoom: () => 1,
+  pan: () => ({ x: 0, y: 0 })
+};
+const engine = { stepCounter: 0, cfg: {}, rememberedCustomNames: new Map() };
+const documentContext = getFoldStateDocumentContext();
+const snapshot = serializeFoldStateSnapshot({ cy, engine, document: documentContext });
+const savedJson = JSON.stringify(snapshot);
+const reopened = parseFoldStateSnapshot(savedJson);
+if (Object.prototype.hasOwnProperty.call(reopened.document, 'finalSm') ||
+    Object.prototype.hasOwnProperty.call(reopened.document, 'reductionOutcome')) {
+  throw new Error('Outcome-free composite save invented score metadata');
+}
 console.log('PASS');
 """.replace("__CONTEXT_FUNCTION__", context_function)
         proc = _run_node_script(script)
@@ -7840,7 +8295,7 @@ const snapshot = parseFoldStateSnapshot({
   engine: { stepCounter: 5, cfg: { sequence: 1, choice: 2, loop: 3 }, rememberedCustomNames: [['c_05', 'kept']] },
   viewport: { zoom: 1.5, pan: { x: 20, y: -8 } },
   document: {
-    title: 'Restored Doc', sourceFile: '/src/restored.py', filename: 'restored.py', functionName: 'run', mode: 'composite',
+    title: 'Restored Doc', sourceFile: '/src/restored.py', filename: 'restored.py', functionName: 'run', mode: 'composite', exceptionOpacity: 0.7,
     originalNet: { places: [{ id: 'start' }], transitions: [], arcs: [] },
     compounds: [], foldSteps: [], finalSm: 1, fullyReducible: true,
     calleeNets: { helper: { places: [], transitions: [], arcs: [] } }, expandedNodes: [],
@@ -7867,6 +8322,8 @@ let currentStep = 0;
 let stepNets = [];
 let initialSm = 0;
 let isFoldMode = false;
+let restoredExceptionOpacity = null;
+const exceptionDisplay = { setOpacity: value => { restoredExceptionOpacity = value; } };
 let restoredSidebarVisible = null;
 const setDockedSidebarVisible = (visible) => { restoreSequence.push('sidebar'); restoredSidebarVisible = visible; };
 let historyClearCalls = 0;
@@ -7880,14 +8337,17 @@ const closeInspector = () => { closedInspector++; };
 const updateFoldableHighlights = () => {};
 const updateBatchPlaceFoldControls = () => {};
 const updateUI = () => {};
+const updateScoreBadge = () => {};
 global.document = { title: '', querySelector: () => ({ textContent: '' }) };
 __RESTORE_FUNCTION__
 restoreFoldStateSnapshot(snapshot);
 if (graph.length !== 1 || graph[0].data.id !== 'restored') throw new Error('Graph was not replaced');
+if (restoredExceptionOpacity !== 0.7) throw new Error('Exception opacity preference was not restored');
 if (layoutCount !== 0) throw new Error('Restore unexpectedly ran a layout');
 if (viewport.zoom !== 1.5 || viewport.pan.x !== 20 || viewport.pan.y !== -8) throw new Error('Viewport was not restored');
 if (restoredSidebarVisible !== true || restoreSequence.join(',') !== 'sidebar,viewport') throw new Error('Old snapshot did not default to shown layout before restoring camera');
 if (payload.title !== 'Restored Doc' || global.document.title !== 'Restored Doc - code2petri Viewer') throw new Error('Document identity was not restored');
+if (reductionOutcome !== null) throw new Error('Composite session was assigned a fold completion outcome');
 if (foldEngine.stepCounter !== 5 || foldEngine.cfg.choice !== 2 || !foldEngine.rememberedCustomNames.has('c_05')) throw new Error('Engine state was not restored');
 if (initialNet.places[0].id !== 'start' || !calleeNetsMap.helper || closedInspector !== 1) throw new Error('Document context or inspector state was not restored');
 if (historyClearCalls !== 1) throw new Error('Successful Open Session did not clear viewer action history');
@@ -8437,6 +8897,332 @@ console.log('PASS');
 """
         proc = _run_node_script(script)
         self.assertEqual(proc.returncode, 0, f"Node script failed: {proc.stderr}")
+        self.assertIn("PASS", proc.stdout)
+
+    def test_nested_composite_session_open_save_open_recovery_lifecycle(self):
+        html = _read_template_html()
+        context_function = re.search(
+            r"function getFoldStateDocumentContext\(\) \{.*?(?=\n      if \(btnSaveSession\))", html, re.S
+        )
+        save_handler = re.search(
+            r"if \(btnSaveSession\) \{.*?(?=\n      function restoreFoldStateSnapshot)", html, re.S
+        )
+        restore_function = re.search(
+            r"function restoreFoldStateSnapshot\(snapshot\) \{.*?(?=\n      if \(btnOpenSession)", html, re.S
+        )
+        open_handler = re.search(
+            r"if \(btnOpenSession && inputOpenSession\) \{.*?(?=\n      if \(btnExportPnml)", html, re.S
+        )
+        component_unfold = re.search(
+            r"function performComponentLocalUnfold\(node\) \{.*?(?=\n\n      function handleRightClickUnfold)", html, re.S
+        )
+        for extracted in [context_function, save_handler, restore_function, open_handler, component_unfold]:
+            self.assertIsNotNone(extracted)
+
+        script = r"""
+const fs = require('fs');
+const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
+const { LiveFoldReductionEngine } = require('./code2petri/viewer/engine/reduction_engine.js');
+const { parseFoldStateSnapshot, downloadFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const { captureViewport, restoreViewport } = require('./code2petri/viewer/engine/viewport.js');
+const nestedInput = fs.readFileSync(
+  '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json', 'utf8');
+const browserDownload = fs.readFileSync(
+  '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/user-sessions/ui_session_save-7.json', 'utf8');
+const invalidScore = fs.readFileSync(
+  '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/invalid-score.json', 'utf8');
+const cy = cytoscape({ headless: true, elements: [] });
+const foldEngine = new LiveFoldReductionEngine(cy);
+let payload = {};
+let activeDocument = {};
+let dockedSidebarVisible = true;
+let initialNet = { places: [], transitions: [], arcs: [] };
+let foldSteps = [];
+let totalSteps = 0;
+let currentStep = 0;
+let stepNets = [];
+let reductionOutcome = null;
+let initialSm = 0;
+let isFoldMode = false;
+const calleeNetsMap = {};
+const expandedNodes = new Map();
+const exceptionDisplay = { getOpacity: () => 1, setOpacity() {} };
+const foldControls = { style: {} };
+const badgeSm = { style: {} };
+const infoTitle = { textContent: '' };
+const infoDesc = { textContent: '' };
+let historyClearCount = 0;
+const viewerActionHistory = {
+  undoStack: [], redoStack: [],
+  clear() { this.undoStack.length = 0; this.redoStack.length = 0; historyClearCount++; }
+};
+const headerTitle = { textContent: '' };
+const savedDownloads = [];
+const objectUrls = new Map();
+let urlSequence = 0;
+let shownErrors = [];
+global.Blob = function(parts, options) { this.content = parts.join(''); this.type = options.type; };
+global.URL = {
+  createObjectURL(blob) { const url = 'blob:session-' + (++urlSequence); objectUrls.set(url, blob.content); return url; },
+  revokeObjectURL(url) { objectUrls.delete(url); }
+};
+global.setTimeout = () => 1;
+global.document = {
+  title: '',
+  body: { appendChild() {}, removeChild() {} },
+  createElement() {
+    return { href: '', download: '', click() { savedDownloads.push(objectUrls.get(this.href)); } };
+  },
+  querySelector(selector) { return selector === '.header-title' ? headerTitle : null; }
+};
+global.window = { location: { pathname: '/ui.html' } };
+global.alert = message => shownErrors.push(message);
+global.FileReader = function() {
+  this.readAsText = file => { this.result = file.content; this.onload(); };
+};
+function mockButton() {
+  return {
+    listeners: {},
+    addEventListener(name, callback) { this.listeners[name] = callback; },
+    click() { if (this.listeners.click) this.listeners.click({ stopPropagation() {} }); }
+  };
+}
+const btnSaveSession = mockButton();
+const btnOpenSession = mockButton();
+const inputOpenSession = {
+  listeners: {}, files: [], value: '',
+  addEventListener(name, callback) { this.listeners[name] = callback; },
+  click() {}
+};
+function setActiveDocumentMetadata(value) { activeDocument = value; }
+function setDockedSidebarVisible(value) { dockedSidebarVisible = value; }
+function refreshCompoundDepthPresentation() {}
+function updateUI() {}
+function updateScoreBadge() {}
+function closeInspector() {}
+function updateFoldableHighlights() {}
+function updateBatchPlaceFoldControls() {}
+function clearViewerSearch() {}
+function renderGraphElements(elements) { cy.elements().remove(); cy.add(elements); }
+function calculateNetReductionWeight(net) {
+  return (net.transitions || []).reduce((sum, transition) => sum + Number(transition.tau || 1), 0);
+}
+__CONTEXT_FUNCTION__
+__SAVE_HANDLER__
+__RESTORE_FUNCTION__
+__OPEN_HANDLER__
+__COMPONENT_UNFOLD__
+function openBytes(bytes, filename) {
+  inputOpenSession.files = [{ name: filename, content: bytes }];
+  inputOpenSession.value = filename;
+  inputOpenSession.listeners.change();
+}
+function saveBytes() {
+  const count = savedDownloads.length;
+  btnSaveSession.listeners.click({ stopPropagation() {} });
+  if (savedDownloads.length !== count + 1 || typeof savedDownloads[count] !== 'string') {
+    throw new Error('Save Session did not create a downloadable snapshot');
+  }
+  return savedDownloads[count];
+}
+function graphSignature() {
+  return JSON.stringify(cy.elements().jsons().map(element => ({
+    group: element.group,
+    data: element.data,
+    classes: element.classes,
+    position: element.position
+  })).sort((left, right) => (left.group + ':' + left.data.id).localeCompare(right.group + ':' + right.data.id)));
+}
+function assertNoScoreMetadata(documentContext, label) {
+  const scoreFields = ['finalSm', 'reductionOutcome', 'finalSmAvailable', 'accumulatedReductionWeight', 'incompleteReason'];
+  for (const key of scoreFields) {
+    if (Object.prototype.hasOwnProperty.call(documentContext, key)) {
+      throw new Error(label + ' contains stray score field ' + key);
+    }
+  }
+}
+function assertViewport(zoom, x, y, label) {
+  if (cy.zoom() !== zoom || cy.pan().x !== x || cy.pan().y !== y) throw new Error(label + ' changed the camera');
+}
+openBytes(nestedInput, 'nested-session.json');
+if (cy.elements().length !== 41 || reductionOutcome !== null || payload.final_sm_available !== false) {
+  throw new Error('Original nested composite session did not open without score evidence');
+}
+const originalGraph = graphSignature();
+assertViewport(0.45, 280, 40, 'Opening the source session');
+if (cy.getElementById('t8').data('function_restoration').elements.length !== 12) {
+  throw new Error('Original nested level0 restoration data did not open');
+}
+viewerActionHistory.undoStack.push({ label: 'keep on rejection' });
+viewerActionHistory.redoStack.push({ label: 'keep redo on rejection' });
+const clearsBeforeRejectedOpen = historyClearCount;
+openBytes(invalidScore, 'invalid-score.json');
+if (!shownErrors.some(message => message.includes('incomplete reduction cannot include a final SM')) ||
+    graphSignature() !== originalGraph || historyClearCount !== clearsBeforeRejectedOpen ||
+    viewerActionHistory.undoStack.length !== 1 || viewerActionHistory.redoStack.length !== 1 || inputOpenSession.value !== '') {
+  throw new Error('Rejected score metadata changed the active session or its history');
+}
+assertViewport(0.45, 280, 40, 'Rejected Open Session');
+const firstDownload = JSON.parse(saveBytes());
+assertNoScoreMetadata(firstDownload.document, 'First save');
+openBytes(JSON.stringify(firstDownload), 'new-session.json');
+if (graphSignature() !== originalGraph) throw new Error('Open after Save changed graph, names, or positions');
+assertViewport(0.45, 280, 40, 'Open after Save');
+if (viewerActionHistory.undoStack.length || viewerActionHistory.redoStack.length) {
+  throw new Error('Successful Open Session retained chronological history');
+}
+openBytes(browserDownload, 'ui_session_save-7.json');
+if (shownErrors.length !== 1 || cy.elements().length !== 41 || graphSignature() !== originalGraph) {
+  throw new Error('Known browser download was not recovered through Open Session');
+}
+assertViewport(0.45, 280, 40, 'Opening the recovered browser download');
+if (Object.prototype.hasOwnProperty.call(payload, 'reduction_outcome') && payload.reduction_outcome !== null) {
+  throw new Error('Recovered composite acquired a Reduction Outcome');
+}
+const restoredCall = cy.getElementById('t8');
+if (!restoredCall.length || restoredCall.data('function_restoration').elements.length !== 12) {
+  throw new Error('Recovered session lost retained level0() state');
+}
+const unfoldResult = performComponentLocalUnfold(restoredCall);
+if (!unfoldResult || !unfoldResult.success || cy.getElementById('t8').length ||
+    !cy.getElementById('compound_level0').length || !cy.getElementById('inline_level0__compound_level1').length) {
+  throw new Error('Component-Local Unfold of level0() failed after recovery');
+}
+assertViewport(0.45, 280, 40, 'Component-Local Unfold after recovery');
+const expandedGraph = graphSignature();
+const secondDownload = JSON.parse(saveBytes());
+assertNoScoreMetadata(secondDownload.document, 'Second save');
+openBytes(JSON.stringify(secondDownload), 'continued-session.json');
+if (graphSignature() !== expandedGraph || cy.elements().length !== 50) {
+  throw new Error('Second Open lost the continued nested edit');
+}
+assertViewport(0.45, 280, 40, 'Second Open after continued edit');
+if (shownErrors.length !== 1 || historyClearCount !== clearsBeforeRejectedOpen + 3) {
+  throw new Error('Successful Open Session lifecycle did not clear history exactly once per open');
+}
+console.log('PASS');
+""";
+        script = script.replace("__CONTEXT_FUNCTION__", context_function.group(0).replace("{{TITLE_JSON}}", '"UI"'))
+        script = script.replace("__SAVE_HANDLER__", save_handler.group(0))
+        script = script.replace("__RESTORE_FUNCTION__", restore_function.group(0))
+        script = script.replace("__OPEN_HANDLER__", open_handler.group(0))
+        script = script.replace("__COMPONENT_UNFOLD__", component_unfold.group(0))
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, f"Nested session lifecycle failed: {proc.stderr}")
+        self.assertIn("PASS", proc.stdout)
+
+    def test_incomplete_save_tracks_live_weight_after_local_unfold_and_reopen(self):
+        html = _read_template_html()
+        extracted = {
+            'document_context': re.search(
+                r"function getFoldStateDocumentContext\(\) \{.*?(?=\n      if \(btnSaveSession)", html, re.S
+            ),
+            'restore': re.search(
+                r"function restoreFoldStateSnapshot\(snapshot\) \{.*?(?=\n      if \(btnOpenSession)", html, re.S
+            ),
+            'local_unfold': re.search(
+                r"function performComponentLocalUnfold\(node\) \{.*?(?=\n\n      function handleRightClickUnfold)", html, re.S
+            ),
+            'current_graph': re.search(
+                r"function currentGraphToNet\(\) \{.*?(?=\n      function buildCurrentGraphWithExpandedCall)", html, re.S
+            ),
+            'calculate_weight': re.search(
+                r"function calculateNetReductionWeight\(net\) \{.*?(?=\n\n      function updateScoreBadge)", html, re.S
+            ),
+            'update_score': re.search(
+                r"function updateScoreBadge\(net\) \{.*?(?=\n      const viewerSearchInput)", html, re.S
+            )
+        }
+        for name, match in extracted.items():
+            self.assertIsNotNone(match, f"Could not extract production {name} function")
+
+        script = r"""
+const fs = require('fs');
+const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
+const { parseFoldStateSnapshot, serializeFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const { captureViewport, restoreViewport } = require('./code2petri/viewer/engine/viewport.js');
+const source = parseFoldStateSnapshot(fs.readFileSync('tests/fixtures/viewer_live_weight_incomplete.json', 'utf8'));
+const cy = cytoscape({ headless: true, elements: [] });
+const foldEngine = {
+  cfg: {}, stepCounter: 0, rememberedCustomNames: new Map(),
+  calculateSMScore: () => 0
+};
+let payload = {};
+let activeDocument = {};
+let dockedSidebarVisible = true;
+let initialNet = { places: [], transitions: [], arcs: [] };
+let foldSteps = [];
+let totalSteps = 0;
+let currentStep = 0;
+let stepNets = [];
+let reductionOutcome = null;
+let initialSm = 0;
+let isFoldMode = false;
+const calleeNetsMap = {};
+const expandedNodes = new Map();
+const exceptionDisplay = { getOpacity: () => 1, setOpacity() {} };
+const foldControls = { style: {} };
+const badgeSm = { style: {}, classList: { add() {}, remove() {} } };
+const labelSm = { textContent: '', style: {} };
+const valSm = { textContent: '', style: {} };
+const analysisStatus = { textContent: '', title: '', style: {} };
+const labelAccumulated = { textContent: '', style: {} };
+const valAccumulated = { textContent: '', style: {} };
+const infoTitle = { textContent: '' };
+const infoDesc = { textContent: '' };
+const viewerActionHistory = { clear() {} };
+function setActiveDocumentMetadata(value) { activeDocument = value; }
+function setDockedSidebarVisible(value) { dockedSidebarVisible = value; }
+function refreshCompoundDepthPresentation() {}
+function updateUI() {}
+function closeInspector() {}
+function updateFoldableHighlights() {}
+function updateBatchPlaceFoldControls() {}
+function clearViewerSearch() {}
+function renderGraphElements(elements) { cy.elements().remove(); cy.add(elements); }
+global.document = { title: '', querySelector: () => ({ textContent: '' }) };
+__DOCUMENT_CONTEXT__
+__RESTORE__
+__LOCAL_UNFOLD__
+__CURRENT_GRAPH__
+__CALCULATE_WEIGHT__
+__UPDATE_SCORE__
+restoreFoldStateSnapshot(source);
+if (valAccumulated.textContent !== '1.0') throw new Error('Fixture did not start at accumulated weight 1.0');
+const result = performComponentLocalUnfold(cy.getElementById('t_component'));
+if (!result || !result.success || cy.getElementById('t_component').length || !cy.getElementById('t_inner').length) {
+  throw new Error('Local unfold did not replace the retained component');
+}
+const liveWeight = calculateNetReductionWeight(currentGraphToNet());
+if (liveWeight !== 7 || valAccumulated.textContent !== '7.0') {
+  throw new Error('Unfolded graph and visible accumulated weight did not reach 7.0');
+}
+const saved = serializeFoldStateSnapshot({
+  cy,
+  engine: foldEngine,
+  document: getFoldStateDocumentContext()
+});
+const reopened = parseFoldStateSnapshot(JSON.stringify(saved));
+if (reopened.document.accumulatedReductionWeight !== liveWeight) {
+  throw new Error('Saved accumulated weight did not match the live graph');
+}
+restoreFoldStateSnapshot(reopened);
+const reopenedLiveWeight = calculateNetReductionWeight(currentGraphToNet());
+if (reopenedLiveWeight !== liveWeight || valAccumulated.textContent !== '7.0') {
+  throw new Error('Reopened graph and displayed accumulated weight did not match');
+}
+console.log('PASS');
+""".replace('__DOCUMENT_CONTEXT__', extracted['document_context'].group(0).replace('{{TITLE_JSON}}', '"Fixture"'))
+        for placeholder, key in (
+            ('__RESTORE__', 'restore'),
+            ('__LOCAL_UNFOLD__', 'local_unfold'),
+            ('__CURRENT_GRAPH__', 'current_graph'),
+            ('__CALCULATE_WEIGHT__', 'calculate_weight'),
+            ('__UPDATE_SCORE__', 'update_score'),
+        ):
+            script = script.replace(placeholder, extracted[key].group(0))
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, f"Live accumulated-weight round trip failed: {proc.stderr}")
         self.assertIn("PASS", proc.stdout)
 
 

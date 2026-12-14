@@ -1,0 +1,33 @@
+{
+  "generator_commit": "07d5eb486870b2a511d6ecb1203a1f9465a3d896",
+  "generator_branch": "codex/phase-2.8.2-call-refolding",
+  "date": "2026-11-30",
+  "source_fixture": "browser_cases.py",
+  "source_fixture_sha256": "9f0ea32aaf55a2868fb96532d96b95c667e5c2552f0f1ac53c537cd13f95cc95",
+  "source_game_commit": null,
+  "related_review": "../../../reviews/phase-2.8.2-implementation-review-round-06.md",
+  "files": {
+    "browser_cases.py": {
+      "bytes": 1030,
+      "sha256": "9f0ea32aaf55a2868fb96532d96b95c667e5c2552f0f1ac53c537cd13f95cc95"
+    },
+    "ui.html": {
+      "bytes": 1394534,
+      "sha256": "990188b43acee836ba1e472969bd61e6ca951042bc57896af9d4344029e924e9"
+    },
+    "nested-session.json": {
+      "bytes": 275002,
+      "sha256": "ff69d56c407895fcf21d975257543c4430444c819ddbdde183074665b6697a4f"
+    },
+    "prior-browser-download.json": {
+      "bytes": 179928,
+      "sha256": "dd12c198ba5506f159116df3caa43c6255b5e512cefc96f07d16e00469ce88bf"
+    },
+    "invalid-score.json": {
+      "bytes": 261676,
+      "sha256": "0833db832bf20eef08fe2f5e1033dd9640b203d7b212c38a17b0b5c5731a974c"
+    }
+  },
+  "generation_command": "python3 -m code2petri.engine .scratch/code2petri/exports/browser-checks/07d5eb486870b2a511d6ecb1203a1f9465a3d896/browser_cases.py --target-function demo --context .scratch/code2petri/exports/browser-checks/07d5eb486870b2a511d6ecb1203a1f9465a3d896/browser_cases.py --output .scratch/code2petri/exports/browser-checks/07d5eb486870b2a511d6ecb1203a1f9465a3d896/ui.html --project-title \"Guide UI\"",
+  "browser_acceptance": "pending human browser run; no rendered browser result claimed"
+}

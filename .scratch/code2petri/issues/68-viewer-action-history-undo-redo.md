@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-human
+**Status:** resolved
 
 - [x] Cover individual elementary/structural folds, Batch Place Fold, Fold-Entire-Function, Component-Local Unfold, committed renames, completed node moves, Reset, precomputed fold-step changes, and function-call expansion/collapse. Save/export, search typing/highlighting, selection, inspection, sidebar visibility, pan, and zoom do not add entries.
 - [x] Record one gesture as one entry, including every internal reduction in a batch/function fold and every moved descendant or selected node in a completed compound/group drag. Expose the same boundary for Ticket 69 to group its entire multi-level Reveal. Uncommitted typing and unchanged/cancelled drags create no entry.
@@ -19,7 +19,7 @@
 - [x] Keep restoration capture compact and detached, avoiding recursive duplication of legacy aliases, document/playback payloads, or full metadata catalogs across history entries. Eviction and branch clearing release unreachable records; later live edits cannot mutate retained before/after states.
 - [x] Verify through production generated-viewer actions with real bundled Cytoscape: every approved mutation route, whole-gesture grouping, exact Undo/Redo, remembered names after unfold/refold, compound/group moves, playback/expansion controls, continued component allocation, partial progress, branching, no-ops, injected failures, retention eviction, and current-camera preservation.
 - [x] Exercise production save/open with nested history and metadata: files contain the current graph without action stacks, remain compact and compatible, reopen with empty action history, and continue ordinary folding/local unfolding. Rejected Open and failed history restoration leave current state intact.
-- [ ] Check actual generated-HTML browser behavior for toolbar placement, disabled state, pointer drag grouping, focus, native text shortcuts, surviving drafts, hidden-sidebar preferences, and zoom/pan. Report missing browser acceptance as a gap; mocked DOM or source-pattern checks alone do not establish those behaviors.
+- [x] Check actual generated-HTML browser behavior for toolbar placement, disabled state, pointer drag grouping, focus, native text shortcuts, surviving drafts, hidden-sidebar preferences, and zoom/pan. Report missing browser acceptance as a gap; mocked DOM or source-pattern checks alone do not establish those behaviors.
 
 ## Context and decisions
 
@@ -35,3 +35,15 @@ Specification: [Phase 2.8.1 — Viewer Search and Action History](../specs/phase
 - 2026-10-17: Documentation moved to standalone Phase 2.8.1. The further-splitting proposal was withdrawn after the model-context assessment, following the user's preference to retain the original tickets when context is sufficient. Scope and blockers are unchanged; no child issues or implementation were created.
 - 2026-10-17: Implemented in `44f18f5` with the shared reveal/history rollback fix in `3888388`. Focused history, search, snapshot, batch, and function-fold acceptance passed 53 tests; generated viewer JavaScript syntax checks and `git diff --check` passed. The combined viewer suite passed 179/180; its sole error is an unchanged CLI integration test expecting `initial_net` on a raw `PetriNet`, outside this viewer change. Rendered browser acceptance remains open because the CUA browser policy denied the local HTML URL and prohibited local-server or alternate-browser workarounds.
 - 2026-10-17: The user manually confirmed Undo and Redo work in the generated viewer. The wider browser checklist remains open for toolbar disabled state, pointer drag grouping, focus/native text shortcuts, draft continuity, sidebar preference, and zoom/pan.
+
+### 2026-11-18 — Browser walkthrough
+
+Follow [E — Undo and Redo](../reviews/browser-checks/E-undo-redo.md) for the numbered actions and expected screen results. The [section list](../reviews/browser-checks/README.md) covers the remaining tickets using the regenerated hardening candidate.
+
+### 2026-11-18 — User browser results
+
+The user confirmed that all walkthrough steps E1–E9 passed on the prepared hardening candidate. Toolbar availability, one-action Undo/Redo, pointer/group dragging, text-field and graph shortcuts, surviving drafts, sidebar/view preferences, branching, and save/reopen history behavior produced the expected results. Browser name/version was not supplied.
+
+### 2026-11-30 — Closeout
+
+The completed checklist and browser steps E1–E9 were confirmed by the focused Viewer Action History rerun. The focused closeout run passed all 77 tests. [Closeout evidence](../reviews/browser-checks/README.md#closeout-check-for-tickets-6368).

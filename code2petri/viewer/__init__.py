@@ -3,7 +3,7 @@ import json
 import os
 from typing import Any, Dict, Optional, Union
 
-from code2petri.fold import FoldResult
+from code2petri.fold import FoldResult, ReductionOutcome
 from code2petri.model import PetriNet
 
 
@@ -48,6 +48,7 @@ def _load_engine_scripts() -> str:
     session_snapshot_path = os.path.join(engine_dir, "session_snapshot.js")
     action_history_path = os.path.join(engine_dir, "action_history.js")
     graph_search_path = os.path.join(engine_dir, "graph_search.js")
+    exception_display_path = os.path.join(engine_dir, "exception_display.js")
     with open(pnml_path, "r", encoding="utf-8") as f:
         pnml_content = f.read()
     with open(engine_path, "r", encoding="utf-8") as f:
@@ -62,10 +63,12 @@ def _load_engine_scripts() -> str:
         action_history_content = f.read()
     with open(graph_search_path, "r", encoding="utf-8") as f:
         graph_search_content = f.read()
+    with open(exception_display_path, "r", encoding="utf-8") as f:
+        exception_display_content = f.read()
     return (
         f"{pnml_content}\n\n{engine_content}\n\n{viewport_content}"
         f"\n\n{transient_classes_content}\n\n{session_snapshot_content}\n\n{action_history_content}"
-        f"\n\n{graph_search_content}"
+        f"\n\n{graph_search_content}\n\n{exception_display_content}"
     )
 
 
@@ -133,9 +136,18 @@ def generate_html(
         }
     elif isinstance(net_or_fold, FoldResult):
         fold_dict = net_or_fold.to_dict()
-        display_title = title if title is not None else f"SM Score = {net_or_fold.final_sm}"
+        if net_or_fold.outcome == ReductionOutcome.INCOMPLETE:
+            display_title = title if title is not None else "Final SM unavailable — reduction incomplete"
+            mode_desc = (
+                "Reduction incomplete. "
+                f"Accumulated Reduction Weight = {net_or_fold.accumulated_weight:g}."
+            )
+            if net_or_fold.incomplete_reason:
+                mode_desc += f" {net_or_fold.incomplete_reason}."
+        else:
+            display_title = title if title is not None else f"SM Score = {net_or_fold.final_sm}"
+            mode_desc = "Interactive step playback of ProM-aligned structural reductions."
         mode_label = "Fold Reduction View"
-        mode_desc = "Interactive step playback of ProM-aligned structural reductions."
         payload = {
             "mode": "fold",
             "title": display_title,
