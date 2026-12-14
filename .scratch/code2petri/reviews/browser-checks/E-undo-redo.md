@@ -1,10 +1,10 @@
 # E — Undo, Redo, dragging, and names
 
-For [Ticket 68](../../issues/68-viewer-action-history-undo-redo.md). Open [ui.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/ui.html).
+For [Ticket 68](../../issues/68-viewer-action-history-undo-redo.md). Open [ui.html](../../exports/browser-checks/round08-repacked-20261214/ui.html).
 
 | Step | What to do | Expected result |
 | --- | --- | --- |
-| E1 | Look beside Search. Click the highlighted `p1` between `marker_a` and `marker_b`. | Undo/Redo are readable and fit the toolbar. Initially both are disabled. After folding, Undo becomes available. |
+| E1 | Look beside Search. Click the highlighted `p1` between `marker_a` and `marker_b`, then press **Fold** in the inspector. | Undo/Redo are readable and fit the toolbar. Initially both are disabled. Selection alone leaves history unchanged; after folding, Undo becomes available. |
 | E2 | Click **Undo**, then **Redo**. | One click reverses the whole fold; the next restores it. Button availability follows the current history. |
 | E3 | Zoom/pan somewhere else, hide the sidebar, and Undo/Redo again. | Your current view and hidden-sidebar preference are retained. |
 | E4 | Reload. Drag the `level0()` container, then Undo once. Repeat with several nodes selected by a Shift-drag selection box. | One Undo restores the entire completed drag, including moved descendants or selected nodes. Redo repeats that recorded move. |

@@ -1,6 +1,6 @@
 # B — Hide and show the sidebar
 
-For [Ticket 64](../../issues/64-hide-recall-docked-sidebar.md). Open [ui.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/ui.html).
+For [Ticket 64](../../issues/64-hide-recall-docked-sidebar.md). Open [ui.html](../../exports/browser-checks/round08-repacked-20261214/ui.html).
 
 | Step | What to do | Expected result |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ For [Ticket 64](../../issues/64-hide-recall-docked-sidebar.md). Open [ui.html](.
 | B3 | Search for `marker_a`, inspect its rectangle, and type `unfinished name` in **Name** without pressing **Save**. Hide/show the sidebar. | The same unfinished text returns. The rectangle's label has not been renamed. |
 | B4 | Hide the sidebar, then inspect a different rectangle. Show it. | It shows the new node's details. Hiding stayed in effect until you explicitly showed it. |
 | B5 | Hide the sidebar, click blank graph background, then show it. | It shows the empty inspection state. |
-| B6 | Reload. Hide the sidebar and click the highlighted `p1` circle between `marker_a` and `marker_b`. Show the sidebar. | The fold works while hidden. The sidebar opens only on your explicit click and shows applicable details/actions. |
+| B6 | Reload. Hide the sidebar and click the highlighted `p1` circle between `marker_a` and `marker_b`. Show the sidebar and press **Fold**. | The place is selected while the sidebar stays hidden. It opens only on your explicit click and offers the applicable fold action. |
 | B7 | Save once while the sidebar is shown and once while hidden. Open each download while the host viewer has the opposite state. | Each session restores its own shown/hidden setting and saved view. You can continue clicking/folding. |
 | B8 | Open [legacy-session.json](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/legacy-session.json), then try [invalid-sidebar.json](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/invalid-sidebar.json). | The older session defaults to shown. The invalid file is rejected without replacing the current graph or visibility. |
 | B9 | Use Tab until the edge tab has a visible focus outline. Use Enter and Space to operate it. Also focus **Name**, then hide using the pointer. | The tab works with the keyboard. Focus moves out of hidden content. Further Tab presses cannot enter the hidden sidebar. Showing it restores ordinary keyboard access. |

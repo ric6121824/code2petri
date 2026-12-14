@@ -91,3 +91,13 @@ The user retested the `efe8d41` candidate and reported the same Open → Save �
 ### 2026-11-30 — Live accumulated-weight persistence fixed
 
 Round 07 found that Save Session used a precomputed playback net for `accumulatedReductionWeight`, even after local graph edits. Commit `0cc4ec8` now uses the same live graph conversion as the viewer display and PNML export, falling back only when that converter is unavailable. The small regression fixture exercises Component-Local Unfold from weight 1.0 to 7.0, then save, parse/reopen, and display checks. The focused snapshot and download test classes pass 18 tests. A fresh browser candidate is preserved at [the Round 07 export folder](../exports/browser-checks/0cc4ec8deaa98def4e9cc064a74c6b0ba2ad9799/); manual browser acceptance remains pending.
+
+### 2026-12-01 — Round 08 toolbar sizing update
+
+The working tree gives the incomplete-result status a dedicated toolbar grid slot, moves the responsive wrap breakpoint to 1280px, and wraps the controls so narrow windows keep the actions reachable. The accumulated-weight label is visually compact and retains its full accessible name; the full incomplete reason remains available on the keyboard-focusable status. The rendered check and results are recorded immediately below. The live/JSON/PNML comparison remains open.
+
+### 2026-12-01 — Round 08 toolbar browser check
+
+The regenerated Dots candidate was checked in VS Code `1.148.0` / Electron `43.8.10` / Chrome `150.0.7871.250`. At a 760px viewport, the incomplete-result status wrapped into two toolbar rows without horizontal overflow; all four actions remained within the viewport. The visible status remained compact, the complete reason was available through `aria-label` and `title`, Final SM remained unavailable, and accumulated weight remained separately visible as `61.0`. A generated single-exit control retained Final SM `3.0` at the same width. At 1024px the toolbar fit on one row.
+
+The artifact identities and check details are in the [Round 08 browser pack](../exports/browser-checks/d903de0-working-tree-20261201/README.md). This does not cover the historical invalid-fallback session, click-feedback refusal behavior, saved JSON/PNML parity, or the remaining public API/export/session verification; keep those checklist rows open. No test suites were run for this browser pass.

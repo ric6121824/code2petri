@@ -6,9 +6,11 @@ Use these three cases.
 
 | Case | Open this HTML | Then load |
 | --- | --- | --- |
-| Small | [completed.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/completed.html) | Nothing |
-| Representative large graph | [Pong HTML](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/pong.html) | [Pong session](../../exports/phase-2.8.2/6d7d0d3f0ebd25f27ea2b67128725cf4160ec758/pong_global_foldable_session_save.json) |
-| Nested restoration | [ui.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/ui.html) | [nested-session.json](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json) |
+| Small | [completed.html](../../exports/browser-checks/round08-repacked-20261214/completed.html) | Nothing |
+| Representative large graph | [Pong HTML](../../exports/browser-checks/round08-repacked-20261214/pong.html) | [Pong session](../../exports/phase-2.8.2/6d7d0d3f0ebd25f27ea2b67128725cf4160ec758/pong_global_foldable_session_save.json) |
+| Nested restoration | [Round 08 ui.html](../../exports/browser-checks/round08-repacked-20261214/ui.html) | [nested-session.json](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json) |
+
+For all cases, open the Round 08 HTML above before loading or reopening a session. The previously linked `1dc8d06` HTML predates the composite snapshot repair and can save a file it rejects on reopening. The uncommitted Round 08 fixture viewers reuse the original graph payloads; see their [README](../../exports/browser-checks/round08-repacked-20261214/README.md).
 
 | Step | What to do | Expected result |
 | --- | --- | --- |
@@ -51,5 +53,13 @@ The regenerated build is [`ui.html`](../../exports/browser-checks/07d5eb486870b2
 ## Round 07 live-weight candidate, 2026-11-30
 
 The stale accumulated-weight fix is preserved in [`ui.html`](../../exports/browser-checks/0cc4ec8deaa98def4e9cc064a74c6b0ba2ad9799/ui.html) with the compact [`incomplete-local-unfold.json`](../../exports/browser-checks/0cc4ec8deaa98def4e9cc064a74c6b0ba2ad9799/incomplete-local-unfold.json) reproduction. It starts at 1.0; after right-clicking `nested()` to unfold its retained inner transition, the live weight should be 7.0. Save, reopen, and check that the graph and displayed weight remain 7.0. The browser/version and results have not yet been reported for this candidate; acceptance remains pending.
+
+## Version check, 2026-12-14
+
+The user reported that a later saved file could not be opened. The main table above was still linking the nested case to the older `1dc8d06` viewer; it now points to the Round 08 working-tree viewer. A recent `ui_session_save-17.json` in Downloads (179,973 bytes; SHA-256 `e5232040e99bb91b3165743cdf797289e3d12c531caef6fd248f3e17a77e7b2b`) has the known composite shape with `finalSm: null` and no Reduction Outcome. The parser extracted from the old HTML rejects that file with `document.finalSm cannot be null without a Reduction Outcome`; the parser extracted from the Round 08 HTML accepts its 41 elements and normalizes that legacy field. The file's originating viewer and the user's precise error have not been independently confirmed. This parser replay is not a rendered-browser I3–I5 pass; retry the saved file and the subsequent save/reopen sequence in the Round 08 HTML.
+
+## User result, 2026-12-14
+
+The user reported that all Section I tests passed. Exact browsers, versions, and builds were not specified in that report. They also reported slow folding/unfolding of `p79` in the old Pong HTML and slow opening of a later saved file. The saved file and optimization follow-up are recorded in [Ticket 79](../../issues/79-pong-fold-and-session-performance.md).
 
 [Back to the section list](README.md)

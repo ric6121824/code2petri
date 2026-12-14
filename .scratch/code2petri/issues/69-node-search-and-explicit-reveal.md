@@ -62,3 +62,7 @@ The backend-inlined node IDs remain clipped in the inspector, though hovering re
 ### 2026-11-30 — Place selection and folding
 
 A single click selects and inspects a place. A separate explicit fold action runs the eligible reduction. The inspection shows the selected place and its ID, whether or not a fold is available. The **Fold** button belongs in the inspector. With the sidebar hidden, reveal the inspector to use the action.
+
+### 2026-12-01 — Round 08 working-tree progress
+
+The integrated working tree presents a place Fold action in the inspector, makes place taps inspect without folding, provides a keyboard-accessible node-ID copy action, and wraps Search details. The generated-viewer suite passed 187 tests before the subsequent clipboard fallback change. Rendered long-path, copy, hidden-sidebar, and Search Locate/Reveal checks remain open on a named build.

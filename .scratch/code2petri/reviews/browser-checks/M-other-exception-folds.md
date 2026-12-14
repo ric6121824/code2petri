@@ -1,6 +1,6 @@
 # M — Choices, loops, and structural folds with exception paths
 
-For [Ticket 78](../../issues/78-structural-folds-with-exception-outcomes.md), including the hardening branch's structural-restoration fix. Open [ui.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/ui.html), then load each example with **Open Session…**.
+For [Ticket 78](../../issues/78-structural-folds-with-exception-outcomes.md), open the Round 08 [ui.html](../../exports/browser-checks/round08-repacked-20261214/ui.html), then load each example with **Open Session…**. For a place trigger, select the circle and press **Fold** in the inspector. The Marked Graph uses its separate inspector action.
 
 | Example session | Trigger | Expected normal connection after folding | Error destination |
 | --- | --- | --- | --- |
@@ -54,5 +54,7 @@ The agent verifies stale candidates, injected rollback, metadata validation, his
 The user reported M1–M7 passed for all six example graphs and M8–M9 passed using the `1dc8d06` examples. The report asks for a clearer color on `fork` to show that it can trigger a Marked Graph fold. It also records that the user could not find a **Contract Marked Graph** action in the K, J6, and G/L real-example workflows. Those workflows exercise other exception behavior and do not establish a Marked Graph candidate by themselves. Assess whether a suitable real example and candidate exist before drawing a conclusion about that coverage.
 
 M6's export actions were reported passed. Corresponding PNML and session files have not been identified for independent comparison of topology and accumulated weight. Browser name and version were not recorded.
+
+**User report, 2026-12-14:** All Section M checks passed. Browser/version and matching export filenames were not specified; independent export comparison remains open.
 
 [Back to the section list](README.md)

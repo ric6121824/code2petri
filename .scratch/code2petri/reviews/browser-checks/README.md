@@ -1,6 +1,6 @@
 # Browser checks, one section at a time
 
-Prepared 2026-11-18 against `codex/exception-ticket77-hardening` at `1dc8d06`, including its Round 05 restoration fixes. Open the guide for the ticket you want to check. Each numbered row is one small check with a visible expected result. You can report `B3 passed` or `L2 failed` and describe what appeared.
+The active guides use the [Round 08 fixture viewer pack](../../exports/browser-checks/round08-repacked-20261214/README.md), with G2 retaining the separately generated Round 08 Dots viewers. Historical results remain attributed to the `1dc8d06` artifacts. Each numbered row is a small check with a visible expected result; report the step and what appeared.
 
 Your earlier Ticket 66 A/B/C results are already recorded. The sections below cover the remaining browser work.
 
@@ -12,25 +12,25 @@ Your earlier Ticket 66 A/B/C results are already recorded. The sections below co
 | [D](D-colors.md) | 67 | Nested colors and older sessions | User passed D1–D7 on November 18 |
 | [E](E-undo-redo.md) | 68 | Buttons, shortcuts, dragging, and names | User passed E1–E9 on November 18 |
 | [F](F-search.md) | 69 | Search, Locate, and Reveal | F1–F8 passed; G2.1 long-path readability failed |
-| [G](G-refolding.md) | 71–72 | Gold calls, exception routes, and restored layouts | G1 and G2.2–G2.10 reported passed. ID clipping, local-unfold layout, toolbar overflow, and full export comparison remain open. |
+| [G](G-refolding.md) | 71–72 | Resolved calls, exception routes, and restored layouts | User reported Section G passed on December 14; exact build and browser were not specified. Independent matching export comparison remains open. |
 | [H](H-incomplete-results.md) | 73 | Preserved exits and unavailable final score | H1–H7 passed and H5 PNML verified. G2 toolbar overflow remains open. Historical case unavailable. |
-| [I](I-downloads.md) | 52 | Completed downloads in each available browser | Small and Pong cases passed. For the nested case, I1 passed, I2 has no recorded pass, I3 failed, and I4–I5 were untested. |
-| [J](J-exception-opacity.md) | 75 | Dim and show exception paths | Ready on the hardening candidate |
-| [K](K-sequence-exceptions.md) | 76 | Click `p5` and `p6` in the saved example | K1–K11 reported passed. Saved loop and handler verified. |
-| [L](L-distinct-and-nested-exceptions.md) | 77 | Different handlers and both `_coerce_direction()` contexts | User tested L1–L7. Handler-place renaming is deferred. Independent export inspection remains open. |
-| [M](M-other-exception-folds.md) | 78 | Choices, loops, and structural folds with exception paths | M1–M9 reported passed. Marked Graph discoverability and independent export checks remain open. |
+| [I](I-downloads.md) | 52 | Completed downloads in each available browser | User reported all Section I checks passed on December 14; exact builds and browsers were not specified. Pong performance is tracked separately in [Ticket 79](../../issues/79-pong-fold-and-session-performance.md). |
+| [J](J-exception-opacity.md) | 75 | Dim and show exception paths | User reports all checks passed except J4, where restoring `draw_frame()` loses an exception route. |
+| [K](K-sequence-exceptions.md) | 76 | Fold `p5` and `p6` in the saved example | User reports all checks passed; the separately reported J4 restoration defect remains open. |
+| [L](L-distinct-and-nested-exceptions.md) | 77 | Different handlers and both `_coerce_direction()` contexts | User reports all checks passed and raised a question about the external exception end under `_adjacent_boxes()`. Independent export inspection remains open. |
+| [M](M-other-exception-folds.md) | 78 | Choices, loops, and structural folds with exception paths | User reports all checks passed. Independent export inspection remains open. |
 
-The [Round 08 handoff](../phase-2.8.2-implementation-review-round-08.md) records the approved call and place interactions for the next build. The steps below describe the older browser candidate.
+The [Round 08 handoff](../phase-2.8.2-implementation-review-round-08.md) records the approved call and place interactions.
 
 ## Before starting
 
 1. Record your browser name/version and the section letter. To start over, refresh the page with Cmd+R on Mac or Ctrl+R on Windows/Linux. This reloads the HTML's original graph and starts fresh history and viewing preferences. Use Save Session first to keep your current edits. If the section starts from a JSON file, load that file again through Open Session after refreshing.
-2. The guides link to a [prepared set of examples](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/README.md). Open the linked HTML in your normal browser. Use the viewer's **Open Session…** button to reopen JSON sessions. Keep PNML downloads for graph-export inspection.
-3. Use the search field to find a named node. Selecting a search result locates it. Then click the rectangle on the graph to inspect it. Clicking a highlighted circle can fold it, so use that only when a step asks you to fold.
+2. Open each linked Round 08 HTML in your normal browser. The JSON fixtures retain their original links and are loaded with **Open Session…**. Keep PNML downloads for graph-export inspection.
+3. Use the search field to find a named node. Selecting a search result locates it. Then click the node on the graph to inspect it. In the Round 08 candidate, click an eligible place and use **Fold** in the inspector; the older candidate may fold a highlighted place directly when clicked.
 4. Scroll to zoom. Drag with the right or middle mouse button to pan. A short right-click on a folded component performs Component-Local Unfold. Its sidebar button provides the same action when available.
 5. Record **Pass**, **Fail**, or **Not run** for each row. Keep a failed step's screenshot and downloaded files. Continue independent rows from a fresh tab.
 
-The linked example pack was regenerated from `1dc8d06`. The small control files use the same graph shapes as that branch's regression tests. Their fold targets, destinations, local unfolding, and valid/invalid session inputs have been checked headlessly. Their rendered browser results are for you to record. Keep this pack separate from the older exports in the original checkout, which predates the exception-outcome implementation.
+The Round 08 fixture pack combines the preserved `1dc8d06` graph payloads with the current Round 08 viewer. Its manifest records input and output hashes. Existing historical passes apply to their original builds; the repacked viewers have not received a full browser acceptance run.
 
 ## Saving your results
 

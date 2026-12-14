@@ -1,6 +1,6 @@
 # H — A graph that cannot safely reach a final score
 
-For [Ticket 73](../../issues/73-safe-fallback-and-incomplete-results.md). Open [incomplete.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/incomplete.html).
+For [Ticket 73](../../issues/73-safe-fallback-and-incomplete-results.md). Open [incomplete.html](../../exports/browser-checks/round08-repacked-20261214/incomplete.html).
 
 | Step | What to do | Expected result |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ For [Ticket 73](../../issues/73-safe-fallback-and-incomplete-results.md). Open [
 | H4 | Rename one rectangle with **Save**, change your view, then click **Save Session**. Open the download. | The name, graph, separate exits, and saved view return. Final SM stays unavailable. |
 | H5 | Export PNML and keep the file with the saved JSON. | The download completes. The reviewing agent checks that both exits and the unavailable-score status survive export. |
 | H6 | Try opening [invalid-score.json](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/invalid-score.json). | The contradictory score metadata is rejected before your current document or view changes. |
-| H7 | Open [completed.html](../../exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/completed.html). | This single-exit control has final SM `1`. Save/open/export continue to work. |
+| H7 | Open [completed.html](../../exports/browser-checks/round08-repacked-20261214/completed.html). | This single-exit control has final SM `1`. Save/open/export continue to work. |
 
 For a real Dots & Boxes continuation check, also record G2.4, G2.8, and G2.9. The hardening candidate calculates the saved total from the live graph. The user reported that the longer Dots & Boxes reason pushed toolbar buttons outside the window. Watch for that when checking H2. Keep the JSON session and PNML for the agent's comparison with the viewer. [Section G results](G-refolding.md#browser-results-2026-11-18).
 
