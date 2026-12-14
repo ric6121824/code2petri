@@ -154,6 +154,12 @@ _Avoid_: Function collapse, auto-fold all
 The selected function call occurrence and its contained eligible subgraphs within which function folding chooses and consumes reductions. Caller-owned entrance and exit places may anchor a reduction while remaining outside its consumed interior.
 _Avoid_: Whole-net selection, lexical scope
 
+**Viewer Build**:
+The versioned Code2Petri viewer application that opens and presents a graph. Its identity is independent of the graph's analysis and the schema of a Fold State Snapshot.
+
+**Analysis Export**:
+A data-only record of a fresh Code2Petri analysis for starting a viewer session, including document identity, the Petri net, and available callee nets and Fold Steps.
+
 **Fold State Snapshot**:
 A saved record of a net's current fold state and viewing state, sufficient to resume Live Fold Reduction and Component-Local Unfold with its component names, weights, layout, and viewport preserved.
 _Avoid_: Save file, session dump
