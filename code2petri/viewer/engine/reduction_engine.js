@@ -21,12 +21,20 @@
           this._activeAdjacency = null;
         }
 
-        _buildAdjacencyIndex() {
+        _buildAdjacencyIndex(ignoreExceptionAlternatives = false) {
           const outgoing = new Map();
           const incoming = new Map();
+          const isAlternative = function(node) {
+            if (!node || !node.hasClass || !node.hasClass('transition')) return false;
+            const metadata = node.data('metadata') || {};
+            return node.data('exception_alternative') === true || metadata.exception_alternative === true;
+          };
           this.cy.edges().forEach(function(edge) {
             const sourceId = edge.source().id();
             const targetId = edge.target().id();
+            // Validate normal structure on its own; the outcome interface is checked
+            // separately before offering an exception-aware fold.
+            if (ignoreExceptionAlternatives && (isAlternative(edge.source()) || isAlternative(edge.target()))) return;
             if (!outgoing.has(sourceId)) outgoing.set(sourceId, []);
             if (!incoming.has(targetId)) incoming.set(targetId, []);
             outgoing.get(sourceId).push(targetId);
@@ -221,11 +229,11 @@
           return { diffP: diffP, diffT: diffT };
         }
 
-        _findAllCandidates(candidates, findNodes) {
+        _findAllCandidates(candidates, findNodes, ignoreExceptionAlternatives = false) {
           candidates = Array.from(candidates || []).sort();
           const results = [];
           const previousAdjacency = this._activeAdjacency;
-          this._activeAdjacency = this._buildAdjacencyIndex();
+          this._activeAdjacency = this._buildAdjacencyIndex(ignoreExceptionAlternatives);
           try {
             for (let i = 0; i < candidates.length; i++) {
               for (let j = 0; j < candidates.length; j++) {
@@ -248,22 +256,22 @@
           return results;
         }
 
-        findAllSESECandidates(boundaryIds = null, minTransitions = 2) {
+        findAllSESECandidates(boundaryIds = null, minTransitions = 2, ignoreExceptionAlternatives = false) {
           const candidates = boundaryIds
             ? Array.from(boundaryIds)
             : this.cy.nodes('.place').map(function(n) { return n.id(); });
           return this._findAllCandidates(candidates, (sourceId, sinkId) => {
             return this.findSESENodes(sourceId, sinkId, minTransitions);
-          });
+          }, ignoreExceptionAlternatives);
         }
 
-        findAllScopedSESECandidates(boundaryIds, allowedNodeIds, minTransitions = 2) {
+        findAllScopedSESECandidates(boundaryIds, allowedNodeIds, minTransitions = 2, ignoreExceptionAlternatives = false) {
           const candidates = Array.from(boundaryIds || []).filter(function(nodeId) {
             return allowedNodeIds && allowedNodeIds.has(nodeId);
           });
           return this._findAllCandidates(candidates, (sourceId, sinkId) => {
             return this.findScopedSESENodes(sourceId, sinkId, allowedNodeIds, minTransitions);
-          });
+          }, ignoreExceptionAlternatives);
         }
       }
 
@@ -271,6 +279,8 @@
       class LiveFoldReductionEngine {
         constructor(cy, options = {}) {
           this.cy = cy;
+          this.expandedNodes = options.expandedNodes || null;
+          this.classifyEscapingExceptions = options.classifyEscapingExceptions || null;
           this.stepCounter = 0;
           this.history = [];
           this.cfg = {
@@ -836,6 +846,155 @@
           });
         }
 
+        _prepareOutcomeUnfoldPlan(opaqueNode, consumedSubnet, restore, summaries, internalEdges) {
+          const compoundRecords = consumedSubnet.consumedCompounds === undefined
+            ? [] : consumedSubnet.consumedCompounds;
+          const nodeRecords = consumedSubnet.nodes;
+          const restoredNodes = new Map();
+          const compoundById = new Map();
+          const restoredEdgeIds = new Set();
+          const boundaryArcIds = new Set();
+          const removedNodeIds = new Set([opaqueNode.id(), ...summaries.map(item => item.summaryId)]);
+          const currentNodes = new Map();
+          this.cy.nodes().forEach(node => {
+            if (!removedNodeIds.has(node.id())) currentNodes.set(node.id(), node);
+          });
+
+          const isCompound = record => {
+            const data = record && typeof record.data === 'function' ? record.data() : record && record.data;
+            const classes = record && typeof record.classes === 'function'
+              ? record.classes().join(' ')
+              : record && record.classes;
+            return Boolean(data && (data.is_compound === true || data.type === 'Compound Function Container')) ||
+              (typeof classes === 'string' && classes.split(/\s+/).includes('compound'));
+          };
+          const validNodeRecord = (record, requireCompound) => {
+            if (!record || record.group !== 'nodes' || !record.data ||
+                typeof record.data !== 'object' || Array.isArray(record.data) ||
+                typeof record.data.id !== 'string' || !record.data.id ||
+                (record.data.parent !== undefined && record.data.parent !== null &&
+                  (typeof record.data.parent !== 'string' || !record.data.parent)) ||
+                (record.position !== undefined && (!record.position ||
+                  !Number.isFinite(Number(record.position.x)) || !Number.isFinite(Number(record.position.y))))) {
+              return false;
+            }
+            if (requireCompound && !isCompound(record)) return false;
+            return true;
+          };
+
+          if (!Array.isArray(compoundRecords) || !Array.isArray(nodeRecords)) return null;
+          for (const compound of compoundRecords) {
+            if (!validNodeRecord(compound, true) || restoredNodes.has(compound.data.id) ||
+                this.cy.getElementById(compound.data.id).length) return null;
+            restoredNodes.set(compound.data.id, compound);
+            compoundById.set(compound.data.id, compound);
+          }
+          for (const node of nodeRecords) {
+            if (!validNodeRecord(node, false) || restoredNodes.has(node.data.id) ||
+                this.cy.getElementById(node.data.id).length) return null;
+            restoredNodes.set(node.data.id, node);
+          }
+
+          const getData = node => node && typeof node.data === 'function' ? node.data() : node && node.data;
+          const parentChainIsValid = (nodeId, parentId) => {
+            const seen = new Set([nodeId]);
+            let currentId = parentId;
+            while (currentId) {
+              if (typeof currentId !== 'string' || seen.has(currentId)) return false;
+              seen.add(currentId);
+              const parent = restoredNodes.get(currentId) || currentNodes.get(currentId);
+              if (!parent || !isCompound(parent)) return false;
+              const parentData = getData(parent);
+              currentId = parentData.parent || null;
+            }
+            return true;
+          };
+          for (const [nodeId, node] of restoredNodes) {
+            const data = getData(node);
+            if (data.parent && !parentChainIsValid(nodeId, data.parent)) return null;
+          }
+
+          const orderedCompounds = [];
+          const insertedCompoundIds = new Set();
+          const pendingCompounds = compoundRecords.slice();
+          while (pendingCompounds.length) {
+            const readyIndex = pendingCompounds.findIndex(compound => {
+              const parentId = compound.data.parent;
+              return !parentId || !compoundById.has(parentId) || insertedCompoundIds.has(parentId);
+            });
+            if (readyIndex < 0) return null;
+            const [compound] = pendingCompounds.splice(readyIndex, 1);
+            orderedCompounds.push(compound);
+            insertedCompoundIds.add(compound.data.id);
+          }
+
+          const availableNodeIds = new Set([...currentNodes.keys(), ...restoredNodes.keys()]);
+          const validateEdges = records => {
+            if (!Array.isArray(records)) return false;
+            for (const edge of records) {
+              if (!edge || edge.group !== 'edges' || !edge.data ||
+                  typeof edge.data !== 'object' || Array.isArray(edge.data) ||
+                  typeof edge.data.id !== 'string' || !edge.data.id ||
+                  typeof edge.data.source !== 'string' || !edge.data.source ||
+                  typeof edge.data.target !== 'string' || !edge.data.target ||
+                  this.cy.getElementById(edge.data.id).length || restoredEdgeIds.has(edge.data.id) ||
+                  !availableNodeIds.has(edge.data.source) || !availableNodeIds.has(edge.data.target)) {
+                return false;
+              }
+              restoredEdgeIds.add(edge.data.id);
+            }
+            return true;
+          };
+          if (!validateEdges(internalEdges) || !validateEdges(restore.edges)) return null;
+
+          const boundaryInArcs = consumedSubnet.boundaryInArcs === undefined ? [] : consumedSubnet.boundaryInArcs;
+          const boundaryOutArcs = consumedSubnet.boundaryOutArcs === undefined ? [] : consumedSubnet.boundaryOutArcs;
+          if (!Array.isArray(boundaryInArcs) || !Array.isArray(boundaryOutArcs)) return null;
+          const prepareBoundaryArcs = (records, isInput) => {
+            const planned = [];
+            for (const arc of records) {
+              if (!arc || typeof arc !== 'object' || Array.isArray(arc) ||
+                  typeof arc.sourceId !== 'string' || !arc.sourceId ||
+                  typeof arc.targetId !== 'string' || !arc.targetId ||
+                  (arc.edgeId !== undefined && (typeof arc.edgeId !== 'string' || !arc.edgeId)) ||
+                  (arc.id !== undefined && (typeof arc.id !== 'string' || !arc.id)) ||
+                  (arc.weight !== undefined && !Number.isFinite(Number(arc.weight))) ||
+                  (arc.classes !== undefined && typeof arc.classes !== 'string' && !Array.isArray(arc.classes))) {
+                return null;
+              }
+              if (['originalSourceId', 'originalTargetId'].some(key => arc[key] !== undefined &&
+                  arc[key] !== null && (typeof arc[key] !== 'string' || !arc[key]))) return null;
+              const sourceId = isInput
+                ? arc.sourceId
+                : (arc.originalSourceId || (arc.sourceId !== opaqueNode.id() ? arc.sourceId : null));
+              const targetId = isInput
+                ? (arc.originalTargetId || (arc.targetId !== opaqueNode.id() ? arc.targetId : null))
+                : arc.targetId;
+              if (!sourceId || !targetId) continue;
+              if (!availableNodeIds.has(sourceId) || !availableNodeIds.has(targetId)) return null;
+              const edgeId = arc.edgeId || arc.id;
+              if (edgeId) {
+                if (this.cy.getElementById(edgeId).length || restoredEdgeIds.has(edgeId) || boundaryArcIds.has(edgeId)) return null;
+                boundaryArcIds.add(edgeId);
+              }
+              planned.push({ sourceId, targetId, arc });
+            }
+            return planned;
+          };
+          const plannedBoundaryInArcs = prepareBoundaryArcs(boundaryInArcs, true);
+          const plannedBoundaryOutArcs = prepareBoundaryArcs(boundaryOutArcs, false);
+          if (!plannedBoundaryInArcs || !plannedBoundaryOutArcs) return null;
+
+          return {
+            compounds: orderedCompounds,
+            nodes: nodeRecords,
+            internalEdges: internalEdges,
+            outcomeEdges: restore.edges,
+            boundaryInArcs: plannedBoundaryInArcs,
+            boundaryOutArcs: plannedBoundaryOutArcs
+          };
+        }
+
         _unfoldSingleOpaqueTransition(opaqueNodeOrId) {
           const opaqueNode = typeof opaqueNodeOrId === 'string'
             ? this.cy.getElementById(opaqueNodeOrId)
@@ -846,6 +1005,54 @@
           if (!consumedSubnet) return null;
           const opaqueId = opaqueNode.id();
           const self = this;
+
+          if (consumedSubnet.outcomeRestore) {
+            const restore = consumedSubnet.outcomeRestore;
+            const summaries = restore.version === 1 ? [{ summaryId: restore.summaryId, destinationId: restore.destinationId }] : restore.summaries;
+            if (!Array.isArray(summaries) || !summaries.length) return null;
+            const expected = [
+              [opaqueId + '__outcome_0', restore.entryId, opaqueId],
+              [opaqueId + '__outcome_1', opaqueId, restore.exitId],
+              ...summaries.flatMap((item, index) => [
+                [opaqueId + '__outcome_' + (2 + 2 * index), restore.entryId, item.summaryId],
+                [opaqueId + '__outcome_' + (3 + 2 * index), item.summaryId, item.destinationId]
+              ])
+            ];
+            const interfaceIntact = expected.every(([id, source, target]) => {
+              const edge = self.cy.getElementById(id);
+              return edge.length && edge.isEdge() && edge.source().id() === source && edge.target().id() === target &&
+                Number(edge.data('weight') === undefined ? 1 : edge.data('weight')) === 1;
+            });
+            const summaryNodes = summaries.map(item => this.cy.getElementById(item.summaryId));
+            const internalEdges = restore.version === 5 ? consumedSubnet.internalEdges : [];
+            const validSummaries = summaries.every((item, index) => {
+              const summary = summaryNodes[index], metadata = summary.length ? (summary.data('metadata') || {}) : {};
+              return item.summaryId === opaqueId + (index ? '__exception_' + index : '__exception') && summary.length &&
+                metadata.exception_alternative === true && metadata.exception_alternative_of === opaqueId && summary.connectedEdges().length === 2;
+            });
+            if (![1, 2, 3, 4, 5].includes(restore.version) || !validSummaries ||
+                opaqueNode.connectedEdges().length !== 2 || !interfaceIntact ||
+                !Array.isArray(restore.edges) || !Array.isArray(consumedSubnet.nodes) ||
+                (restore.version === 5 && !Array.isArray(internalEdges)) ||
+                (consumedSubnet.consumedCompounds !== undefined && !Array.isArray(consumedSubnet.consumedCompounds))) return null;
+            const restorationPlan = this._prepareOutcomeUnfoldPlan(
+              opaqueNode, consumedSubnet, restore, summaries, internalEdges
+            );
+            if (!restorationPlan) return null;
+            summaryNodes.forEach(summary => summary.connectedEdges().remove());
+            opaqueNode.connectedEdges().remove();
+            summaryNodes.forEach(summary => summary.remove());
+            opaqueNode.remove();
+            restorationPlan.compounds.forEach(item => self.cy.add(item));
+            restorationPlan.nodes.forEach(item => self.cy.add(item));
+            restorationPlan.internalEdges.forEach(item => self.cy.add(item));
+            restorationPlan.outcomeEdges.forEach(item => self.cy.add(item));
+            restorationPlan.boundaryInArcs.forEach((item, index) =>
+              self._reinjectBoundaryArc(item.sourceId, item.targetId, item.arc, index));
+            restorationPlan.boundaryOutArcs.forEach((item, index) =>
+              self._reinjectBoundaryArc(item.sourceId, item.targetId, item.arc, index));
+            return { opaqueId, restoredSubnet: consumedSubnet, preserveViewport: true };
+          }
 
           const customName = opaqueNode.data('custom_name') ||
             (consumedSubnet && consumedSubnet.custom_name) ||
@@ -995,11 +1202,23 @@
               type: 'opaque_transition',
               opaqueId: opaqueId,
               unfoldedOpaqueId: opaqueId,
-              sm_score: newSM
+              sm_score: newSM,
+              preserveViewport: res.preserveViewport === true
             };
           }
 
           return { success: false, reason: "Target is neither an opaque transition nor a collapsed compound." };
+        }
+
+        _isProtectedExceptionTransition(node) {
+          if (!node || !node.length || !node.hasClass('transition')) return false;
+          const data = node.data(), metadata = data.metadata || {};
+          if (data.exception_alternative === true || metadata.exception_alternative === true) return true;
+          return this.cy.nodes('.transition').some(other => {
+            const value = other.data(), otherMetadata = value.metadata || {};
+            return (value.exception_alternative === true || otherMetadata.exception_alternative === true) &&
+              (value.exception_alternative_of || otherMetadata.exception_alternative_of) === node.id();
+          });
         }
 
         canSinglePlaceContract(placeNode) {
@@ -1029,9 +1248,20 @@
             return { ok: false, reason: "Connected nodes must both be transitions to preserve bipartite structure." };
           }
 
+          if (this._isProtectedExceptionTransition(t_src) || this._isProtectedExceptionTransition(t_snk))
+            return { ok: false, reason: 'The sequence contains an exception outcome requiring preservation.' };
+
           if (t_src.id() === t_snk.id()) {
             return { ok: false, reason: "Self-loop transition detected; requires loop reduction rule." };
           }
+
+          const hasAlternative = this.cy.nodes().some(function(node) {
+            const metadata = node.data('metadata') || {};
+            const owner = node.data('exception_alternative_of') || metadata.exception_alternative_of;
+            return (node.data('exception_alternative') === true || metadata.exception_alternative === true) &&
+              (owner === t_src.id() || owner === t_snk.id());
+          });
+          if (hasAlternative) return { ok: false, reason: 'The sequence has an exception outcome requiring preservation.' };
 
           // Source transition must only output to this place
           const t_src_out = t_src.outgoers('edge');
@@ -1076,6 +1306,139 @@
           }
 
           return { ok: true, t_src: t_src, t_snk: t_snk, inArc: inArcs[0], outArc: outArcs[0] };
+        }
+
+        hasAdjacentExceptionAlternative(place) {
+          if (!place || !place.hasClass('place')) return false;
+          const inputOwners = place.incomers('edge').map(edge => edge.source().id());
+          const outputOwners = place.outgoers('edge').map(edge => edge.target().id());
+          return this.cy.nodes('.transition').some(node => {
+            const metadata = node.data('metadata') || {};
+            const owner = node.data('exception_alternative_of') || metadata.exception_alternative_of;
+            return (node.data('exception_alternative') === true || metadata.exception_alternative === true) &&
+              (inputOwners.includes(owner) || outputOwners.includes(owner) || outputOwners.includes(node.id()));
+          });
+        }
+
+        // Only a single, shared, validated escape destination is supported here.
+        canFoldSequenceWithException(place) {
+          const fail = reason => ({ ok: false, reason });
+          if (!place || !place.hasClass('place') || Number(place.data('initial_tokens') || 0) !== 0 || Number(place.data('tokens') || 0) !== 0)
+            return fail('The selected place must be an unmarked place.');
+          const incoming = place.incomers('edge');
+          const outgoing = place.outgoers('edge');
+          if (incoming.length !== 1) return fail('The sequence needs one incoming arc.');
+          const src = incoming[0].source();
+          const normal = outgoing.filter(edge => {
+            const m = edge.target().data('metadata') || {};
+            return !(edge.target().data('exception_alternative') === true || m.exception_alternative === true);
+          });
+          if (normal.length !== 1) return fail('The sequence needs one normal successor.');
+          const snk = normal[0].target();
+          if (!src.hasClass('transition') || !snk.hasClass('transition') || src.id() === snk.id() ||
+              src.incomers('edge').length !== 1 || src.outgoers('edge').length !== 1 ||
+              snk.incomers('edge').length !== 1 || snk.outgoers('edge').length !== 1)
+            return fail('The normal sequence has an unsupported interface.');
+          const parent = place.data('parent') || null;
+          if ((src.data('parent') || null) !== parent || (snk.data('parent') || null) !== parent)
+            return fail('The sequence crosses a function boundary.');
+          const entry = src.incomers('edge')[0].source();
+          const exit = snk.outgoers('edge')[0].target();
+          if (!entry.hasClass('place') || !exit.hasClass('place')) return fail('The sequence boundary must be places.');
+          const alternatives = this.cy.nodes().filter(n => {
+            const m = n.data('metadata') || {};
+            return (n.data('exception_alternative') === true || m.exception_alternative === true) &&
+              [src.id(), snk.id()].includes(n.data('exception_alternative_of') || m.exception_alternative_of);
+          });
+          if (!alternatives.length) return fail('No exception alternative belongs to this sequence.');
+          if (typeof this.classifyEscapingExceptions !== 'function') return fail('Exception classification is unavailable.');
+          const classification = this.classifyEscapingExceptions(this.cy, this.expandedNodes);
+          if (!alternatives.every(alt => classification.selected.contains(alt)))
+            return fail(classification.reason || 'An exception alternative is not a validated escaping route.');
+          const destinations = new Set();
+          const unit = edge => Number(edge.data('weight') === undefined ? 1 : edge.data('weight')) === 1;
+          const normalWeights = [src, snk].map(n => Number(n.data('tau') === undefined ? 1 : n.data('tau')));
+          if (!normalWeights.every(value => Number.isFinite(value) && value >= 0)) return fail('Invalid transition contribution.');
+          const normalEdges = [incoming[0], normal[0], src.incomers('edge')[0], snk.outgoers('edge')[0]];
+          if (!normalEdges.every(unit)) return fail('Weighted sequence interfaces are unsupported.');
+          for (const alt of alternatives) {
+            const m = alt.data('metadata') || {};
+            const owner = alt.data('exception_alternative_of') || m.exception_alternative_of;
+            const expectedInput = owner === src.id() ? entry : place;
+            const ins = alt.incomers('edge'), outs = alt.outgoers('edge');
+            if ((alt.data('parent') || null) !== parent || !alt.hasClass('transition') ||
+                Number(alt.data('tau') === undefined ? (m.tau === undefined ? 0 : m.tau) : alt.data('tau')) !== 0 ||
+                ins.length !== 1 || outs.length !== 1 || ins[0].source().id() !== expectedInput.id() ||
+                !outs[0].target().hasClass('place') || !unit(ins[0]) || !unit(outs[0]) ||
+                (alt.data('exception_alternative_of') && m.exception_alternative_of && alt.data('exception_alternative_of') !== m.exception_alternative_of))
+              return fail('An exception alternative has an unsupported or ambiguous interface.');
+            destinations.add(outs[0].target().id());
+          }
+          if (normal.length + alternatives.filter(a => a.incomers('edge')[0].source().id() === place.id()).length !== outgoing.length)
+            return fail('Exception alternatives require a complete interface.');
+          const destinationNodes = Array.from(destinations, id => this.cy.getElementById(id));
+          if (destinationNodes.some(destination => destination.id() === entry.id() || destination.id() === place.id() || destination.id() === exit.id()))
+            return fail('An exception destination overlaps the normal sequence.');
+          // A route with uncertain synchronization or weight cannot prove escape.
+          const reaches = (start, target) => {
+            const pending = [start.id()], seen = new Set();
+            while (pending.length) {
+              const id = pending.pop();
+              if (id === target.id()) return true;
+              if (seen.has(id)) continue;
+              seen.add(id);
+              const n = this.cy.getElementById(id), edges = n.outgoers('edge');
+              if (n.hasClass('transition') && (n.incomers('edge').length !== 1 || edges.length !== 1)) return null;
+              if (edges.some(e => !unit(e))) return null;
+              edges.forEach(e => pending.push(e.target().id()));
+            }
+            return false;
+          };
+          if (destinationNodes.some(destination => reaches(destination, entry) !== false))
+            return fail('The exception route cannot be proven to escape the sequence.');
+          return { ok: true, src, snk, entry, exit, alternatives, destinations: destinationNodes, parent };
+        }
+
+        executeSequenceWithException(place) {
+          const check = this.canFoldSequenceWithException(place);
+          if (!check.ok) return { success: false, message: check.reason };
+          const { src, snk, entry, exit, alternatives, destinations, parent } = check;
+          let stepNumber = this.stepCounter;
+          let id;
+          do {
+            id = 'c_' + String(++stepNumber).padStart(2, '0');
+          } while ([id, ...destinations.map((_, index) => id + (index ? '__exception_' + index : '__exception')), ...Array.from({length: 2 + 2 * destinations.length}, (_, index) => id + '__outcome_' + index)]
+            .some(candidate => this.cy.getElementById(candidate).length));
+          this.stepCounter = stepNumber;
+          const allocation = { stepNumber };
+          const summaries = destinations.map((destination, index) => ({
+            summaryId: id + (index ? '__exception_' + index : '__exception'), destinationId: destination.id()
+          }));
+          const consumed = this.cy.collection().union(place).union(src).union(snk).union(alternatives);
+          const nodes = consumed.jsons().map(item => JSON.parse(JSON.stringify(item)));
+          const originalEdges = consumed.connectedEdges().jsons().map(item => JSON.parse(JSON.stringify(item)));
+          const weight = Number(src.data('tau') === undefined ? 1 : src.data('tau')) + Number(snk.data('tau') === undefined ? 1 : snk.data('tau'));
+          const subnet = { stepNumber: allocation.stepNumber, opaqueId: id, componentType: 'Sequence', omega: 0, tau: weight,
+            consumedPlaceId: place.id(), consumedTransIds: [src.id(), snk.id()], parentCompound: parent,
+            nodes, internalEdges: [], boundaryInArcs: [], boundaryOutArcs: [],
+            outcomeRestore: summaries.length === 1
+              ? { version: 1, summaryId: summaries[0].summaryId, entryId: entry.id(), exitId: exit.id(), destinationId: summaries[0].destinationId, edges: originalEdges }
+              : { version: 2, summaries, entryId: entry.id(), exitId: exit.id(), edges: originalEdges } };
+          const pos = Object.assign({}, place.position());
+          consumed.remove();
+          const node = this._createOpaqueComponentNode({ opaqueId: id, label: id,
+            rawLabel: (src.data('raw_label') || src.id()) + ' ; ' + (snk.data('raw_label') || snk.id()),
+            tau: weight, omega: 0, componentType: 'Sequence', parentId: parent, consumedSubnet: subnet, position: pos });
+          node.data('fillcolor', '#999999');
+          summaries.forEach((item, index) => {
+            const summary = { id: item.summaryId, label: 'exception', fillcolor: '#ffffff', tau: 0, metadata: { exception_alternative: true, exception_alternative_of: id } };
+            if (parent) summary.parent = parent;
+            this.cy.add({ group: 'nodes', data: summary, classes: 'transition', position: { x: pos.x + 40, y: pos.y + 40 * index } });
+          });
+          [[entry.id(), id], [id, exit.id()], ...summaries.flatMap(item => [[entry.id(), item.summaryId], [item.summaryId, item.destinationId]])].forEach((pair, index) => {
+            this.cy.add({ group: 'edges', data: { id: id + '__outcome_' + index, source: pair[0], target: pair[1], weight: 1 }, classes: 'arc' });
+          });
+          return { success: true, node, step: subnet, preserveViewport: true, exceptionOutcomes: true };
         }
 
         canContractPlace(placeNode) {
@@ -1239,7 +1602,7 @@
           };
         }
 
-        detectChoiceCandidates(placeNode) {
+        detectChoiceCandidates(placeNode, allowExceptionOwners = false) {
           if (!placeNode || !placeNode.hasClass('place')) {
             return { ok: false, reason: "Target is not a Petri net place." };
           }
@@ -1296,6 +1659,11 @@
             const uniqueTransitions = Array.from(new Set(combinedTransitions.map(function(t) { return t.id(); }))).map(function(id) {
               return self.cy.getElementById(id);
             }).filter(Boolean);
+            if (uniqueTransitions.some(transition => {
+              const m = transition.data('metadata') || {};
+              return transition.data('exception_alternative') === true || m.exception_alternative === true ||
+                (!allowExceptionOwners && self._isProtectedExceptionTransition(transition));
+            })) return;
             if (!isContainedChoiceBundle(sourcePlace, targetPlace, uniqueTransitions)) return;
             if (existing) {
               existing.transitions = uniqueTransitions;
@@ -1395,6 +1763,104 @@
           return { ok: true, bundles: validBundles };
         }
 
+        canFoldChoiceWithException(place) {
+          const fail = reason => ({ ok: false, reason });
+          const found = this.detectChoiceCandidates(place, true);
+          if (!found.ok) return found;
+          for (const bundle of found.bundles) {
+            const entry = bundle.sourcePlace, exit = bundle.targetPlace;
+            const normal = bundle.transitions, parent = normal[0].data('parent') || null;
+            const ids = new Set(normal.map(node => node.id()));
+            const alternatives = this.cy.nodes('.transition').filter(node => {
+              const m = node.data('metadata') || {};
+              return (node.data('exception_alternative') === true || m.exception_alternative === true) &&
+                ids.has(node.data('exception_alternative_of') || m.exception_alternative_of);
+            });
+            if (!alternatives.length) continue;
+            if (typeof this.classifyEscapingExceptions !== 'function') return fail('Exception classification is unavailable.');
+            const classification = this.classifyEscapingExceptions(this.cy, this.expandedNodes);
+            if (!alternatives.every(alt => classification.selected.contains(alt))) return fail(classification.reason || 'An exception route is not a validated escape.');
+            const unit = edge => Number(edge.data('weight') === undefined ? 1 : edge.data('weight')) === 1;
+            if (!normal.every(node => (node.data('parent') || null) === parent && node.incomers('edge').length === 1 && node.outgoers('edge').length === 1 && node.incomers('edge')[0].source().id() === entry.id() && node.outgoers('edge')[0].target().id() === exit.id() && unit(node.incomers('edge')[0]) && unit(node.outgoers('edge')[0]) && Number.isFinite(Number(node.data('tau') === undefined ? 1 : node.data('tau'))) && Number(node.data('tau') === undefined ? 1 : node.data('tau')) >= 0)) return fail('The choice has an unsupported normal interface.');
+            const destinations = new Set();
+            for (const alt of alternatives) {
+              const m = alt.data('metadata') || {}, ins = alt.incomers('edge'), outs = alt.outgoers('edge');
+              if ((alt.data('parent') || null) !== parent || ins.length !== 1 || outs.length !== 1 || ins[0].source().id() !== entry.id() || !outs[0].target().hasClass('place') || !unit(ins[0]) || !unit(outs[0]) || Number(alt.data('tau') === undefined ? (m.tau === undefined ? 0 : m.tau) : alt.data('tau')) !== 0 || (alt.data('exception_alternative_of') && m.exception_alternative_of && alt.data('exception_alternative_of') !== m.exception_alternative_of)) return fail('An exception alternative has an unsupported interface.');
+              const destination = outs[0].target();
+              if (destination.id() === entry.id() || destination.id() === exit.id()) return fail('An exception destination overlaps the normal choice.');
+              destinations.add(destination.id());
+            }
+            return { ok:true, entry, exit, normal, alternatives, parent, destinations:Array.from(destinations, id => this.cy.getElementById(id)) };
+          }
+          return fail('No validated exception alternative belongs to a choice.');
+        }
+
+        canFoldWhileWithException(place) {
+          const fail = reason => ({ok:false,reason});
+          const candidate = this.detectWhileCandidates(place, true);
+          if (!candidate.ok) return candidate;
+          const normal = [candidate.t_src,candidate.t_loop,candidate.t_snk], parent = place.data('parent') || null;
+          if (normal.some(node => (node.data('parent') || null) !== parent) || candidate.t_src.incomers('edge').length !== 1 || candidate.t_snk.outgoers('edge').length !== 1) return fail('The loop has an unsupported boundary.');
+          const entry = candidate.t_src.incomers('edge')[0].source(), exit = candidate.t_snk.outgoers('edge')[0].target();
+          if (!entry.hasClass('place') || !exit.hasClass('place') || entry.id() === place.id() || exit.id() === place.id()) return fail('The loop requires separate place boundaries.');
+          const ids = new Set(normal.map(node => node.id()));
+          const alternatives = this.cy.nodes('.transition').filter(node => { const m=node.data('metadata')||{}; return (node.data('exception_alternative')===true || m.exception_alternative===true) && ids.has(node.data('exception_alternative_of')||m.exception_alternative_of); });
+          if (!alternatives.length) return fail('No exception alternative belongs to this loop.');
+          if (typeof this.classifyEscapingExceptions !== 'function') return fail('Exception classification is unavailable.');
+          const classification = this.classifyEscapingExceptions(this.cy,this.expandedNodes);
+          if (!alternatives.every(alt => classification.selected.contains(alt))) return fail(classification.reason || 'An exception route is not a validated escape.');
+          const unit = edge => Number(edge.data('weight') === undefined ? 1 : edge.data('weight')) === 1;
+          if (!normal.every(node => node.connectedEdges().every(unit) && Number.isFinite(Number(node.data('tau')===undefined?1:node.data('tau'))) && Number(node.data('tau')===undefined?1:node.data('tau'))>=0)) return fail('The loop has an unsupported weighted interface.');
+          const destinations = new Set();
+          for (const alt of alternatives) {
+            const m=alt.data('metadata')||{}, owner=alt.data('exception_alternative_of')||m.exception_alternative_of, ins=alt.incomers('edge'), outs=alt.outgoers('edge');
+            const expected=owner===candidate.t_src.id()?entry:place;
+            if ((alt.data('parent')||null)!==parent || ins.length!==1 || outs.length!==1 || ins[0].source().id()!==expected.id() || !outs[0].target().hasClass('place') || !unit(ins[0]) || !unit(outs[0]) || Number(alt.data('tau')===undefined?(m.tau===undefined?0:m.tau):alt.data('tau'))!==0 || (alt.data('exception_alternative_of') && m.exception_alternative_of && alt.data('exception_alternative_of')!==m.exception_alternative_of)) return fail('An exception alternative has an unsupported interface.');
+            const destination=outs[0].target();
+            if ([entry.id(),place.id(),exit.id()].includes(destination.id())) return fail('An exception destination overlaps the normal loop.');
+            destinations.add(destination.id());
+          }
+          const outgoingAlternatives=alternatives.filter(alt=>alt.incomers('edge')[0].source().id()===place.id());
+          if(place.outgoers('edge').length!==2+outgoingAlternatives.length) return fail('The loop has an incomplete outcome interface.');
+          return {ok:true,entry,exit,normal,alternatives,parent,destinations:Array.from(destinations,id=>this.cy.getElementById(id)), innerPlace:place};
+        }
+
+        executeChoiceWithException(place) { return this._executeElementaryWithException(place, 'Choice'); }
+
+        executeWhileWithException(place) { return this._executeElementaryWithException(place, 'While'); }
+
+        _executeElementaryWithException(place, componentType) {
+          const check = componentType === 'Choice' ? this.canFoldChoiceWithException(place) : this.canFoldWhileWithException(place);
+          if (!check.ok) return {success:false, message:check.reason};
+          const {entry, exit, normal, alternatives, parent, destinations} = check;
+          let stepNumber = this.stepCounter, id;
+          do {
+            id = 'c_' + String(++stepNumber).padStart(2, '0');
+          } while ([id, ...destinations.map((_, index) => id + (index ? '__exception_' + index : '__exception')), ...Array.from({length:2 + 2 * destinations.length}, (_, index) => id + '__outcome_' + index)].some(value => this.cy.getElementById(value).length));
+          this.stepCounter = stepNumber;
+          const summaries = destinations.map((destination,index) => ({ summaryId:id + (index ? '__exception_' + index : '__exception'), destinationId:destination.id() }));
+          let consumed = this.cy.collection();
+          normal.forEach(node => { consumed = consumed.union(node); });
+          if (check.innerPlace) consumed = consumed.union(check.innerPlace);
+          consumed = consumed.union(alternatives);
+          const nodes = consumed.jsons().map(item => JSON.parse(JSON.stringify(item)));
+          const edges = consumed.connectedEdges().jsons().map(item => JSON.parse(JSON.stringify(item)));
+          const tau = normal.reduce((sum,node) => sum + Number(node.data('tau') === undefined ? 1 : node.data('tau')), 0);
+          const subnet = {stepNumber, opaqueId:id, componentType, omega:0, tau, consumedTransIds:normal.map(node => node.id()), consumedPlaceId:check.innerPlace ? check.innerPlace.id() : undefined, parentCompound:parent, nodes, internalEdges:[], boundaryInArcs:[], boundaryOutArcs:[], outcomeRestore:{version:componentType === 'Choice' ? 3 : 4, summaries, entryId:entry.id(), exitId:exit.id(), edges}};
+          const position = Object.assign({}, place.position());
+          consumed.connectedEdges().remove();
+          consumed.remove();
+          const node = this._createOpaqueComponentNode({opaqueId:id, label:id, rawLabel:componentType.toLowerCase(), tau, omega:0, componentType, parentId:parent, consumedSubnet:subnet, position});
+          node.data('fillcolor','#999999');
+          summaries.forEach((item,index) => {
+            const data = {id:item.summaryId,label:'exception',fillcolor:'#ffffff',tau:0,metadata:{exception_alternative:true,exception_alternative_of:id}};
+            if (parent) data.parent = parent;
+            this.cy.add({group:'nodes',data,classes:'transition',position:{x:position.x+40,y:position.y+40*index}});
+          });
+          [[entry.id(),id],[id,exit.id()],...summaries.flatMap(item => [[entry.id(),item.summaryId],[item.summaryId,item.destinationId]])].forEach((pair,index) => this.cy.add({group:'edges',data:{id:id+'__outcome_'+index,source:pair[0],target:pair[1],weight:1},classes:'arc'}));
+          return {success:true,node,step:subnet,preserveViewport:true,exceptionOutcomes:true};
+        }
+
         // Adheres to Lassen & van der Aalst (2008) Definition 21 (Order of Reductions):
         // Elementary reductions (Sequence -> Choice -> Loop) take precedence and must be
         // exhausted before evaluating SESE structural fold reductions.
@@ -1405,9 +1871,9 @@
           });
           for (let i = 0; i < places.length; i++) {
             const p = places[i];
-            if (self.canSinglePlaceContract(p).ok) return true;
-            if (self.detectChoiceCandidates(p).ok) return true;
-            if (self.detectWhileCandidates(p).ok) return true;
+            if (self.canSinglePlaceContract(p).ok || self.canFoldSequenceWithException(p).ok) return true;
+            if (self.detectChoiceCandidates(p).ok || self.canFoldChoiceWithException(p).ok) return true;
+            if (self.detectWhileCandidates(p).ok || self.canFoldWhileWithException(p).ok) return true;
           }
           return false;
         }
@@ -1427,13 +1893,19 @@
                 if (Array.isArray(rejectionReasons) && rejectionReasons.length === 0 && preferredReasons.length > 0) {
                   rejectionReasons.push(preferredReasons[0]);
                 }
-                return { marked_graph: markedGraph, state_machine: stateMachine };
+                return {
+                  exception_marked_graph: engine._getStructuralExceptionCandidates('MarkedGraph', scopeId, rejectionReasons),
+                  exception_state_machine: engine._getStructuralExceptionCandidates('StateMachine', scopeId, rejectionReasons),
+                  marked_graph: markedGraph,
+                  state_machine: stateMachine
+                };
               }
             },
             {
               foldTypes: ['well_structured'],
               run: function(engine, scopeId, rejectionReasons) {
                 return {
+                  exception_well_structured: engine._getStructuralExceptionCandidates('WellStructured', scopeId, rejectionReasons),
                   well_structured: engine.detectWellStructured(scopeId, rejectionReasons)
                 };
               }
@@ -1442,11 +1914,110 @@
               foldTypes: ['unstructured'],
               run: function(engine, scopeId, rejectionReasons) {
                 return {
+                  exception_unstructured: engine._getStructuralExceptionCandidates('Unstructured', scopeId, rejectionReasons),
                   unstructured: engine.detectUnstructured(scopeId, rejectionReasons)
                 };
               }
             }
           ];
+        }
+
+        _getStructuralExceptionCandidates(componentType, scopeId = null, rejectionReasons = null) {
+          const detect = {
+            MarkedGraph: () => this.detectMarkedGraphs(scopeId, rejectionReasons, true),
+            StateMachine: () => this.detectStateMachines(scopeId, rejectionReasons, true),
+            WellStructured: () => this.detectWellStructured(scopeId, rejectionReasons, true),
+            Unstructured: () => this.detectUnstructured(scopeId, rejectionReasons, true)
+          }[componentType];
+          if (!detect) return [];
+          return detect().flatMap(candidate => {
+            const outcomeInterface = this._getStructuralExceptionInterface(candidate);
+            if (!outcomeInterface.ok) {
+              if (outcomeInterface.reason && rejectionReasons && rejectionReasons.length === 0) {
+                rejectionReasons.push(outcomeInterface.reason);
+              }
+              return [];
+            }
+            return [Object.assign({}, candidate, { exceptionOutcomes: outcomeInterface.value })];
+          });
+        }
+
+        _getStructuralExceptionInterface(candidate) {
+          const fail = reason => ({ ok: false, reason });
+          const nodeIds = candidate.nodes instanceof Set ? candidate.nodes : new Set(candidate.nodes || []);
+          const transitionIds = new Set((candidate.compTrans || []).map(node => node.id()));
+          if (!nodeIds.size || !transitionIds.size) return fail('The structural candidate has no complete normal subnet.');
+          for (const nodeId of nodeIds) {
+            const node = this.cy.getElementById(nodeId);
+            if (!node || node.length === 0) return fail(`The structural candidate node '${nodeId}' no longer exists.`);
+            if (node.connectedEdges().some(edge => Number(edge.data('weight') === undefined ? 1 : edge.data('weight')) !== 1)) {
+              return fail(`The structural candidate has a non-unit arc at '${nodeId}'.`);
+            }
+          }
+          const isExceptionAlternative = node => {
+            const metadata = node.data('metadata') || {};
+            return node.data('exception_alternative') === true || metadata.exception_alternative === true;
+          };
+          const alternatives = this.cy.nodes('.transition').filter(node => {
+            if (!isExceptionAlternative(node)) return false;
+            const metadata = node.data('metadata') || {};
+            return transitionIds.has(node.data('exception_alternative_of') || metadata.exception_alternative_of);
+          });
+          if (!alternatives.length) return fail('No escaping exception alternative belongs to this structural component.');
+          if (alternatives.some(node => nodeIds.has(node.id()))) return fail('The structural candidate contains an exception alternative inside its normal subnet.');
+          if (typeof this.classifyEscapingExceptions !== 'function') return fail('Exception classification is unavailable.');
+          const classification = this.classifyEscapingExceptions(this.cy, this.expandedNodes);
+          if (!classification || !classification.selected || !alternatives.every(node => classification.selected.contains(node)))
+            return fail(classification && classification.reason || 'A structural exception route is not a validated escaping route.');
+
+          const source = this.cy.getElementById(candidate.sourceId);
+          const sink = this.cy.getElementById(candidate.sinkId);
+          if (!source.length || !sink.length) return fail('The structural component boundaries are missing.');
+          let entry = source, exit = sink;
+          if (source.hasClass('transition')) {
+            const incoming = source.incomers('edge').filter(edge => !nodeIds.has(edge.source().id()));
+            const outgoing = sink.outgoers('edge').filter(edge => !nodeIds.has(edge.target().id()));
+            if (incoming.length !== 1 || outgoing.length !== 1 ||
+                !incoming[0].source().hasClass('place') || !outgoing[0].target().hasClass('place'))
+              return fail('The Marked Graph outcome interface requires one external entry and one external exit place.');
+            entry = incoming[0].source();
+            exit = outgoing[0].target();
+          }
+          if (!entry.hasClass('place') || !exit.hasClass('place') || entry.id() === exit.id())
+            return fail('The structural outcome interface requires distinct entry and exit places.');
+          const unit = edge => Number(edge.data('weight') === undefined ? 1 : edge.data('weight')) === 1;
+          const destinations = new Map();
+          for (const alternative of alternatives) {
+            const metadata = alternative.data('metadata') || {};
+            const ownerId = alternative.data('exception_alternative_of') || metadata.exception_alternative_of;
+            const owner = this.cy.getElementById(ownerId);
+            const incoming = alternative.incomers('edge'), outgoing = alternative.outgoers('edge');
+            const tau = Number(alternative.data('tau') === undefined ? (metadata.tau === undefined ? 0 : metadata.tau) : alternative.data('tau'));
+            if (!owner.length || !transitionIds.has(ownerId) || incoming.length !== 1 || outgoing.length !== 1 ||
+                incoming[0].source().id() !== entry.id() || !outgoing[0].target().hasClass('place') ||
+                !unit(incoming[0]) || !unit(outgoing[0]) || tau !== 0 ||
+                (alternative.data('parent') || null) !== (owner.data('parent') || null))
+              return fail(`Exception alternative '${alternative.id()}' has an unsupported structural interface.`);
+            const destination = outgoing[0].target();
+            if (nodeIds.has(destination.id()) || [entry.id(), exit.id()].includes(destination.id()))
+              return fail(`Exception destination '${destination.id()}' overlaps the normal structural component.`);
+            if (alternative.connectedEdges().some(edge => !unit(edge))) return fail('Weighted structural exception routes are unsupported.');
+            destinations.set(destination.id(), destination);
+          }
+          for (const id of nodeIds) {
+            const node = this.cy.getElementById(id);
+            if (!node.length || node.connectedEdges().some(edge => !unit(edge)))
+              return fail(`Structural component '${candidate.componentType}' has an unsupported weighted interface.`);
+          }
+          return {
+            ok: true,
+            value: {
+              entryId: entry.id(),
+              exitId: exit.id(),
+              alternatives: alternatives.toArray(),
+              destinations: Array.from(destinations.values()).sort((a, b) => a.id().localeCompare(b.id()))
+            }
+          };
         }
 
         getActiveStructuralCandidates(scopeId = null, rejectionReasons = null) {
@@ -1465,18 +2036,32 @@
           return {};
         }
 
-        getFoldType(node, scopeId = null, rejectionReasons = null) {
+        executeStructuralWithException(nodeOrSrc, snk, scopeId, componentType) {
+          const candidates = this._getStructuralExceptionCandidates(componentType, scopeId, []);
+          const candidate = this._findCandidateForNode(candidates, nodeOrSrc, snk);
+          if (!candidate) return { success: false, message: `No eligible ${componentType} candidate with validated exception outcomes was found.` };
+          if (componentType === 'MarkedGraph') return this.executeMarkedGraphContraction(candidate, null, scopeId);
+          if (componentType === 'StateMachine') return this.executeStateMachineContraction(candidate, null, scopeId);
+          if (componentType === 'WellStructured') return this.executeWellStructuredContraction(candidate, null, scopeId);
+          if (componentType === 'Unstructured') return this.executeUnstructuredContraction(candidate, null, scopeId);
+          return { success: false, message: `Unsupported exception-aware structural type '${componentType}'.` };
+        }
+
+        getFoldType(node, scopeId = null, rejectionReasons = null, structuralCandidates = null) {
           if (!node || typeof node.hasClass !== 'function') return null;
 
           if (node.hasClass('place')) {
             if (this.canSinglePlaceContract(node).ok) return 'sequence';
+            if ((!scopeId || this._getNodeAncestors(node.id()).includes(scopeId)) && this.canFoldSequenceWithException(node).ok) return 'exception_sequence';
             if (this.detectChoiceCandidates(node).ok) return 'choice';
+            if ((!scopeId || this._getNodeAncestors(node.id()).includes(scopeId)) && this.canFoldChoiceWithException(node).ok) return 'exception_choice';
+            if ((!scopeId || this._getNodeAncestors(node.id()).includes(scopeId)) && this.canFoldWhileWithException(node).ok) return 'exception_while';
             if (this.detectWhileCandidates(node).ok) return 'while';
           }
 
           // SESE structural reductions are gated behind exhaustion of elementary reductions
           // per Lassen & van der Aalst (2008) Def. 21 to prevent premature structural folding.
-          const activeStructural = this.getActiveStructuralCandidates(scopeId, rejectionReasons);
+          const activeStructural = structuralCandidates || this.getActiveStructuralCandidates(scopeId, rejectionReasons);
           const targetGroup = node.hasClass('place') ? 'place' : 'transition';
           const nodeId = node.id();
 
@@ -1522,7 +2107,7 @@
             const foldType = this.getFoldType(place, scopeId, rejectionReasons);
             const foldMeta = foldType && LiveFoldReductionEngine.FOLD_TYPE_REGISTRY[foldType];
             const scopedStructuralPlaceTrigger = Boolean(scopeId && foldType &&
-              ['marked_graph', 'state_machine', 'well_structured', 'unstructured'].includes(foldType));
+              ['marked_graph', 'state_machine', 'well_structured', 'unstructured', 'exception_marked_graph', 'exception_state_machine', 'exception_well_structured', 'exception_unstructured'].includes(foldType));
             if (!foldMeta || (foldMeta.targetGroup !== 'place' && !scopedStructuralPlaceTrigger) ||
                 typeof foldMeta.execute !== 'function') {
               skipped.push({ placeId: id, reason: 'No eligible place-targeted reduction.' });
@@ -1678,7 +2263,7 @@
           return false;
         }
 
-        detectWhileCandidates(placeNode) {
+        detectWhileCandidates(placeNode, allowExceptionOwners = false) {
           if (!placeNode || !placeNode.hasClass('place')) {
             return { ok: false, reason: "Target is not a Petri net place." };
           }
@@ -1689,7 +2274,7 @@
           }
 
           const inEdges = placeNode.incomers('edge');
-          const outEdges = placeNode.outgoers('edge');
+          const outEdges = allowExceptionOwners ? placeNode.outgoers('edge').filter(edge => { const target = edge.target(), m = target.data('metadata') || {}; return !(target.data('exception_alternative') === true || m.exception_alternative === true); }) : placeNode.outgoers('edge');
 
           if (inEdges.length !== 2 || outEdges.length !== 2) {
             return {
@@ -1722,6 +2307,9 @@
           if (!t_src || !t_snk) {
             return { ok: false, reason: "Could not identify distinct source and sink transitions." };
           }
+
+          if (!allowExceptionOwners && [t_loop, t_src, t_snk].some(node => this._isProtectedExceptionTransition(node)))
+            return { ok: false, reason: 'The loop contains an exception outcome requiring preservation.' };
 
           if (t_loop.incomers('edge').length !== 1 || t_loop.outgoers('edge').length !== 1) {
             return { ok: false, reason: `Loop transition '${t_loop.data('label')}' has extra incoming or outgoing arcs.` };
@@ -2238,14 +2826,18 @@
           return `Function '${name}' has multiple ${continuationKind} continuations (${continuations}); no single-exit SESE region can safely consume this interface.`;
         }
 
-        _getConsumedInteriorIssue(candidate) {
+        _getConsumedInteriorIssue(candidate, allowExceptionOwners = false) {
           const candidateNodeIds = candidate.nodes;
           for (const nodeId of candidateNodeIds) {
-            if (nodeId === candidate.sourceId || nodeId === candidate.sinkId) continue;
             const node = this.cy.getElementById(nodeId);
             if (!node || node.length === 0) {
               return { reason: `candidate node '${nodeId}' no longer exists.` };
             }
+            const metadata = node.data('metadata') || {};
+            const isExceptionAlternative = node.data('exception_alternative') === true || metadata.exception_alternative === true;
+            if (isExceptionAlternative || (!allowExceptionOwners && this._isProtectedExceptionTransition(node)))
+              return { reason: `candidate contains exception outcome '${nodeId}' requiring preservation.` };
+            if (nodeId === candidate.sourceId || nodeId === candidate.sinkId) continue;
             const crossingEdge = node.connectedEdges().filter(function(edge) {
               return !candidateNodeIds.has(edge.source().id()) || !candidateNodeIds.has(edge.target().id());
             })[0];
@@ -2281,13 +2873,13 @@
             ? this._getFunctionFoldReachabilityNodeIds(options.scopeId)
             : null;
           const seseCandidates = hasScopedStateMachineBoundaries
-            ? this.sese.findAllScopedSESECandidates(boundaryIds, allowedScopeNodeIds, 2)
-            : this.sese.findAllSESECandidates(boundaryIds, 2);
+            ? this.sese.findAllScopedSESECandidates(boundaryIds, allowedScopeNodeIds, 2, options.allowExceptionOwners === true)
+            : this.sese.findAllSESECandidates(boundaryIds, 2, options.allowExceptionOwners === true);
           const self = this;
 
           seseCandidates.forEach(function(cand) {
             if (hasScopedStateMachineBoundaries) {
-              const issue = self._getConsumedInteriorIssue(cand);
+              const issue = self._getConsumedInteriorIssue(cand, options.allowExceptionOwners === true);
               if (issue) {
                 const reason = issue.interiorNodeId
                   ? `state-machine candidate '${cand.sourceId}' → '${cand.sinkId}' was skipped because interior node '${issue.interiorNodeId}' has an edge to '${issue.externalNodeId}' outside the candidate.`
@@ -2318,6 +2910,13 @@
               if (!node || node.length === 0) {
                 valid = false;
                 self._recordRejectionReason(options.rejectionReasons, `candidate node '${nid}' no longer exists.`);
+                break;
+              }
+              const metadata = node.data('metadata') || {};
+              const isExceptionAlternative = node.data('exception_alternative') === true || metadata.exception_alternative === true;
+              if (isExceptionAlternative || (!options.allowExceptionOwners && self._isProtectedExceptionTransition(node))) {
+                valid = false;
+                self._recordRejectionReason(options.rejectionReasons, `candidate contains exception outcome '${nid}' requiring preservation.`);
                 break;
               }
               if (options.validateNode) {
@@ -2417,13 +3016,14 @@
           return null;
         }
 
-        _detectSESESubnetCandidates(isMarkedGraph, scopeId = null, rejectionReasons = null) {
+        _detectSESESubnetCandidates(isMarkedGraph, scopeId = null, rejectionReasons = null, allowExceptionOwners = false) {
           const self = this;
           return this._discoverSESESubnets({
             boundarySelector: isMarkedGraph ? '.transition' : '.place',
             componentType: isMarkedGraph ? 'MarkedGraph' : 'StateMachine',
             scopeId: scopeId,
             rejectionReasons: rejectionReasons,
+            allowExceptionOwners: allowExceptionOwners,
             filterMaximal: false,
             validateNode: function(node, cand) {
               if (isMarkedGraph) {
@@ -2458,21 +3058,22 @@
           });
         }
 
-        detectMarkedGraphs(scopeId = null, rejectionReasons = null) {
-          return this._detectSESESubnetCandidates(true, scopeId, rejectionReasons);
+        detectMarkedGraphs(scopeId = null, rejectionReasons = null, allowExceptionOwners = false) {
+          return this._detectSESESubnetCandidates(true, scopeId, rejectionReasons, allowExceptionOwners);
         }
 
-        detectStateMachines(scopeId = null, rejectionReasons = null) {
-          return this._detectSESESubnetCandidates(false, scopeId, rejectionReasons);
+        detectStateMachines(scopeId = null, rejectionReasons = null, allowExceptionOwners = false) {
+          return this._detectSESESubnetCandidates(false, scopeId, rejectionReasons, allowExceptionOwners);
         }
 
-        detectWellStructured(scopeId = null, rejectionReasons = null) {
+        detectWellStructured(scopeId = null, rejectionReasons = null, allowExceptionOwners = false) {
           const self = this;
           return this._discoverSESESubnets({
             boundarySelector: '.place',
             componentType: 'WellStructured',
             scopeId: scopeId,
             rejectionReasons: rejectionReasons,
+            allowExceptionOwners: allowExceptionOwners,
             filterMaximal: true,
             validateNode: function(node, cand) {
               return self._getTokenBearingPlaceIssue(node, cand, 'well-structured', true);
@@ -2562,7 +3163,7 @@
           };
         }
 
-        _getUnstructuredCandidateIssue(candidate, requireWholeNet = false) {
+        _getUnstructuredCandidateIssue(candidate, requireWholeNet = false, allowExceptionOwners = false) {
           if (!candidate || !candidate.nodes || !candidate.sourceId || !candidate.sinkId) {
             return 'Unstructured candidate is missing its node set or boundary places.';
           }
@@ -2598,6 +3199,10 @@
             if (!node.hasClass('place') && !node.hasClass('transition')) {
               return `Unstructured candidate node '${id}' is not a Petri net place or transition.`;
             }
+            const metadata = node.data('metadata') || {};
+            const isExceptionAlternative = node.data('exception_alternative') === true || metadata.exception_alternative === true;
+            if (isExceptionAlternative || (!allowExceptionOwners && this._isProtectedExceptionTransition(node)))
+              return `Unstructured candidate contains exception outcome '${id}' requiring preservation.`;
             if (id !== candidate.sourceId && id !== candidate.sinkId) {
               if (node.hasClass('place') && parseInt(node.data('initial_tokens') || 0, 10) > 0) {
                 return `Unstructured candidate contains token-bearing interior place '${id}'.`;
@@ -2607,6 +3212,11 @@
 
           const adjacency = new Map();
           const reverse = new Map();
+          const isExceptionAlternative = function(node) {
+            if (!node || !node.hasClass('transition')) return false;
+            const metadata = node.data('metadata') || {};
+            return node.data('exception_alternative') === true || metadata.exception_alternative === true;
+          };
           nodeIds.forEach(function(id) {
             adjacency.set(id, []);
             reverse.set(id, []);
@@ -2614,6 +3224,10 @@
           for (const edge of this.cy.edges()) {
             const from = edge.source().id();
             const to = edge.target().id();
+            if (allowExceptionOwners &&
+                (isExceptionAlternative(edge.source()) || isExceptionAlternative(edge.target()))) {
+              continue;
+            }
             const fromInside = nodeIds.has(from);
             const toInside = nodeIds.has(to);
             if (fromInside && toInside) {
@@ -2666,20 +3280,21 @@
           return null;
         }
 
-        detectUnstructured(scopeId = null, rejectionReasons = null) {
+        detectUnstructured(scopeId = null, rejectionReasons = null, allowExceptionOwners = false) {
           const self = this;
           const knotCandidates = this._discoverSESESubnets({
             boundarySelector: '.place',
             componentType: 'Unstructured',
             scopeId: scopeId,
             rejectionReasons: rejectionReasons,
+            allowExceptionOwners: allowExceptionOwners,
             filterMaximal: false,
             sortMinimal: true,
             validateNode: function(node, cand) {
               return self._getTokenBearingPlaceIssue(node, cand, 'unstructured', true);
             },
             validateSubnet: function(cand) {
-              return self._getUnstructuredCandidateIssue(cand, false);
+              return self._getUnstructuredCandidateIssue(cand, false, allowExceptionOwners);
             },
             calculateMultiplier: function(cand, compTrans) {
               const calc = self._calculateUnstructuredOmega(cand.nodes, compTrans);
@@ -2701,7 +3316,7 @@
             return [knotCandidates[0]];
           }
 
-          if (scopeId) return [];
+          if (scopeId || allowExceptionOwners) return [];
 
           // Global fallback is limited to a justified single-source/single-sink workflow net.
           const transNodes = this.cy.nodes('.transition');
@@ -2806,14 +3421,28 @@
         }
 
         _executeSESEReduction(candidate, boundaryConfigFn) {
-          this.stepCounter++;
-          const stepNum = this.stepCounter;
+          let stepNum = this.stepCounter + 1;
+          if (candidate.exceptionOutcomes) {
+            const existingIds = new Set(this.cy.elements().map(element => element.id()));
+            const collides = value => {
+              const count = candidate.exceptionOutcomes.destinations.length;
+              return [value, ...Array.from({ length: count }, (_, index) => value + (index ? '__exception_' + index : '__exception')),
+                ...Array.from({ length: 2 + 2 * count }, (_, index) => value + '__outcome_' + index)]
+                .some(id => existingIds.has(id));
+            };
+            while (collides('c_' + String(stepNum).padStart(2, '0'))) stepNum++;
+          }
+          this.stepCounter = stepNum;
           const opaqueId = 'c_' + String(stepNum).padStart(2, '0');
 
           const config = boundaryConfigFn(candidate, opaqueId);
+          const exceptionOutcomes = candidate.exceptionOutcomes || null;
+          const alternativeIds = new Set(exceptionOutcomes ? exceptionOutcomes.alternatives.map(node => node.id()) : []);
+          const consumedNodeIds = new Set(config.consumedNodeIds);
+          alternativeIds.forEach(id => consumedNodeIds.add(id));
 
           const consumedNodes = [];
-          config.consumedNodeIds.forEach(function(nid) {
+          consumedNodeIds.forEach(function(nid) {
             const n = this.cy.getElementById(nid);
             if (n && n.length > 0) {
               consumedNodes.push({
@@ -2830,7 +3459,7 @@
             const n = this.cy.getElementById(nid);
             if (n && n.length > 0) {
               n.connectedEdges().forEach(function(e) {
-                if (config.isInternalEdge(e)) {
+                if (config.isInternalEdge(e) && !alternativeIds.has(e.source().id()) && !alternativeIds.has(e.target().id())) {
                   if (!consumedInternalEdges.some(function(x) { return x.data.id === e.id(); })) {
                     consumedInternalEdges.push({
                       group: 'edges',
@@ -2844,7 +3473,7 @@
           }, this);
 
           const consumedCompounds = this._pruneConsumedCompounds(
-            config.consumedNodeIds,
+            consumedNodeIds,
             config.parentCandidateIds,
             config.parentId
           );
@@ -2857,7 +3486,8 @@
             tau: candidate.tauNew,
             sourceId: candidate.sourceId,
             sinkId: candidate.sinkId,
-            consumedNodeIds: Array.from(config.consumedNodeIds),
+            consumedNodeIds: Array.from(consumedNodeIds),
+            consumedTransIds: Array.from(candidate.compTrans || []).map(node => node.id()),
             parentCompound: config.parentId,
             consumedCompounds: consumedCompounds,
             nodes: consumedNodes,
@@ -2866,12 +3496,29 @@
             boundaryOutArcs: config.boundaryOutArcs
           };
 
+          if (exceptionOutcomes) {
+            const destinations = exceptionOutcomes.destinations;
+            const summaries = destinations.map((destination, index) => ({
+              summaryId: opaqueId + (index ? '__exception_' + index : '__exception'),
+              destinationId: destination.id()
+            }));
+            const outcomeEdges = exceptionOutcomes.alternatives.flatMap(node => node.connectedEdges().jsons()
+              .map(edge => JSON.parse(JSON.stringify(edge))));
+            consumedSubnet.outcomeRestore = {
+              version: 5,
+              summaries,
+              entryId: exceptionOutcomes.entryId,
+              exitId: exceptionOutcomes.exitId,
+              edges: outcomeEdges
+            };
+          }
+
           const self = this;
           consumedCompounds.forEach(function(c) {
             const pNode = self.cy.getElementById(c.data.id);
             if (pNode.inside()) self.cy.remove(pNode);
           });
-          config.consumedNodeIds.forEach(function(nid) {
+          consumedNodeIds.forEach(function(nid) {
             const n = self.cy.getElementById(nid);
             if (n && n.inside()) {
               n.connectedEdges().forEach(function(e) {
@@ -2894,8 +3541,24 @@
             position: entryPos
           });
 
-          if (typeof config.addBoundaryArcs === 'function') {
+          if (!exceptionOutcomes && typeof config.addBoundaryArcs === 'function') {
             config.addBoundaryArcs(opaqueId, self.cy);
+          }
+
+          if (exceptionOutcomes) {
+            const restore = consumedSubnet.outcomeRestore;
+            restore.summaries.forEach((item, index) => {
+              const summaryData = { id: item.summaryId, label: 'exception', fillcolor: '#ffffff', tau: 0,
+                metadata: { exception_alternative: true, exception_alternative_of: opaqueId } };
+              if (config.parentId) summaryData.parent = config.parentId;
+              self.cy.add({ group: 'nodes', data: summaryData, classes: 'transition',
+                position: { x: opaqueNode.position('x') + 40, y: opaqueNode.position('y') + index * 40 } });
+            });
+            [[restore.entryId, opaqueId], [opaqueId, restore.exitId],
+              ...restore.summaries.flatMap(item => [[restore.entryId, item.summaryId], [item.summaryId, item.destinationId]])]
+              .forEach((pair, index) => self.cy.add({ group: 'edges', data: {
+                id: opaqueId + '__outcome_' + index, source: pair[0], target: pair[1], weight: 1
+              }, classes: 'arc' }));
           }
 
           const isCollapsed = config.parentId ? Boolean(this.cy.getElementById(config.parentId).hasClass('collapsed-compound')) : false;
@@ -2906,7 +3569,9 @@
             message: `Folded ${candidate.componentType} (${config.rawSrc}..${config.rawSnk}) into '${opaqueId}' (ω=${candidate.omega}, τ=${candidate.tauNew}).`,
             step: consumedSubnet,
             node: opaqueNode,
-            isCompoundCollapsed: isCollapsed
+            isCompoundCollapsed: isCollapsed,
+            exceptionOutcomes: Boolean(exceptionOutcomes),
+            preserveViewport: Boolean(exceptionOutcomes)
           };
         }
 
@@ -3018,7 +3683,7 @@
 
         _executePlaceSESEReduction(candidate) {
           if (candidate && candidate.componentType === 'Unstructured') {
-            const issue = this._getUnstructuredCandidateIssue(candidate, candidate.isGlobalFallback === true);
+            const issue = this._getUnstructuredCandidateIssue(candidate, candidate.isGlobalFallback === true, Boolean(candidate.exceptionOutcomes));
             if (issue) return { success: false, message: issue };
             const nodes = candidate.nodes instanceof Set ? candidate.nodes : new Set(candidate.nodes);
             const compTrans = Array.from(nodes).map((id) => this.cy.getElementById(id))
@@ -3175,10 +3840,23 @@
               className: 'contractible-sequence',
               execute: function(engine, node) { return engine.executeSinglePlaceContraction(node); }
             },
+            exception_sequence: {
+              targetGroup: 'place',
+              className: 'contractible-sequence',
+              execute: function(engine, node) { return engine.executeSequenceWithException(node); }
+            },
+            exception_choice: {
+              targetGroup: 'place', className: 'contractible-choice',
+              execute: function(engine, node) { return engine.executeChoiceWithException(node); }
+            },
             choice: {
               targetGroup: 'place',
               className: 'contractible-choice',
               execute: function(engine, node) { return engine.executeChoiceContraction(node); }
+            },
+            exception_while: {
+              targetGroup: 'place', className: 'contractible-while',
+              execute: function(engine, node) { return engine.executeWhileWithException(node); }
             },
             while: {
               targetGroup: 'place',
@@ -3189,6 +3867,22 @@
               targetGroup: 'place',
               className: 'contractible-state-machine',
               execute: function(engine, node, scopeId) { return engine.executeStateMachineContraction(node, null, scopeId); }
+            },
+            exception_state_machine: {
+              targetGroup: 'place', className: 'contractible-state-machine',
+              execute: function(engine, node, scopeId) { return engine.executeStructuralWithException(node, null, scopeId, 'StateMachine'); }
+            },
+            exception_marked_graph: {
+              targetGroup: 'transition', className: 'contractible-marked-graph',
+              execute: function(engine, node, scopeId) { return engine.executeStructuralWithException(node, null, scopeId, 'MarkedGraph'); }
+            },
+            exception_well_structured: {
+              targetGroup: 'place', className: 'contractible-well-structured',
+              execute: function(engine, node, scopeId) { return engine.executeStructuralWithException(node, null, scopeId, 'WellStructured'); }
+            },
+            exception_unstructured: {
+              targetGroup: 'place', className: 'contractible-unstructured',
+              execute: function(engine, node, scopeId) { return engine.executeStructuralWithException(node, null, scopeId, 'Unstructured'); }
             },
             marked_graph: {
               targetGroup: 'transition',

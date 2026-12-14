@@ -1,0 +1,3281 @@
+{
+  "provenance": {
+    "source_game_commit": "3f9b5bfab39540a056e7a7fa152b686974c20b67",
+    "generator_commit": "0e4d46f",
+    "source_file": "Dots & Boxes/rules.py",
+    "target_function": "GameState.apply_move",
+    "inline_depth": 3,
+    "generation_command": "python -m code2petri.engine 'Dots & Boxes/rules.py' -t 'GameState.apply_move' --context 'Dots & Boxes' --inline --inline-depth 3 --output backend-inlined.json",
+    "browser_callee_map": "PythonWalker.walk_function + SymbolTable.resolve_call_sites + precompute_callee_nets(max_depth=3)"
+  },
+  "browser_root": {
+    "places": [
+      {
+        "id": "p0",
+        "label": "start",
+        "initial_tokens": 1,
+        "metadata": {
+          "boundary_role": "source"
+        }
+      },
+      {
+        "id": "p_end",
+        "label": "end",
+        "metadata": {
+          "boundary_role": "normal_exit"
+        }
+      },
+      {
+        "id": "p1",
+        "label": "merge_t1"
+      },
+      {
+        "id": "p2",
+        "label": "p2"
+      },
+      {
+        "id": "p3",
+        "label": "except_entry"
+      },
+      {
+        "id": "p4",
+        "label": "try_exit"
+      },
+      {
+        "id": "p5",
+        "label": "p5"
+      },
+      {
+        "id": "p6",
+        "label": "merge_t7"
+      },
+      {
+        "id": "p7",
+        "label": "p7"
+      },
+      {
+        "id": "p8",
+        "label": "p8"
+      },
+      {
+        "id": "p9",
+        "label": "p9"
+      },
+      {
+        "id": "p10",
+        "label": "p10"
+      },
+      {
+        "id": "p11",
+        "label": "exit_t13"
+      },
+      {
+        "id": "p12",
+        "label": "p12"
+      },
+      {
+        "id": "p13",
+        "label": "p13"
+      },
+      {
+        "id": "p14",
+        "label": "p14"
+      },
+      {
+        "id": "p15",
+        "label": "merge_t18"
+      },
+      {
+        "id": "p16",
+        "label": "p16"
+      },
+      {
+        "id": "p17",
+        "label": "p17"
+      }
+    ],
+    "transitions": [
+      {
+        "id": "t1",
+        "label": "if self._game_over",
+        "line_number": 92
+      },
+      {
+        "id": "t2",
+        "label": "else",
+        "line_number": 92
+      },
+      {
+        "id": "t3",
+        "label": "return self._rejected('game_over')",
+        "line_number": 93,
+        "resolved": true,
+        "resolved_to": "GameState._rejected",
+        "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+      },
+      {
+        "id": "t4",
+        "label": "edge = call: self._edge_for_move()",
+        "line_number": 96,
+        "resolved": true,
+        "resolved_to": "GameState._edge_for_move",
+        "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+      },
+      {
+        "id": "t4__exception",
+        "label": "exception: edge = call: self._edge_for_move()",
+        "line_number": 96,
+        "metadata": {
+          "exception_alternative": true,
+          "exception_alternative_of": "t4"
+        }
+      },
+      {
+        "id": "t5",
+        "label": "except (TypeError, ValueError, KeyError)",
+        "line_number": 97
+      },
+      {
+        "id": "t6",
+        "label": "return self._rejected('unsupported_move')",
+        "line_number": 98,
+        "resolved": true,
+        "resolved_to": "GameState._rejected",
+        "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+      },
+      {
+        "id": "t7",
+        "label": "if edge in self._edges",
+        "line_number": 100
+      },
+      {
+        "id": "t8",
+        "label": "else",
+        "line_number": 100
+      },
+      {
+        "id": "t9",
+        "label": "return self._rejected('occupied_edge')",
+        "line_number": 101,
+        "resolved": true,
+        "resolved_to": "GameState._rejected",
+        "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+      },
+      {
+        "id": "t10",
+        "label": "adjacent_boxes = call: self._adjacent_boxes()",
+        "line_number": 103,
+        "resolved": true,
+        "resolved_to": "GameState._adjacent_boxes",
+        "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+      },
+      {
+        "id": "t11",
+        "label": "call: self._edges.add()",
+        "line_number": 104,
+        "resolved": false
+      },
+      {
+        "id": "t12",
+        "label": "claimed = call: tuple()",
+        "line_number": 105,
+        "resolved": true,
+        "resolved_to": "GameState._is_complete",
+        "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+      },
+      {
+        "id": "t13",
+        "label": "for box in claimed",
+        "line_number": 110
+      },
+      {
+        "id": "t14",
+        "label": "exit",
+        "line_number": 110
+      },
+      {
+        "id": "t15",
+        "label": "self._claimed_boxes[box] = self._active_player",
+        "line_number": 111
+      },
+      {
+        "id": "t16",
+        "label": "self._scores[self._active_player] += 1",
+        "line_number": 112
+      },
+      {
+        "id": "t17",
+        "label": "turn_retained = call: bool()",
+        "line_number": 114,
+        "resolved": false
+      },
+      {
+        "id": "t18",
+        "label": "if not turn_retained",
+        "line_number": 115
+      },
+      {
+        "id": "t19",
+        "label": "else",
+        "line_number": 115
+      },
+      {
+        "id": "t20",
+        "label": "self._active_player = self.players[(self.players.index(self._active_player) + 1) % len(self.players)]",
+        "line_number": 116,
+        "resolved": false
+      },
+      {
+        "id": "t21",
+        "label": "self._game_over = len(self._claimed_boxes) == self.rows * self.cols",
+        "line_number": 119,
+        "resolved": false
+      },
+      {
+        "id": "t22",
+        "label": "return MoveResult(accepted=True, claimed_boxes=claimed, scores=self.scores, active_player=self._active_player, turn_retained=turn_retained, game_over=self._game_over)",
+        "line_number": 120,
+        "resolved": false
+      }
+    ],
+    "arcs": [
+      {
+        "source": "p0",
+        "target": "t1",
+        "weight": 1
+      },
+      {
+        "source": "p0",
+        "target": "t2",
+        "weight": 1
+      },
+      {
+        "source": "t1",
+        "target": "p2",
+        "weight": 1
+      },
+      {
+        "source": "p2",
+        "target": "t3",
+        "weight": 1
+      },
+      {
+        "source": "t3",
+        "target": "p_end",
+        "weight": 1
+      },
+      {
+        "source": "t2",
+        "target": "p1",
+        "weight": 1
+      },
+      {
+        "source": "t4__exception",
+        "target": "p3",
+        "weight": 1
+      },
+      {
+        "source": "p1",
+        "target": "t4",
+        "weight": 1
+      },
+      {
+        "source": "p1",
+        "target": "t4__exception",
+        "weight": 1
+      },
+      {
+        "source": "t4",
+        "target": "p4",
+        "weight": 1
+      },
+      {
+        "source": "p3",
+        "target": "t5",
+        "weight": 1
+      },
+      {
+        "source": "t5",
+        "target": "p5",
+        "weight": 1
+      },
+      {
+        "source": "p5",
+        "target": "t6",
+        "weight": 1
+      },
+      {
+        "source": "t6",
+        "target": "p_end",
+        "weight": 1
+      },
+      {
+        "source": "p4",
+        "target": "t7",
+        "weight": 1
+      },
+      {
+        "source": "p4",
+        "target": "t8",
+        "weight": 1
+      },
+      {
+        "source": "t7",
+        "target": "p7",
+        "weight": 1
+      },
+      {
+        "source": "p7",
+        "target": "t9",
+        "weight": 1
+      },
+      {
+        "source": "t9",
+        "target": "p_end",
+        "weight": 1
+      },
+      {
+        "source": "t8",
+        "target": "p6",
+        "weight": 1
+      },
+      {
+        "source": "p6",
+        "target": "t10",
+        "weight": 1
+      },
+      {
+        "source": "t10",
+        "target": "p8",
+        "weight": 1
+      },
+      {
+        "source": "p8",
+        "target": "t11",
+        "weight": 1
+      },
+      {
+        "source": "t11",
+        "target": "p9",
+        "weight": 1
+      },
+      {
+        "source": "p9",
+        "target": "t12",
+        "weight": 1
+      },
+      {
+        "source": "t12",
+        "target": "p10",
+        "weight": 1
+      },
+      {
+        "source": "p10",
+        "target": "t13",
+        "weight": 1
+      },
+      {
+        "source": "p10",
+        "target": "t14",
+        "weight": 1
+      },
+      {
+        "source": "t13",
+        "target": "p12",
+        "weight": 1
+      },
+      {
+        "source": "p12",
+        "target": "t15",
+        "weight": 1
+      },
+      {
+        "source": "t15",
+        "target": "p13",
+        "weight": 1
+      },
+      {
+        "source": "p13",
+        "target": "t16",
+        "weight": 1
+      },
+      {
+        "source": "t16",
+        "target": "p10",
+        "weight": 1
+      },
+      {
+        "source": "t14",
+        "target": "p11",
+        "weight": 1
+      },
+      {
+        "source": "p11",
+        "target": "t17",
+        "weight": 1
+      },
+      {
+        "source": "t17",
+        "target": "p14",
+        "weight": 1
+      },
+      {
+        "source": "p14",
+        "target": "t18",
+        "weight": 1
+      },
+      {
+        "source": "p14",
+        "target": "t19",
+        "weight": 1
+      },
+      {
+        "source": "t18",
+        "target": "p16",
+        "weight": 1
+      },
+      {
+        "source": "p16",
+        "target": "t20",
+        "weight": 1
+      },
+      {
+        "source": "t20",
+        "target": "p15",
+        "weight": 1
+      },
+      {
+        "source": "t19",
+        "target": "p15",
+        "weight": 1
+      },
+      {
+        "source": "p15",
+        "target": "t21",
+        "weight": 1
+      },
+      {
+        "source": "t21",
+        "target": "p17",
+        "weight": 1
+      },
+      {
+        "source": "p17",
+        "target": "t22",
+        "weight": 1
+      },
+      {
+        "source": "t22",
+        "target": "p_end",
+        "weight": 1
+      }
+    ]
+  },
+  "callee_nets": {
+    "GameState._edge_for_move": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "initial_tokens": 1,
+          "metadata": {
+            "boundary_role": "source"
+          }
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "metadata": {
+            "boundary_role": "normal_exit"
+          }
+        },
+        {
+          "id": "p1",
+          "label": "merge_t1"
+        },
+        {
+          "id": "p2",
+          "label": "p2"
+        },
+        {
+          "id": "p_exception_end",
+          "label": "exception_end",
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          }
+        },
+        {
+          "id": "p3",
+          "label": "merge_t4"
+        },
+        {
+          "id": "p4",
+          "label": "p4"
+        },
+        {
+          "id": "p5",
+          "label": "p5"
+        },
+        {
+          "id": "p6",
+          "label": "p6"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "if not isinstance(row, int) or not isinstance(col, int)",
+          "line_number": 143,
+          "resolved": false
+        },
+        {
+          "id": "t2",
+          "label": "else",
+          "line_number": 143
+        },
+        {
+          "id": "t3",
+          "label": "raise TypeError('box coordinates must be integers')",
+          "line_number": 144,
+          "resolved": false
+        },
+        {
+          "id": "t4",
+          "label": "if not (0 <= row < self.rows and 0 <= col < self.cols)",
+          "line_number": 145
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 145
+        },
+        {
+          "id": "t6",
+          "label": "raise ValueError('box coordinates are outside the board')",
+          "line_number": 146,
+          "resolved": false
+        },
+        {
+          "id": "t7",
+          "label": "direction = call: self._coerce_direction()",
+          "line_number": 147,
+          "resolved": true,
+          "resolved_to": "GameState._coerce_direction",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t8",
+          "label": "points = {Direction.UP: ((row, col), (row, col + 1)), Direction.RIGHT: ((row, col + 1), (row + 1, col + 1)), Direction.DOWN: ((row + 1, col), (row + 1, col + 1)), Direction.LEFT: ((row, col), (row + 1, col))}",
+          "line_number": 148
+        },
+        {
+          "id": "t9",
+          "label": "return self._canonical_edge(points[direction])",
+          "line_number": 154,
+          "resolved": true,
+          "resolved_to": "GameState._canonical_edge",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "p0",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p_exception_end",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p_exception_end",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t8",
+          "weight": 1
+        },
+        {
+          "source": "t8",
+          "target": "p6",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t9",
+          "weight": 1
+        },
+        {
+          "source": "t9",
+          "target": "p_end",
+          "weight": 1
+        }
+      ]
+    },
+    "GameState._adjacent_boxes": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "initial_tokens": 1,
+          "metadata": {
+            "boundary_role": "source"
+          }
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "metadata": {
+            "boundary_role": "normal_exit"
+          }
+        },
+        {
+          "id": "p1",
+          "label": "p1"
+        },
+        {
+          "id": "p2",
+          "label": "p2"
+        },
+        {
+          "id": "p3",
+          "label": "p3"
+        },
+        {
+          "id": "p4",
+          "label": "merge_t4"
+        },
+        {
+          "id": "p5",
+          "label": "p5"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "direction = call: self._coerce_direction()",
+          "line_number": 178,
+          "resolved": true,
+          "resolved_to": "GameState._coerce_direction",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t2",
+          "label": "boxes = [(row, col)]",
+          "line_number": 179
+        },
+        {
+          "id": "t3",
+          "label": "neighbor = {Direction.UP: (row - 1, col), Direction.RIGHT: (row, col + 1), Direction.DOWN: (row + 1, col), Direction.LEFT: (row, col - 1)}[direction]",
+          "line_number": 180
+        },
+        {
+          "id": "t4",
+          "label": "if 0 <= neighbor[0] < self.rows and 0 <= neighbor[1] < self.cols",
+          "line_number": 186
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 186
+        },
+        {
+          "id": "t6",
+          "label": "call: boxes.append()",
+          "line_number": 187,
+          "resolved": false
+        },
+        {
+          "id": "t7",
+          "label": "return tuple(boxes)",
+          "line_number": 188,
+          "resolved": false
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p_end",
+          "weight": 1
+        }
+      ]
+    },
+    "GameState._coerce_direction": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "initial_tokens": 1,
+          "metadata": {
+            "boundary_role": "source"
+          }
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "metadata": {
+            "boundary_role": "normal_exit"
+          }
+        },
+        {
+          "id": "p1",
+          "label": "merge_t1"
+        },
+        {
+          "id": "p2",
+          "label": "p2"
+        },
+        {
+          "id": "p3",
+          "label": "merge_t4"
+        },
+        {
+          "id": "p4",
+          "label": "p4"
+        },
+        {
+          "id": "p5",
+          "label": "except_entry"
+        },
+        {
+          "id": "p6",
+          "label": "p6"
+        },
+        {
+          "id": "p7",
+          "label": "except_entry"
+        },
+        {
+          "id": "p8",
+          "label": "p8"
+        },
+        {
+          "id": "p_exception_end",
+          "label": "exception_end",
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "if isinstance(direction, Direction)",
+          "line_number": 158,
+          "resolved": false
+        },
+        {
+          "id": "t2",
+          "label": "else",
+          "line_number": 158
+        },
+        {
+          "id": "t3",
+          "label": "return direction",
+          "line_number": 159
+        },
+        {
+          "id": "t4",
+          "label": "if isinstance(direction, str)",
+          "line_number": 160,
+          "resolved": false
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 160
+        },
+        {
+          "id": "t6",
+          "label": "return Direction(direction.lower())",
+          "line_number": 162,
+          "resolved": false
+        },
+        {
+          "id": "t6__exception",
+          "label": "exception: return Direction(direction.lower())",
+          "line_number": 162,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t6"
+          }
+        },
+        {
+          "id": "t7",
+          "label": "except ValueError",
+          "line_number": 163
+        },
+        {
+          "id": "t8",
+          "label": "return Direction[direction.upper()]",
+          "line_number": 165,
+          "resolved": false
+        },
+        {
+          "id": "t8__exception",
+          "label": "exception: return Direction[direction.upper()]",
+          "line_number": 165,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t8"
+          }
+        },
+        {
+          "id": "t9",
+          "label": "except KeyError",
+          "line_number": 166
+        },
+        {
+          "id": "t10",
+          "label": "pass",
+          "line_number": 167
+        },
+        {
+          "id": "t11",
+          "label": "raise ValueError('unsupported direction')",
+          "line_number": 168,
+          "resolved": false
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "p0",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "t6__exception",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6__exception",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p6",
+          "weight": 1
+        },
+        {
+          "source": "t8__exception",
+          "target": "p7",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t8",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t8__exception",
+          "weight": 1
+        },
+        {
+          "source": "t8",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "p7",
+          "target": "t9",
+          "weight": 1
+        },
+        {
+          "source": "t9",
+          "target": "p8",
+          "weight": 1
+        },
+        {
+          "source": "p8",
+          "target": "t10",
+          "weight": 1
+        },
+        {
+          "source": "t10",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t11",
+          "weight": 1
+        },
+        {
+          "source": "t11",
+          "target": "p_exception_end",
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "backend_inlined": {
+    "places": [
+      {
+        "id": "p0",
+        "label": "start",
+        "initial_tokens": 1,
+        "metadata": {
+          "boundary_role": "source",
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p_end",
+        "label": "end",
+        "metadata": {
+          "boundary_role": "normal_exit",
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p1",
+        "label": "merge_t1",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p2",
+        "label": "p2",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p3",
+        "label": "except_entry",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p4",
+        "label": "try_exit",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p5",
+        "label": "p5",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p6",
+        "label": "merge_t7",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p7",
+        "label": "p7",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p8",
+        "label": "p8",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p9",
+        "label": "p9",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p10",
+        "label": "p10",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p11",
+        "label": "exit_t13",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p12",
+        "label": "p12",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p13",
+        "label": "p13",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p14",
+        "label": "p14",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p15",
+        "label": "merge_t18",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p16",
+        "label": "p16",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "p17",
+        "label": "p17",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "inline_GameState._edge_for_move__p1",
+        "label": "merge_t1",
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move"
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__p2",
+        "label": "p2",
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move"
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__p3",
+        "label": "merge_t4",
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move"
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__p4",
+        "label": "p4",
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move"
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__p5",
+        "label": "p5",
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move"
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__p6",
+        "label": "p6",
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move"
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p1",
+        "label": "merge_t1",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p2",
+        "label": "p2",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p3",
+        "label": "merge_t4",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p4",
+        "label": "p4",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p5",
+        "label": "except_entry",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p6",
+        "label": "p6",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p7",
+        "label": "except_entry",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p8",
+        "label": "p8",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__p1",
+        "label": "p1",
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__canonical_edge",
+          "enclosing_function": "GameState._canonical_edge"
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__canonical_edge"
+      },
+      {
+        "id": "p_exception_end",
+        "label": "exception_end",
+        "metadata": {
+          "boundary_role": "exceptional_exit"
+        }
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__p1",
+        "label": "p1",
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes"
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__p2",
+        "label": "p2",
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes"
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__p3",
+        "label": "p3",
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes"
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__p4",
+        "label": "merge_t4",
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes"
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__p5",
+        "label": "p5",
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes"
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1",
+        "label": "merge_t1",
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p2",
+        "label": "p2",
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3",
+        "label": "merge_t4",
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4",
+        "label": "p4",
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p5",
+        "label": "except_entry",
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6",
+        "label": "p6",
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p7",
+        "label": "except_entry",
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p8",
+        "label": "p8",
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction"
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      }
+    ],
+    "transitions": [
+      {
+        "id": "t1",
+        "label": "if self._game_over",
+        "line_number": 92,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t2",
+        "label": "else",
+        "line_number": 92,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t5",
+        "label": "except (TypeError, ValueError, KeyError)",
+        "line_number": 97,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t7",
+        "label": "if edge in self._edges",
+        "line_number": 100,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t8",
+        "label": "else",
+        "line_number": 100,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t11",
+        "label": "call: self._edges.add()",
+        "line_number": 104,
+        "resolved": false,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t12",
+        "label": "claimed = call: tuple()",
+        "line_number": 105,
+        "resolved": true,
+        "resolved_to": "GameState._is_complete",
+        "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t13",
+        "label": "for box in claimed",
+        "line_number": 110,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t14",
+        "label": "exit",
+        "line_number": 110,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t15",
+        "label": "self._claimed_boxes[box] = self._active_player",
+        "line_number": 111,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t16",
+        "label": "self._scores[self._active_player] += 1",
+        "line_number": 112,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t17",
+        "label": "turn_retained = call: bool()",
+        "line_number": 114,
+        "resolved": false,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t18",
+        "label": "if not turn_retained",
+        "line_number": 115,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t19",
+        "label": "else",
+        "line_number": 115,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t20",
+        "label": "self._active_player = self.players[(self.players.index(self._active_player) + 1) % len(self.players)]",
+        "line_number": 116,
+        "resolved": false,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t21",
+        "label": "self._game_over = len(self._claimed_boxes) == self.rows * self.cols",
+        "line_number": 119,
+        "resolved": false,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "t22",
+        "label": "return MoveResult(accepted=True, claimed_boxes=claimed, scores=self.scores, active_player=self._active_player, turn_retained=turn_retained, game_over=self._game_over)",
+        "line_number": 120,
+        "resolved": false,
+        "metadata": {
+          "parent": null,
+          "enclosing_function": "GameState.apply_move"
+        }
+      },
+      {
+        "id": "inline_GameState._rejected__t1",
+        "label": "return MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+        "line_number": 130,
+        "resolved": false,
+        "metadata": {
+          "parent": "compound_GameState__rejected",
+          "enclosing_function": "GameState._rejected",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "compound_GameState__rejected",
+            "role": "normal"
+          }
+        },
+        "parent": "compound_GameState__rejected"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__t1",
+        "label": "if not isinstance(row, int) or not isinstance(col, int)",
+        "line_number": 143,
+        "resolved": false,
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__t2",
+        "label": "else",
+        "line_number": 143,
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__t3",
+        "label": "raise TypeError('box coordinates must be integers')",
+        "line_number": 144,
+        "resolved": false,
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "compound_GameState__edge_for_move",
+            "role": "exceptional"
+          }
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__t4",
+        "label": "if not (0 <= row < self.rows and 0 <= col < self.cols)",
+        "line_number": 145,
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__t5",
+        "label": "else",
+        "line_number": 145,
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__t6",
+        "label": "raise ValueError('box coordinates are outside the board')",
+        "line_number": 146,
+        "resolved": false,
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "compound_GameState__edge_for_move",
+            "role": "exceptional"
+          }
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__t8",
+        "label": "points = {Direction.UP: ((row, col), (row, col + 1)), Direction.RIGHT: ((row, col + 1), (row + 1, col + 1)), Direction.DOWN: ((row + 1, col), (row + 1, col + 1)), Direction.LEFT: ((row, col), (row + 1, col))}",
+        "line_number": 148,
+        "metadata": {
+          "parent": "compound_GameState__edge_for_move",
+          "enclosing_function": "GameState._edge_for_move",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__edge_for_move"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t1",
+        "label": "if isinstance(direction, Direction)",
+        "line_number": 158,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t2",
+        "label": "else",
+        "line_number": 158,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t3",
+        "label": "return direction",
+        "line_number": 159,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+            "role": "normal"
+          }
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t4",
+        "label": "if isinstance(direction, str)",
+        "line_number": 160,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t5",
+        "label": "else",
+        "line_number": 160,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t6",
+        "label": "return Direction(direction.lower())",
+        "line_number": 162,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+            "role": "normal"
+          }
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t6__exception",
+        "label": "exception: return Direction(direction.lower())",
+        "line_number": 162,
+        "metadata": {
+          "exception_alternative": true,
+          "exception_alternative_of": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t6",
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t7",
+        "label": "except ValueError",
+        "line_number": 163,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t8",
+        "label": "return Direction[direction.upper()]",
+        "line_number": 165,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+            "role": "normal"
+          }
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t8__exception",
+        "label": "exception: return Direction[direction.upper()]",
+        "line_number": 165,
+        "metadata": {
+          "exception_alternative": true,
+          "exception_alternative_of": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t8",
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t9",
+        "label": "except KeyError",
+        "line_number": 166,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t10",
+        "label": "pass",
+        "line_number": 167,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t11",
+        "label": "raise ValueError('unsupported direction')",
+        "line_number": 168,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+            "role": "exceptional"
+          }
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__t1",
+        "label": "(first, second) = call: sorted()",
+        "line_number": 172,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__canonical_edge",
+          "enclosing_function": "GameState._canonical_edge",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__canonical_edge"
+      },
+      {
+        "id": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__t2",
+        "label": "return (first, second)",
+        "line_number": 173,
+        "metadata": {
+          "parent": "inline_GameState._edge_for_move__compound_GameState__canonical_edge",
+          "enclosing_function": "GameState._canonical_edge",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._edge_for_move__compound_GameState__canonical_edge",
+            "role": "normal"
+          }
+        },
+        "parent": "inline_GameState._edge_for_move__compound_GameState__canonical_edge"
+      },
+      {
+        "id": "inline_GameState._rejected_t6__t1",
+        "label": "return MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+        "line_number": 130,
+        "resolved": false,
+        "metadata": {
+          "parent": "compound_inline_GameState._rejected_t6",
+          "enclosing_function": "GameState._rejected",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "compound_inline_GameState._rejected_t6",
+            "role": "normal"
+          }
+        },
+        "parent": "compound_inline_GameState._rejected_t6"
+      },
+      {
+        "id": "inline_GameState._rejected_t9__t1",
+        "label": "return MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+        "line_number": 130,
+        "resolved": false,
+        "metadata": {
+          "parent": "compound_inline_GameState._rejected_t9",
+          "enclosing_function": "GameState._rejected",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "compound_inline_GameState._rejected_t9",
+            "role": "normal"
+          }
+        },
+        "parent": "compound_inline_GameState._rejected_t9"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__t2",
+        "label": "boxes = [(row, col)]",
+        "line_number": 179,
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__t3",
+        "label": "neighbor = {Direction.UP: (row - 1, col), Direction.RIGHT: (row, col + 1), Direction.DOWN: (row + 1, col), Direction.LEFT: (row, col - 1)}[direction]",
+        "line_number": 180,
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__t4",
+        "label": "if 0 <= neighbor[0] < self.rows and 0 <= neighbor[1] < self.cols",
+        "line_number": 186,
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__t5",
+        "label": "else",
+        "line_number": 186,
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__t6",
+        "label": "call: boxes.append()",
+        "line_number": 187,
+        "resolved": false,
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes",
+          "inline_expansion": true
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__t7",
+        "label": "return tuple(boxes)",
+        "line_number": 188,
+        "resolved": false,
+        "metadata": {
+          "parent": "compound_GameState__adjacent_boxes",
+          "enclosing_function": "GameState._adjacent_boxes",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "compound_GameState__adjacent_boxes",
+            "role": "normal"
+          }
+        },
+        "parent": "compound_GameState__adjacent_boxes"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t1",
+        "label": "if isinstance(direction, Direction)",
+        "line_number": 158,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t2",
+        "label": "else",
+        "line_number": 158,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t3",
+        "label": "return direction",
+        "line_number": 159,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+            "role": "normal"
+          }
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t4",
+        "label": "if isinstance(direction, str)",
+        "line_number": 160,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t5",
+        "label": "else",
+        "line_number": 160,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6",
+        "label": "return Direction(direction.lower())",
+        "line_number": 162,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+            "role": "normal"
+          }
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6__exception",
+        "label": "exception: return Direction(direction.lower())",
+        "line_number": 162,
+        "metadata": {
+          "exception_alternative": true,
+          "exception_alternative_of": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6",
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t7",
+        "label": "except ValueError",
+        "line_number": 163,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8",
+        "label": "return Direction[direction.upper()]",
+        "line_number": 165,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+            "role": "normal"
+          }
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8__exception",
+        "label": "exception: return Direction[direction.upper()]",
+        "line_number": 165,
+        "metadata": {
+          "exception_alternative": true,
+          "exception_alternative_of": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8",
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t9",
+        "label": "except KeyError",
+        "line_number": 166,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t10",
+        "label": "pass",
+        "line_number": 167,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t11",
+        "label": "raise ValueError('unsupported direction')",
+        "line_number": 168,
+        "resolved": false,
+        "metadata": {
+          "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+          "enclosing_function": "GameState._coerce_direction",
+          "inline_expansion": true,
+          "boundary_exit": {
+            "scope": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+            "role": "exceptional"
+          }
+        },
+        "parent": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction"
+      }
+    ],
+    "arcs": [
+      {
+        "source": "p0",
+        "target": "t1",
+        "weight": 1
+      },
+      {
+        "source": "p0",
+        "target": "t2",
+        "weight": 1
+      },
+      {
+        "source": "t1",
+        "target": "p2",
+        "weight": 1
+      },
+      {
+        "source": "t2",
+        "target": "p1",
+        "weight": 1
+      },
+      {
+        "source": "p3",
+        "target": "t5",
+        "weight": 1
+      },
+      {
+        "source": "t5",
+        "target": "p5",
+        "weight": 1
+      },
+      {
+        "source": "p4",
+        "target": "t7",
+        "weight": 1
+      },
+      {
+        "source": "p4",
+        "target": "t8",
+        "weight": 1
+      },
+      {
+        "source": "t7",
+        "target": "p7",
+        "weight": 1
+      },
+      {
+        "source": "t8",
+        "target": "p6",
+        "weight": 1
+      },
+      {
+        "source": "p8",
+        "target": "t11",
+        "weight": 1
+      },
+      {
+        "source": "t11",
+        "target": "p9",
+        "weight": 1
+      },
+      {
+        "source": "p9",
+        "target": "t12",
+        "weight": 1
+      },
+      {
+        "source": "t12",
+        "target": "p10",
+        "weight": 1
+      },
+      {
+        "source": "p10",
+        "target": "t13",
+        "weight": 1
+      },
+      {
+        "source": "p10",
+        "target": "t14",
+        "weight": 1
+      },
+      {
+        "source": "t13",
+        "target": "p12",
+        "weight": 1
+      },
+      {
+        "source": "p12",
+        "target": "t15",
+        "weight": 1
+      },
+      {
+        "source": "t15",
+        "target": "p13",
+        "weight": 1
+      },
+      {
+        "source": "p13",
+        "target": "t16",
+        "weight": 1
+      },
+      {
+        "source": "t16",
+        "target": "p10",
+        "weight": 1
+      },
+      {
+        "source": "t14",
+        "target": "p11",
+        "weight": 1
+      },
+      {
+        "source": "p11",
+        "target": "t17",
+        "weight": 1
+      },
+      {
+        "source": "t17",
+        "target": "p14",
+        "weight": 1
+      },
+      {
+        "source": "p14",
+        "target": "t18",
+        "weight": 1
+      },
+      {
+        "source": "p14",
+        "target": "t19",
+        "weight": 1
+      },
+      {
+        "source": "t18",
+        "target": "p16",
+        "weight": 1
+      },
+      {
+        "source": "p16",
+        "target": "t20",
+        "weight": 1
+      },
+      {
+        "source": "t20",
+        "target": "p15",
+        "weight": 1
+      },
+      {
+        "source": "t19",
+        "target": "p15",
+        "weight": 1
+      },
+      {
+        "source": "p15",
+        "target": "t21",
+        "weight": 1
+      },
+      {
+        "source": "t21",
+        "target": "p17",
+        "weight": 1
+      },
+      {
+        "source": "p17",
+        "target": "t22",
+        "weight": 1
+      },
+      {
+        "source": "t22",
+        "target": "p_end",
+        "weight": 1
+      },
+      {
+        "source": "p2",
+        "target": "inline_GameState._rejected__t1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._rejected__t1",
+        "target": "p_end",
+        "weight": 1
+      },
+      {
+        "source": "p1",
+        "target": "inline_GameState._edge_for_move__t1",
+        "weight": 1
+      },
+      {
+        "source": "p1",
+        "target": "inline_GameState._edge_for_move__t2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__t1",
+        "target": "inline_GameState._edge_for_move__p2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__p2",
+        "target": "inline_GameState._edge_for_move__t3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__t3",
+        "target": "p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__t2",
+        "target": "inline_GameState._edge_for_move__p1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__p1",
+        "target": "inline_GameState._edge_for_move__t4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__p1",
+        "target": "inline_GameState._edge_for_move__t5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__t4",
+        "target": "inline_GameState._edge_for_move__p4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__p4",
+        "target": "inline_GameState._edge_for_move__t6",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__t6",
+        "target": "p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__t5",
+        "target": "inline_GameState._edge_for_move__p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__p5",
+        "target": "inline_GameState._edge_for_move__t8",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__t8",
+        "target": "inline_GameState._edge_for_move__p6",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__p3",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__p3",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t1",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p2",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t3",
+        "target": "inline_GameState._edge_for_move__p5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t2",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p1",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p1",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t4",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t6__exception",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p4",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t6",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p4",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t6__exception",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t6",
+        "target": "inline_GameState._edge_for_move__p5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p5",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t7",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t7",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p6",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t8__exception",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p7",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p6",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t8",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p6",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t8__exception",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t8",
+        "target": "inline_GameState._edge_for_move__p5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p7",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t9",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t9",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p8",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p8",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t10",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t10",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t5",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__p3",
+        "target": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t11",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._coerce_direction__t11",
+        "target": "p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__p6",
+        "target": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__t1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__t1",
+        "target": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__p1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__p1",
+        "target": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__t2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._edge_for_move__inline_GameState._canonical_edge__t2",
+        "target": "p4",
+        "weight": 1
+      },
+      {
+        "source": "p5",
+        "target": "inline_GameState._rejected_t6__t1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._rejected_t6__t1",
+        "target": "p_end",
+        "weight": 1
+      },
+      {
+        "source": "p7",
+        "target": "inline_GameState._rejected_t9__t1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._rejected_t9__t1",
+        "target": "p_end",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__p1",
+        "target": "inline_GameState._adjacent_boxes__t2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__t2",
+        "target": "inline_GameState._adjacent_boxes__p2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__p2",
+        "target": "inline_GameState._adjacent_boxes__t3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__t3",
+        "target": "inline_GameState._adjacent_boxes__p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__p3",
+        "target": "inline_GameState._adjacent_boxes__t4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__p3",
+        "target": "inline_GameState._adjacent_boxes__t5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__t4",
+        "target": "inline_GameState._adjacent_boxes__p5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__p5",
+        "target": "inline_GameState._adjacent_boxes__t6",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__t6",
+        "target": "inline_GameState._adjacent_boxes__p4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__t5",
+        "target": "inline_GameState._adjacent_boxes__p4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__p4",
+        "target": "inline_GameState._adjacent_boxes__t7",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__t7",
+        "target": "p8",
+        "weight": 1
+      },
+      {
+        "source": "p6",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t1",
+        "weight": 1
+      },
+      {
+        "source": "p6",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t1",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p2",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p2",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t3",
+        "target": "inline_GameState._adjacent_boxes__p1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t2",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p1",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t4",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6__exception",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p5",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p4",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6__exception",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t6",
+        "target": "inline_GameState._adjacent_boxes__p1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p5",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t7",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t7",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8__exception",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p7",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p6",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8__exception",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t8",
+        "target": "inline_GameState._adjacent_boxes__p1",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p7",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t9",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t9",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p8",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p8",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t10",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t10",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t5",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__p3",
+        "target": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t11",
+        "weight": 1
+      },
+      {
+        "source": "inline_GameState._adjacent_boxes__inline_GameState._coerce_direction_t1__t11",
+        "target": "p_exception_end",
+        "weight": 1
+      }
+    ],
+    "compounds": [
+      {
+        "id": "compound_GameState__rejected",
+        "label": "GameState._rejected()",
+        "function_name": "GameState._rejected",
+        "file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "parent": null,
+        "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@129:4",
+        "call_refolding": {
+          "version": 1,
+          "call_transition": {
+            "id": "t3",
+            "label": "return self._rejected('game_over')",
+            "line_number": 93,
+            "resolved": true,
+            "resolved_to": "GameState._rejected",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "metadata": {
+              "parent": null,
+              "enclosing_function": "GameState.apply_move"
+            }
+          },
+          "exception_transitions": [],
+          "call_input_arcs": [
+            {
+              "source": "p2",
+              "target": "t3",
+              "weight": 1
+            }
+          ],
+          "call_output_arcs": [
+            {
+              "source": "t3",
+              "target": "p_end",
+              "weight": 1
+            }
+          ],
+          "exception_input_arcs": [],
+          "exception_output_arcs": []
+        }
+      },
+      {
+        "id": "compound_GameState__edge_for_move",
+        "label": "GameState._edge_for_move()",
+        "function_name": "GameState._edge_for_move",
+        "file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "parent": null,
+        "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@140:4",
+        "call_refolding": {
+          "version": 1,
+          "call_transition": {
+            "id": "t4",
+            "label": "edge = call: self._edge_for_move()",
+            "line_number": 96,
+            "resolved": true,
+            "resolved_to": "GameState._edge_for_move",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "metadata": {
+              "parent": null,
+              "enclosing_function": "GameState.apply_move"
+            }
+          },
+          "exception_transitions": [
+            {
+              "id": "t4__exception",
+              "label": "exception: edge = call: self._edge_for_move()",
+              "line_number": 96,
+              "metadata": {
+                "exception_alternative": true,
+                "exception_alternative_of": "t4",
+                "parent": null,
+                "enclosing_function": "GameState.apply_move"
+              }
+            }
+          ],
+          "call_input_arcs": [
+            {
+              "source": "p1",
+              "target": "t4",
+              "weight": 1
+            }
+          ],
+          "call_output_arcs": [
+            {
+              "source": "t4",
+              "target": "p4",
+              "weight": 1
+            }
+          ],
+          "exception_input_arcs": [
+            {
+              "source": "p1",
+              "target": "t4__exception",
+              "weight": 1
+            }
+          ],
+          "exception_output_arcs": [
+            {
+              "source": "t4__exception",
+              "target": "p3",
+              "weight": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "inline_GameState._edge_for_move__compound_GameState__coerce_direction",
+        "label": "GameState._coerce_direction()",
+        "function_name": "GameState._coerce_direction",
+        "file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "parent": "compound_GameState__edge_for_move",
+        "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4",
+        "call_refolding": {
+          "version": 1,
+          "call_transition": {
+            "id": "inline_GameState._edge_for_move__t7",
+            "label": "direction = call: self._coerce_direction()",
+            "line_number": 147,
+            "resolved": true,
+            "resolved_to": "GameState._coerce_direction",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "metadata": {
+              "parent": "compound_GameState__edge_for_move",
+              "enclosing_function": "GameState._edge_for_move"
+            },
+            "parent": "compound_GameState__edge_for_move"
+          },
+          "exception_transitions": [
+            {
+              "id": "inline_GameState._edge_for_move__t7__exception",
+              "label": "exception: direction = call: self._coerce_direction()",
+              "line_number": 147,
+              "metadata": {
+                "exception_alternative": true,
+                "exception_alternative_of": "inline_GameState._edge_for_move__t7",
+                "parent": "compound_GameState__edge_for_move"
+              },
+              "parent": "compound_GameState__edge_for_move"
+            }
+          ],
+          "call_input_arcs": [
+            {
+              "source": "inline_GameState._edge_for_move__p3",
+              "target": "inline_GameState._edge_for_move__t7",
+              "weight": 1
+            }
+          ],
+          "call_output_arcs": [
+            {
+              "source": "inline_GameState._edge_for_move__t7",
+              "target": "inline_GameState._edge_for_move__p5",
+              "weight": 1
+            }
+          ],
+          "exception_input_arcs": [
+            {
+              "source": "inline_GameState._edge_for_move__p3",
+              "target": "inline_GameState._edge_for_move__t7__exception",
+              "weight": 1
+            }
+          ],
+          "exception_output_arcs": [
+            {
+              "source": "inline_GameState._edge_for_move__t7__exception",
+              "target": "p3",
+              "weight": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "inline_GameState._edge_for_move__compound_GameState__canonical_edge",
+        "label": "GameState._canonical_edge()",
+        "function_name": "GameState._canonical_edge",
+        "file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "parent": "compound_GameState__edge_for_move",
+        "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4",
+        "call_refolding": {
+          "version": 1,
+          "call_transition": {
+            "id": "inline_GameState._edge_for_move__t9",
+            "label": "return self._canonical_edge(points[direction])",
+            "line_number": 154,
+            "resolved": true,
+            "resolved_to": "GameState._canonical_edge",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "metadata": {
+              "parent": "compound_GameState__edge_for_move",
+              "enclosing_function": "GameState._edge_for_move"
+            },
+            "parent": "compound_GameState__edge_for_move"
+          },
+          "exception_transitions": [],
+          "call_input_arcs": [
+            {
+              "source": "inline_GameState._edge_for_move__p6",
+              "target": "inline_GameState._edge_for_move__t9",
+              "weight": 1
+            }
+          ],
+          "call_output_arcs": [
+            {
+              "source": "inline_GameState._edge_for_move__t9",
+              "target": "p4",
+              "weight": 1
+            }
+          ],
+          "exception_input_arcs": [],
+          "exception_output_arcs": []
+        }
+      },
+      {
+        "id": "compound_inline_GameState._rejected_t6",
+        "label": "GameState._rejected()",
+        "function_name": "GameState._rejected",
+        "file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "parent": null,
+        "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@129:4",
+        "call_refolding": {
+          "version": 1,
+          "call_transition": {
+            "id": "t6",
+            "label": "return self._rejected('unsupported_move')",
+            "line_number": 98,
+            "resolved": true,
+            "resolved_to": "GameState._rejected",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "metadata": {
+              "parent": null,
+              "enclosing_function": "GameState.apply_move"
+            }
+          },
+          "exception_transitions": [],
+          "call_input_arcs": [
+            {
+              "source": "p5",
+              "target": "t6",
+              "weight": 1
+            }
+          ],
+          "call_output_arcs": [
+            {
+              "source": "t6",
+              "target": "p_end",
+              "weight": 1
+            }
+          ],
+          "exception_input_arcs": [],
+          "exception_output_arcs": []
+        }
+      },
+      {
+        "id": "compound_inline_GameState._rejected_t9",
+        "label": "GameState._rejected()",
+        "function_name": "GameState._rejected",
+        "file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "parent": null,
+        "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@129:4",
+        "call_refolding": {
+          "version": 1,
+          "call_transition": {
+            "id": "t9",
+            "label": "return self._rejected('occupied_edge')",
+            "line_number": 101,
+            "resolved": true,
+            "resolved_to": "GameState._rejected",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "metadata": {
+              "parent": null,
+              "enclosing_function": "GameState.apply_move"
+            }
+          },
+          "exception_transitions": [],
+          "call_input_arcs": [
+            {
+              "source": "p7",
+              "target": "t9",
+              "weight": 1
+            }
+          ],
+          "call_output_arcs": [
+            {
+              "source": "t9",
+              "target": "p_end",
+              "weight": 1
+            }
+          ],
+          "exception_input_arcs": [],
+          "exception_output_arcs": []
+        }
+      },
+      {
+        "id": "compound_GameState__adjacent_boxes",
+        "label": "GameState._adjacent_boxes()",
+        "function_name": "GameState._adjacent_boxes",
+        "file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "parent": null,
+        "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@175:4",
+        "call_refolding": {
+          "version": 1,
+          "call_transition": {
+            "id": "t10",
+            "label": "adjacent_boxes = call: self._adjacent_boxes()",
+            "line_number": 103,
+            "resolved": true,
+            "resolved_to": "GameState._adjacent_boxes",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "metadata": {
+              "parent": null,
+              "enclosing_function": "GameState.apply_move"
+            }
+          },
+          "exception_transitions": [
+            {
+              "id": "t10__exception",
+              "label": "exception: adjacent_boxes = call: self._adjacent_boxes()",
+              "line_number": 103,
+              "metadata": {
+                "exception_alternative": true,
+                "exception_alternative_of": "t10",
+                "parent": null
+              }
+            }
+          ],
+          "call_input_arcs": [
+            {
+              "source": "p6",
+              "target": "t10",
+              "weight": 1
+            }
+          ],
+          "call_output_arcs": [
+            {
+              "source": "t10",
+              "target": "p8",
+              "weight": 1
+            }
+          ],
+          "exception_input_arcs": [
+            {
+              "source": "p6",
+              "target": "t10__exception",
+              "weight": 1
+            }
+          ],
+          "exception_output_arcs": [
+            {
+              "source": "t10__exception",
+              "target": "p_exception_end",
+              "weight": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "inline_GameState._adjacent_boxes__compound_GameState__coerce_direction",
+        "label": "GameState._coerce_direction()",
+        "function_name": "GameState._coerce_direction",
+        "file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "parent": "compound_GameState__adjacent_boxes",
+        "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4",
+        "call_refolding": {
+          "version": 1,
+          "call_transition": {
+            "id": "inline_GameState._adjacent_boxes__t1",
+            "label": "direction = call: self._coerce_direction()",
+            "line_number": 178,
+            "resolved": true,
+            "resolved_to": "GameState._coerce_direction",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "metadata": {
+              "parent": "compound_GameState__adjacent_boxes",
+              "enclosing_function": "GameState._adjacent_boxes"
+            },
+            "parent": "compound_GameState__adjacent_boxes"
+          },
+          "exception_transitions": [
+            {
+              "id": "inline_GameState._adjacent_boxes__t1__exception",
+              "label": "exception: direction = call: self._coerce_direction()",
+              "line_number": 178,
+              "metadata": {
+                "exception_alternative": true,
+                "exception_alternative_of": "inline_GameState._adjacent_boxes__t1",
+                "parent": "compound_GameState__adjacent_boxes"
+              },
+              "parent": "compound_GameState__adjacent_boxes"
+            }
+          ],
+          "call_input_arcs": [
+            {
+              "source": "p6",
+              "target": "inline_GameState._adjacent_boxes__t1",
+              "weight": 1
+            }
+          ],
+          "call_output_arcs": [
+            {
+              "source": "inline_GameState._adjacent_boxes__t1",
+              "target": "inline_GameState._adjacent_boxes__p1",
+              "weight": 1
+            }
+          ],
+          "exception_input_arcs": [
+            {
+              "source": "p6",
+              "target": "inline_GameState._adjacent_boxes__t1__exception",
+              "weight": 1
+            }
+          ],
+          "exception_output_arcs": [
+            {
+              "source": "inline_GameState._adjacent_boxes__t1__exception",
+              "target": "p_exception_end",
+              "weight": 1
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

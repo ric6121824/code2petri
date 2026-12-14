@@ -1670,12 +1670,14 @@ class PythonWalker(WalkerProtocol):
             label="start",
             line_number=ast_node.lineno,
             initial_tokens=1,
+            metadata={"boundary_role": "source"},
         )
         end_place = net.add_place(
             id_="p_end",
             label="end",
             line_number=None,
             initial_tokens=0,
+            metadata={"boundary_role": "normal_exit"},
         )
         builder = ControlFlowBuilder(net=net, end_place=end_place)
         walker = _PythonControlFlowWalker(

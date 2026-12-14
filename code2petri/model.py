@@ -711,6 +711,7 @@ class PetriNet:
             label="exception_end",
             line_number=None,
             initial_tokens=0,
+            metadata={"boundary_role": "exceptional_exit"},
         )
 
 

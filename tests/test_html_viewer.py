@@ -89,6 +89,9 @@ def _setup_live_fold_test_harness(net_json_literal: str, test_logic_js: str, cyt
     assert m_tap is not None, "Could not extract cy.on('tap', 'node') from template.html"
     tap_handler_js = m_tap.group(0)
 
+    m_fold_place_button = re.search(r"if \(hudEls\.foldPlaceBtnEl\) \{.*?\n      \}", html, re.DOTALL)
+    assert m_fold_place_button is not None
+
     m_fold_reduce = re.search(r'function handleFoldReduction\(node, fallbackType\) \{(.*?)\n      \}', html, re.DOTALL)
     assert m_fold_reduce is not None, "Could not extract handleFoldReduction from template.html"
     fold_reduce_js = m_fold_reduce.group(0)
@@ -247,6 +250,11 @@ const headerTitle = {{ textContent: 'Sample Test' }};
 const valSm = {{ textContent: '0.0' }};
 function updateScoreBadge() {{}}
 const inspectorSm = {{ textContent: '—' }};
+const hudBtnFoldPlace = {{
+  style: {{ display: 'none' }}, _listeners: {{}},
+  addEventListener: function(evt, cb) {{ this._listeners[evt] = cb; }},
+  click: function() {{ if (this._listeners.click) this._listeners.click({{}}); }}
+}};
 const hudBtnContractMg = {{
   style: {{ display: 'none' }},
   _listeners: {{}},
@@ -303,6 +311,7 @@ const document = {{
     if (id === 'inspector-action-result') return inspectorActionResult;
     if (id === 'inspector-sm') return inspectorSm;
     if (id === 'val-sm') return valSm;
+    if (id === 'hud-btn-fold-place') return hudBtnFoldPlace;
     if (id === 'hud-btn-contract-mg') return hudBtnContractMg;
     if (id === 'hud-btn-unfold') return hudBtnUnfold;
     if (id === 'hud-btn-fold-entire-function') return hudBtnFoldEntireFunction;
@@ -383,7 +392,7 @@ cy.on('tap', function(evt) {{
   }}
 }});
 
-const foldEngine = new LiveFoldReductionEngine(cy);
+const foldEngine = new LiveFoldReductionEngine(cy, {{ expandedNodes: expandedNodes, classifyEscapingExceptions: require('./code2petri/viewer/engine/exception_display.js').classifyEscapingExceptionBranches }});
 viewerActionHistory = new ViewerActionHistory({{
   cy,
   captureContext: () => ({{
@@ -445,6 +454,7 @@ updateFoldableHighlights();
 {fold_entire_function_js}
 const hudEls = _resolveHudElements();
 {fold_entire_function_button_js.group(0)}
+{m_fold_place_button.group(0)}
 
 {get_selected_place_ids_js}
 {refresh_fold_action_view_js}
@@ -1230,6 +1240,36 @@ if (renderCalls !== 0 || inspectCalls !== 1 || expandedNodes.size !== 0) {{
         proc = _run_node_script(script)
         self.assertEqual(proc.returncode, 0, proc.stderr)
 
+    def test_resolved_call_colors_follow_four_hierarchy_levels(self):
+        script = _extract_template_net_to_elements() + r"""
+const net = {
+  compounds: [
+    { id: 'a', function_name: 'a' },
+    { id: 'b', function_name: 'b', parent: 'a' },
+    { id: 'c', function_name: 'c', parent: 'b' }
+  ], places: [], arcs: [], transitions: [
+    { id: 't0', label: 'outer()', resolved: true },
+    { id: 't1', label: 'one()', resolved: true, parent: 'a' },
+    { id: 't2', label: 'two()', resolved: true, parent: 'b' },
+    { id: 't3', label: 'three()', resolved: true, parent: 'c' },
+    { id: 'unknown', label: 'external()', resolved: false, parent: 'c' }
+  ]
+};
+const nodes = netToElements(net);
+for (let depth = 0; depth < 4; depth++) {
+  const node = nodes.find(item => item.data.id === 't' + depth);
+  if (!node.classes.split(/\s+/).includes('resolved-depth-' + (depth % 3))) {
+    throw new Error('Wrong call color class at depth ' + depth);
+  }
+}
+const unresolved = nodes.find(item => item.data.id === 'unknown');
+if (!unresolved.classes.includes('unresolved') || unresolved.classes.includes('resolved-depth-')) {
+  throw new Error('Unresolved call received resolved-call presentation');
+}
+"""
+        result = _run_node_script(script)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_nested_compound_nodes_hierarchy_and_depth_classes(self):
         """Validates that netToElements sorts compounds topologically, assigns depth and depth classes."""
         import subprocess
@@ -1498,8 +1538,8 @@ console.log('PASS');
         self.assertNotIn('class="inspector-panel hud-popover" style="display: none;"', html)
         self.assertIn('background: #ffffff;', html)
 
-    def test_place_left_click_does_not_pan_or_inspect_headless(self):
-        """Validates that tapping a place node does not move viewport or open inspector."""
+    def test_place_left_click_inspects_without_moving_or_folding(self):
+        """Tapping a place inspects it without moving or modifying the graph."""
         html = _read_template_html()
         net_to_elements_js = _extract_template_net_to_elements()
 
@@ -1512,6 +1552,9 @@ console.log('PASS');
         tap_handler_js = m_tap.group(0)
 
         node_script = f"""
+let reductionOutcome = null;
+let dockedSidebarVisible = true;
+const document = {{ getElementById: () => null }};
 const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
 
 {net_to_elements_js}
@@ -1568,10 +1611,14 @@ if (zoomAfter !== initialZoom) {{
   throw new Error('Zoom changed when tapping place');
 }}
 
-// Verify inspector panel did not open
-if (inspectorPanel.style.display !== 'flex' || inspectorEmpty.style.display !== 'block' || inspectorContent.style.display !== 'none') {{
-  throw new Error('Place tap replaced the docked inspector empty state');
+// A place tap opens its own details without changing graph structure.
+if (inspectorPanel.style.display !== 'flex' || inspectorEmpty.style.display !== 'none' || inspectorContent.style.display !== 'block' || inspectorLabel.textContent !== 'start') {{
+  throw new Error('Place tap did not inspect the selected place');
 }}
+if (cy.nodes().length !== 2 || cy.edges().length !== 1) throw new Error('Place tap changed graph structure');
+expandedNodes.set('t0', {{}});
+cy.getElementById('t0').emit('tap');
+if (inspectorLabel.textContent !== 'step()' || !expandedNodes.has('t0') || cy.nodes().length !== 2) throw new Error('Expanded call tap did not inspect without collapsing');
 
 console.log('PASS');
 """
@@ -1593,6 +1640,8 @@ console.log('PASS');
         tap_handler_js = m_tap.group(0)
 
         node_script = f"""
+let reductionOutcome = null;
+const document = {{ getElementById: () => null }};
 const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
 
 {net_to_elements_js}
@@ -1920,6 +1969,7 @@ if (!p1.hasClass('contractible')) {
 }
 
 p1.emit('tap');
+hudBtnFoldPlace.click();
 
 // Verify consumed nodes removed
 if (cy.getElementById('p1').length !== 0) {
@@ -2140,6 +2190,7 @@ if (!pSplit.hasClass('contractible-choice')) {
 }
 
 pSplit.emit('tap');
+hudBtnFoldPlace.click();
 
 // Verify parallel transitions were removed
 if (cy.getElementById('t_left').length !== 0) {
@@ -2378,6 +2429,7 @@ const pLoop = cy.getElementById('p_loop');
 
 // Simulate left-click on p_loop
 pLoop.emit('tap');
+hudBtnFoldPlace.click();
 
 // Verify consumed nodes removed: p_loop, t_loop, t_src, t_snk
 if (cy.getElementById('p_loop').length !== 0) {
@@ -3228,6 +3280,7 @@ console.log('PASS');
         test_logic_sm = """
 const pSrc = cy.getElementById('p_src');
 pSrc.emit('tap');
+hudBtnFoldPlace.click();
 
 const c01 = cy.getElementById('c_01');
 if (c01.length === 0) throw new Error('c_01 was not created upon tapping p_src');
@@ -3393,6 +3446,7 @@ console.log(JSON.stringify(result));
         test_logic_ws = """
 const pw1 = cy.getElementById('pw1');
 pw1.emit('tap');
+hudBtnFoldPlace.click();
 
 const c01 = cy.getElementById('c_01');
 if (c01.length === 0) throw new Error('c_01 was not created upon tapping pw1');
@@ -3912,6 +3966,7 @@ console.log(JSON.stringify(result));
         test_logic = """
 const pIn = cy.getElementById('p_in');
 pIn.emit('tap');
+hudBtnFoldPlace.click();
 
 const c01 = cy.getElementById('c_01');
 if (c01.length === 0) throw new Error('c_01 was not created upon tapping p_in');
@@ -5588,6 +5643,63 @@ console.log('PASS');
     # Ticket 48 — Save Session as a Fold State Snapshot
     # =========================================================================
 
+    def test_exception_opacity_session_round_trip_and_invalid_value(self):
+        """Open Session keeps the opacity preference and rejects malformed values."""
+        script = r"""
+const { parseFoldStateSnapshot, serializeFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const saved = {
+  schemaVersion: 1, snapshotType: 'code2petri-fold-state', elements: [],
+  engine: { stepCounter: 0, cfg: {}, rememberedCustomNames: [] },
+  viewport: { zoom: 1, pan: { x: 0, y: 0 } },
+  document: { title: 'example', sourceFile: '/src/example.py', filename: 'example.py',
+    functionName: '(global)', mode: 'no-fold', originalNet: { places: [], transitions: [], arcs: [] },
+    compounds: [], foldSteps: [], calleeNets: {}, expandedNodes: [], playback: { currentStep: 0, totalSteps: 0 } }
+};
+const old = parseFoldStateSnapshot(saved);
+if (old.document.exceptionOpacity !== 1) throw new Error('Legacy session must show exceptions');
+old.document.exceptionOpacity = 0.7;
+const cy = { elements: () => ({ jsons: () => old.elements }), zoom: () => old.viewport.zoom, pan: () => old.viewport.pan };
+const engine = { stepCounter: old.engine.stepCounter, cfg: old.engine.cfg, rememberedCustomNames: new Map(old.engine.rememberedCustomNames) };
+const reopened = parseFoldStateSnapshot(serializeFoldStateSnapshot({ cy, engine, document: old.document }));
+if (reopened.document.exceptionOpacity !== 0.7) throw new Error('Dimmed preference did not survive save/open');
+const invalidBoundary = JSON.parse(JSON.stringify(saved));
+invalidBoundary.elements.push({ group: 'nodes', data: { id: 'p0', type: 'Place', metadata: { boundary_role: 'ordinary_end' } }, classes: 'place' });
+try { parseFoldStateSnapshot(invalidBoundary); throw new Error('accepted invalid boundary role'); }
+catch (error) {
+  if (!String(error.message).includes('boundary_role')) throw error;
+}
+const invalidAlternative = JSON.parse(JSON.stringify(saved));
+invalidAlternative.elements.push({ group: 'nodes', data: { id: 't1', type: 'Transition', metadata: { exception_alternative: true, exception_alternative_of: 42 } }, classes: 'transition' });
+try { parseFoldStateSnapshot(invalidAlternative); throw new Error('accepted invalid exception owner'); }
+catch (error) {
+  if (!String(error.message).includes('exception_alternative')) throw error;
+}
+const conflictingAlternative = JSON.parse(JSON.stringify(saved));
+conflictingAlternative.elements.push({ group: 'nodes', data: { id: 't1', type: 'Transition', exception_alternative: true, exception_alternative_of: 't2', metadata: { exception_alternative: true, exception_alternative_of: 't3' } }, classes: 'transition' });
+try { parseFoldStateSnapshot(conflictingAlternative); throw new Error('accepted contradictory exception owners'); }
+catch (error) {
+  if (!String(error.message).includes('exception_alternative')) throw error;
+}
+const invalidTypedExit = JSON.parse(JSON.stringify(saved));
+invalidTypedExit.elements.push({ group: 'nodes', data: { id: 't1', type: 'Transition', metadata: { boundary_exit: { scope: 'wrong', role: 'guessed' } } }, classes: 'transition' });
+try { parseFoldStateSnapshot(invalidTypedExit); throw new Error('accepted invalid typed exit'); }
+catch (error) {
+  if (!String(error.message).includes('boundary_exit')) throw error;
+}
+for (const value of [null, 0, 0.8, '0.7', true]) {
+  const invalid = JSON.parse(JSON.stringify(saved));
+  invalid.document.exceptionOpacity = value;
+  try { parseFoldStateSnapshot(invalid); throw new Error('accepted invalid preference'); }
+  catch (error) {
+    if (!String(error.message).includes('document.exceptionOpacity')) throw error;
+  }
+}
+console.log('PASS');
+"""
+        proc = _run_node_script(script)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn('PASS', proc.stdout)
+
     def test_save_session_button_visible_in_generated_viewer(self):
         """The generated offline viewer exposes Save Session in every viewer mode."""
         net = PetriNet()
@@ -5995,7 +6107,7 @@ function outer() { function nested() { return false; } return "outer"; }
                 global_metadata = _extract_embedded_data(html_file.read())["document"]["return_metadata"]
             self.assertEqual(global_metadata["function_name"], "Global Scope")
             self.assertEqual(global_metadata["analysis_status"], "not_applicable")
-            self.assertEqual(global_result.initial_net.to_dict()["return_metadata"], global_metadata)
+            self.assertEqual(global_result.to_dict()["return_metadata"], global_metadata)
 
             for target, declared in [("asyncValue", "Promise<number>"), ("generatorValue", "number")]:
                 html_path = os.path.join(temp_dir, target + ".html")
@@ -6239,6 +6351,7 @@ if (!trigger.hasClass('contractible-choice')) throw new Error('shared-boundary t
 cy.zoom(1.4);
 cy.pan({ x: 27, y: -13 });
 trigger.emit('tap');
+hudBtnFoldPlace.click();
 if (cy.getElementById('t1').length || cy.getElementById('t2').length) throw new Error('Choice transitions were not folded');
 if (!cy.getElementById('p_entry').length || !cy.getElementById('p_exit').length) throw new Error('Caller boundaries were consumed');
 if (cy.getElementById('p_entry').data('initial_tokens') !== 1) throw new Error('Caller boundary tokens changed');
@@ -8050,6 +8163,13 @@ shownError = '';
 inputOpenSession.listeners.change();
 if (restoreCalls !== 0 || activeGraph !== 'previous-session' || historyClearCalls !== 0) throw new Error('Invalid sidebar state replaced the active graph or cleared history');
 if (!shownError.includes('document.sidebarVisible')) throw new Error('Invalid sidebar state error was not shown');
+delete invalidNetSnapshot.document.sidebarVisible;
+invalidNetSnapshot.document.exceptionOpacity = 0.5;
+invalidSnapshot = JSON.stringify(invalidNetSnapshot);
+shownError = '';
+inputOpenSession.listeners.change();
+if (restoreCalls !== 0 || activeGraph !== 'previous-session' || historyClearCalls !== 0) throw new Error('Invalid exception view replaced the active graph or cleared history');
+if (!shownError.includes('document.exceptionOpacity')) throw new Error('Invalid exception view error was not shown');
 console.log('PASS');
 """.replace('__OPEN_HANDLER__', open_handler.group(0))
         proc = _run_node_script(script)
@@ -8065,6 +8185,7 @@ console.log('PASS');
         context_function = context_match.group(0).replace("{{TITLE_JSON}}", '"Fallback Title"')
         script = """
 const activeDocument = { function_name: 'module.Processor.run', filename: 'processor.py', source_file: '/src/processor.py' };
+const exceptionDisplay = { getOpacity: () => 1 };
 const payload = { title: 'Processor', document: activeDocument, compounds: [] };
 const dockedSidebarVisible = true;
 const initialNet = { places: [], transitions: [], arcs: [] };
@@ -8133,6 +8254,7 @@ const totalSteps = 0;
 const currentStep = 0;
 const calleeNetsMap = {};
 const expandedNodes = new Map();
+const exceptionDisplay = { getOpacity: () => 1, setOpacity() {} };
 let reductionOutcome;
 const stepNets = [initialNet];
 function calculateNetReductionWeight(net) { return (net.transitions || []).length; }
@@ -8173,7 +8295,7 @@ const snapshot = parseFoldStateSnapshot({
   engine: { stepCounter: 5, cfg: { sequence: 1, choice: 2, loop: 3 }, rememberedCustomNames: [['c_05', 'kept']] },
   viewport: { zoom: 1.5, pan: { x: 20, y: -8 } },
   document: {
-    title: 'Restored Doc', sourceFile: '/src/restored.py', filename: 'restored.py', functionName: 'run', mode: 'composite',
+    title: 'Restored Doc', sourceFile: '/src/restored.py', filename: 'restored.py', functionName: 'run', mode: 'composite', exceptionOpacity: 0.7,
     originalNet: { places: [{ id: 'start' }], transitions: [], arcs: [] },
     compounds: [], foldSteps: [], finalSm: 1, fullyReducible: true,
     calleeNets: { helper: { places: [], transitions: [], arcs: [] } }, expandedNodes: [],
@@ -8200,6 +8322,8 @@ let currentStep = 0;
 let stepNets = [];
 let initialSm = 0;
 let isFoldMode = false;
+let restoredExceptionOpacity = null;
+const exceptionDisplay = { setOpacity: value => { restoredExceptionOpacity = value; } };
 let restoredSidebarVisible = null;
 const setDockedSidebarVisible = (visible) => { restoreSequence.push('sidebar'); restoredSidebarVisible = visible; };
 let historyClearCalls = 0;
@@ -8218,6 +8342,7 @@ global.document = { title: '', querySelector: () => ({ textContent: '' }) };
 __RESTORE_FUNCTION__
 restoreFoldStateSnapshot(snapshot);
 if (graph.length !== 1 || graph[0].data.id !== 'restored') throw new Error('Graph was not replaced');
+if (restoredExceptionOpacity !== 0.7) throw new Error('Exception opacity preference was not restored');
 if (layoutCount !== 0) throw new Error('Restore unexpectedly ran a layout');
 if (viewport.zoom !== 1.5 || viewport.pan.x !== 20 || viewport.pan.y !== -8) throw new Error('Viewport was not restored');
 if (restoredSidebarVisible !== true || restoreSequence.join(',') !== 'sidebar,viewport') throw new Error('Old snapshot did not default to shown layout before restoring camera');
@@ -8821,6 +8946,7 @@ let initialSm = 0;
 let isFoldMode = false;
 const calleeNetsMap = {};
 const expandedNodes = new Map();
+const exceptionDisplay = { getOpacity: () => 1, setOpacity() {} };
 const foldControls = { style: {} };
 const badgeSm = { style: {} };
 const infoTitle = { textContent: '' };
@@ -9034,6 +9160,7 @@ let initialSm = 0;
 let isFoldMode = false;
 const calleeNetsMap = {};
 const expandedNodes = new Map();
+const exceptionDisplay = { getOpacity: () => 1, setOpacity() {} };
 const foldControls = { style: {} };
 const badgeSm = { style: {}, classList: { add() {}, remove() {} } };
 const labelSm = { textContent: '', style: {} };

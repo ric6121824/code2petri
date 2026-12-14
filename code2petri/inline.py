@@ -82,6 +82,87 @@ def _get_callee_net(
         return None, []
 
 
+def _validate_exception_routes(
+    call_transition: Transition,
+    caller_net: PetriNet,
+    callee_net: PetriNet,
+    exception_sink: Optional[Place],
+    exception_alternatives: List[Transition],
+) -> Optional[Tuple[List[Dict[str, Any]], Dict[str, Place]]]:
+    """Validate an explicit one-exit-to-one-caller-destination mapping."""
+    metadata = call_transition.metadata or {}
+    routes = metadata.get("exception_routes")
+    if routes is None:
+        if exception_sink is not None and len(exception_alternatives) > 1:
+            raise ValueError("Multiple caller exception alternatives require an explicit exception route mapping.")
+        return None
+    if not isinstance(routes, list) or not routes or exception_sink is None or not exception_alternatives:
+        raise ValueError("An explicit exception route mapping requires caller alternatives and a callee exception boundary.")
+
+    alternatives_by_id = {transition.id: transition for transition in exception_alternatives}
+    call_inputs = [arc for arc in caller_net.arcs if arc.target.id == call_transition.id]
+    exit_arcs_by_id: Dict[str, List[Any]] = {}
+    for arc in callee_net.arcs:
+        if arc.target.id == exception_sink.id and isinstance(arc.source, Transition):
+            exit_arcs_by_id.setdefault(arc.source.id, []).append(arc)
+    if not exit_arcs_by_id:
+        raise ValueError("The callee exception boundary has no mapped exit transitions.")
+
+    normalized: List[Dict[str, Any]] = []
+    destinations_by_exit: Dict[str, Place] = {}
+    routed_alternatives: Set[str] = set()
+    routed_exits: Set[str] = set()
+
+    def arc_signature(arcs: List[Any]) -> List[Tuple[str, int]]:
+        return sorted((arc.source.id, int(arc.weight)) for arc in arcs)
+
+    for route in routes:
+        if not isinstance(route, dict):
+            raise ValueError("An explicit exception route mapping contains an invalid route.")
+        alternative_id = route.get("alternative_id")
+        destination_id = route.get("destination_id")
+        exit_ids = route.get("callee_exit_transition_ids")
+        if (not isinstance(alternative_id, str) or not alternative_id or
+                not isinstance(destination_id, str) or not destination_id or
+                not isinstance(exit_ids, list) or not exit_ids or
+                alternative_id in routed_alternatives):
+            raise ValueError("An explicit exception route mapping contains an invalid or duplicate route.")
+        alternative = alternatives_by_id.get(alternative_id)
+        if alternative is None:
+            raise ValueError("An explicit exception route mapping references an unowned caller alternative.")
+        alternative_metadata = alternative.metadata or {}
+        if alternative_metadata.get("exception_alternative") is not True or \
+                alternative_metadata.get("exception_alternative_of") != call_transition.id or \
+                alternative.get_tau() != 0:
+            raise ValueError("A mapped caller alternative must be an owned zero-contribution exception transition.")
+        inputs = [arc for arc in caller_net.arcs if arc.target.id == alternative_id]
+        outputs = [arc for arc in caller_net.arcs if arc.source.id == alternative_id]
+        if arc_signature(inputs) != arc_signature(call_inputs) or len(outputs) != 1 or \
+                not isinstance(outputs[0].target, Place) or outputs[0].target.id != destination_id:
+            raise ValueError("A mapped caller alternative must share the call preset and have one matching destination.")
+        destination = outputs[0].target
+        route_weight = int(outputs[0].weight)
+        if route_weight <= 0:
+            raise ValueError("Mapped caller exception routes must have positive arc weights.")
+        for exit_id in exit_ids:
+            if not isinstance(exit_id, str) or exit_id not in exit_arcs_by_id or exit_id in routed_exits:
+                raise ValueError("Each exceptional callee exit must have exactly one explicit route.")
+            if any(int(arc.weight) != route_weight for arc in exit_arcs_by_id[exit_id]):
+                raise ValueError("Mapped callee and caller exception route weights are incompatible.")
+            routed_exits.add(exit_id)
+            destinations_by_exit[exit_id] = destination
+        routed_alternatives.add(alternative_id)
+        normalized.append({
+            "alternative_id": alternative_id,
+            "destination_id": destination_id,
+            "callee_exit_transition_ids": list(exit_ids),
+        })
+
+    if routed_alternatives != set(alternatives_by_id) or routed_exits != set(exit_arcs_by_id):
+        raise ValueError("An explicit exception route mapping must cover every caller alternative and callee exit.")
+    return normalized, destinations_by_exit
+
+
 
 def _decorate_node_hierarchy(
     meta: Dict[str, Any],
@@ -106,6 +187,7 @@ def _occurrence_call_refolding_record(
     callee_has_exception_exit: bool,
     exception_postset_places: List[Place],
     caller_parent: Optional[str],
+    exception_routes: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Capture a call occurrence's external interface before it is spliced away."""
     call_input_arcs = [
@@ -153,7 +235,7 @@ def _occurrence_call_refolding_record(
             for place in exception_postset_places
         ]
 
-    return {
+    record = {
         "version": 1,
         "call_transition": call_transition.to_dict(),
         "exception_transitions": exception_records,
@@ -162,6 +244,9 @@ def _occurrence_call_refolding_record(
         "exception_input_arcs": exception_input_arcs,
         "exception_output_arcs": exception_output_arcs,
     }
+    if exception_routes is not None:
+        record["exception_routes"] = json.loads(json.dumps(exception_routes))
+    return record
 
 
 def _prefix_occurrence_call_refolding(
@@ -171,6 +256,7 @@ def _prefix_occurrence_call_refolding(
     source_place_id: str,
     preset_places: List[Place],
     sink_postsets: Dict[str, List[Place]],
+    sink_arc_destinations: Optional[Dict[str, Place]] = None,
 ) -> Optional[Dict[str, Any]]:
     """Remap a nested occurrence restoration record along with its cloned subnet."""
     if not isinstance(record, dict) or record.get("version") != 1:
@@ -191,7 +277,39 @@ def _prefix_occurrence_call_refolding(
                 if isinstance(record, dict) else record
                 for record in call_results
             ]
+        exception_routes = metadata.get("exception_routes")
+        if isinstance(exception_routes, list):
+            remapped_routes = []
+            for route in exception_routes:
+                if not isinstance(route, dict) or not isinstance(route.get("alternative_id"), str) or \
+                        not isinstance(route.get("destination_id"), str) or \
+                        not isinstance(route.get("callee_exit_transition_ids"), list):
+                    raise ValueError("A nested call has an invalid explicit exception route mapping.")
+                destination_id = route["destination_id"]
+                mapped_destination = (sink_arc_destinations or {}).get(route["alternative_id"])
+                if mapped_destination is not None:
+                    destination_id = mapped_destination.id
+                elif destination_id == source_place_id:
+                    if len(preset_places) != 1:
+                        raise ValueError("A nested exception route cannot map one destination to multiple caller inputs.")
+                    destination_id = preset_places[0].id
+                elif destination_id in sink_postsets:
+                    destinations = sink_postsets[destination_id]
+                    if len(destinations) != 1:
+                        raise ValueError("A nested exception route needs an explicit mapping to the outer destination.")
+                    destination_id = destinations[0].id
+                else:
+                    destination_id = prefix + destination_id
+                remapped_routes.append({
+                    "alternative_id": prefix + route["alternative_id"],
+                    "destination_id": destination_id,
+                    "callee_exit_transition_ids": list(route["callee_exit_transition_ids"]),
+                })
+            metadata["exception_routes"] = remapped_routes
         metadata["parent"] = mapped_parent
+        boundary_exit = metadata.get("boundary_exit")
+        if isinstance(boundary_exit, dict) and isinstance(boundary_exit.get("scope"), str):
+            metadata["boundary_exit"] = {**boundary_exit, "scope": prefix + boundary_exit["scope"]}
         owner_id = metadata.get("exception_alternative_of")
         if owner_id:
             metadata["exception_alternative_of"] = prefix + owner_id
@@ -205,10 +323,13 @@ def _prefix_occurrence_call_refolding(
             [place.id for place in preset_places]
             if source_id == source_place_id else [prefix + source_id]
         )
-        targets = (
-            [place.id for place in sink_postsets[target_id]]
-            if target_id in sink_postsets else [prefix + target_id]
-        )
+        if target_id in sink_postsets and source_id in (sink_arc_destinations or {}):
+            targets = [sink_arc_destinations[source_id].id]
+        else:
+            targets = (
+                [place.id for place in sink_postsets[target_id]]
+                if target_id in sink_postsets else [prefix + target_id]
+            )
         return [
             {"source": source, "target": target, "weight": arc.get("weight", 1)}
             for source in sources for target in targets
@@ -219,6 +340,31 @@ def _prefix_occurrence_call_refolding(
         "call_transition": clone_transition(record["call_transition"]),
         "exception_transitions": [clone_transition(item) for item in record.get("exception_transitions", [])],
     }
+    if isinstance(record.get("exception_routes"), list):
+        cloned_routes = []
+        for route in record["exception_routes"]:
+            alternative_id = str(route["alternative_id"])
+            destination_id = str(route["destination_id"])
+            mapped_destination = (sink_arc_destinations or {}).get(alternative_id)
+            if mapped_destination is not None:
+                destination_id = mapped_destination.id
+            elif destination_id == source_place_id:
+                if len(preset_places) != 1:
+                    return None
+                destination_id = preset_places[0].id
+            elif destination_id in sink_postsets:
+                destinations = sink_postsets[destination_id]
+                if len(destinations) != 1:
+                    return None
+                destination_id = destinations[0].id
+            else:
+                destination_id = prefix + destination_id
+            cloned_routes.append({
+                "alternative_id": prefix + alternative_id,
+                "destination_id": destination_id,
+                "callee_exit_transition_ids": [prefix + str(exit_id) for exit_id in route["callee_exit_transition_ids"]],
+            })
+        cloned["exception_routes"] = cloned_routes
     for arc_key in (
         "call_input_arcs", "call_output_arcs", "exception_input_arcs", "exception_output_arcs"
     ):
@@ -260,8 +406,6 @@ def _splice_callee_net(
     if not preset_places or not postset_places:
         return
 
-    caller_net.function_metadata_registry.update(callee_net.function_metadata_registry)
-
     # Note on spec deviation: The spec requested wiring directly to callee source and sink places.
     # To preserve the bipartite property of Petri nets (preventing illegal Place -> Place arcs),
     # the callee's boundary places are merged into caller preset and postset places, and caller arcs
@@ -275,10 +419,37 @@ def _splice_callee_net(
     ):
         return
 
+    validated_routes = _validate_exception_routes(
+        call_transition=call_transition,
+        caller_net=caller_net,
+        callee_net=callee_net,
+        exception_sink=callee_exception_sink,
+        exception_alternatives=exception_alternatives,
+    )
+    exception_routes = validated_routes[0] if validated_routes is not None else None
+    exception_route_destinations = validated_routes[1] if validated_routes is not None else {}
+    if callee_exception_sink is not None and len(exception_alternatives) == 1 and validated_routes is None:
+        alternative = exception_alternatives[0]
+        alternative_outputs = [arc for arc in caller_net.arcs if arc.source.id == alternative.id]
+        if len(alternative_outputs) != 1:
+            raise ValueError("A caller exception alternative must have one destination unless explicitly mapped.")
+
+    planned_exception_sink: Optional[Place] = None
     if callee_exception_sink is not None and not exception_postset_places:
         caller_exception_sink = caller_net.find_exception_boundary_place()
         if caller_exception_sink is None:
-            caller_exception_sink = caller_net.ensure_exception_boundary_place()
+            exception_id = "p_exception_end"
+            existing_place_ids = {place.id for place in caller_net.places}
+            suffix = 2
+            while exception_id in existing_place_ids:
+                exception_id = f"p_exception_end_{suffix}"
+                suffix += 1
+            planned_exception_sink = Place(
+                id_=exception_id,
+                label="exception_end",
+                metadata={"boundary_role": "exceptional_exit"},
+            )
+            caller_exception_sink = planned_exception_sink
         exception_postset_places = [caller_exception_sink]
     fuse_exception_sink = callee_exception_sink is not None and bool(exception_postset_places)
     sink_postsets = {callee_sink_place.id: postset_places}
@@ -294,8 +465,6 @@ def _splice_callee_net(
         while prefix in used_prefixes:
             prefix = f"inline_{callee_id}_{call_transition.id}_{idx}__"
             idx += 1
-    used_prefixes.add(prefix)
-
     # Determine unique compound container ID for this inlined callee
     fn_name = callee_name or callee_id
     clean_fn = fn_name.replace(".", "_")
@@ -310,6 +479,26 @@ def _splice_callee_net(
             compound_id = f"compound_{prefix.rstrip('_')}_{idx}"
             idx += 1
 
+    nested_call_refolding: Dict[str, Optional[Dict[str, Any]]] = {}
+    for nested in callee_net.compounds:
+        mapped = _prefix_occurrence_call_refolding(
+            nested.call_refolding,
+            prefix,
+            compound_id,
+            callee_source_place.id,
+            preset_places,
+            sink_postsets,
+            exception_route_destinations,
+        )
+        if nested.call_refolding and nested.call_refolding.get("exception_routes") and mapped is None:
+            raise ValueError("A nested call's explicit exception route cannot be preserved in the enclosing context.")
+        nested_call_refolding[nested.id] = mapped
+
+    used_prefixes.add(prefix)
+    if planned_exception_sink is not None:
+        caller_net.places.append(planned_exception_sink)
+    caller_net.function_metadata_registry.update(callee_net.function_metadata_registry)
+
     caller_parent = call_transition.parent
     call_refolding = _occurrence_call_refolding_record(
         caller_net=caller_net,
@@ -318,6 +507,14 @@ def _splice_callee_net(
         callee_has_exception_exit=callee_exception_sink is not None,
         exception_postset_places=exception_postset_places,
         caller_parent=caller_parent,
+        exception_routes=(
+            [{
+                "alternative_id": route["alternative_id"],
+                "destination_id": route["destination_id"],
+                "callee_exit_transition_ids": [f"{prefix}{exit_id}" for exit_id in route["callee_exit_transition_ids"]],
+            } for route in exception_routes]
+            if exception_routes is not None else None
+        ),
     )
 
     # Register compound container in caller_net
@@ -350,14 +547,7 @@ def _splice_callee_net(
             parent=new_parent,
             node_ids=nested_node_ids,
             function_ref=c.function_ref,
-            call_refolding=_prefix_occurrence_call_refolding(
-                c.call_refolding,
-                prefix,
-                compound_id,
-                callee_source_place.id,
-                preset_places,
-                sink_postsets,
-            ),
+            call_refolding=nested_call_refolding.get(c.id),
         )
 
     cloned_transitions: Dict[str, Transition] = {}
@@ -370,6 +560,9 @@ def _splice_callee_net(
                 {**record, "transition_id": new_id} if isinstance(record, dict) else record
                 for record in call_results
             ]
+        boundary_exit = new_meta.get("boundary_exit")
+        if isinstance(boundary_exit, dict) and isinstance(boundary_exit.get("scope"), str):
+            new_meta["boundary_exit"] = {**boundary_exit, "scope": f"{prefix}{boundary_exit['scope']}"}
         exception_owner_id = new_meta.get("exception_alternative_of")
         if exception_owner_id:
             new_meta["exception_alternative_of"] = f"{prefix}{exception_owner_id}"
@@ -420,13 +613,31 @@ def _splice_callee_net(
         elif isinstance(a.target, Place) and a.target.id in sink_postsets:
             source_t = cloned_transitions.get(a.source.id)
             if source_t is not None:
-                for p_out in sink_postsets[a.target.id]:
+                if source_t.parent == compound_id:
+                    role = "exceptional" if callee_exception_sink and a.target.id == callee_exception_sink.id else "normal"
+                    existing = (source_t.metadata or {}).get("boundary_exit")
+                    if existing and existing.get("scope") == compound_id and existing.get("role") != role:
+                        role = "ambiguous"
+                    source_t.metadata["boundary_exit"] = {"scope": compound_id, "role": role}
+                if a.target.id == (callee_exception_sink.id if callee_exception_sink else None) and exception_route_destinations:
+                    p_out = exception_route_destinations.get(a.source.id)
+                    if p_out is None:
+                        raise ValueError("An exceptional callee exit has no explicit caller route.")
                     caller_net.add_arc(source=source_t, target=p_out, weight=a.weight)
+                else:
+                    for p_out in sink_postsets[a.target.id]:
+                        caller_net.add_arc(source=source_t, target=p_out, weight=a.weight)
         elif isinstance(a.source, Place) and a.source.id in sink_postsets:
             target_t = cloned_transitions.get(a.target.id)
             if target_t is not None:
-                for p_out in sink_postsets[a.source.id]:
+                if a.source.id == (callee_exception_sink.id if callee_exception_sink else None) and exception_route_destinations:
+                    p_out = exception_route_destinations.get(a.target.id)
+                    if p_out is None:
+                        raise ValueError("An exceptional callee entry has no explicit caller route.")
                     caller_net.add_arc(source=p_out, target=target_t, weight=a.weight)
+                else:
+                    for p_out in sink_postsets[a.source.id]:
+                        caller_net.add_arc(source=p_out, target=target_t, weight=a.weight)
         elif isinstance(a.source, Place) and isinstance(a.target, Transition):
             source_p = cloned_places.get(a.source.id)
             target_t = cloned_transitions.get(a.target.id)

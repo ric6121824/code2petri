@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import re
 import subprocess
 import unittest
@@ -485,6 +487,8 @@ if (JSON.stringify(expandedNodes.get('t_call').restoreElements) !== savedRestore
 cy.getElementById('t_C7').data('custom_name', 'Edited while call was expanded');
 cy.getElementById('t_C7').data('metadata', { opaque: true, tau: 7, component_type: 'sequence', user_tag: 'later-edit' });
 cy.getElementById('t_call').emit('tap');
+if (!expandedNodes.has('t_call')) throw new Error('Inspecting an expanded call changed its graph');
+hudBtnFoldEntireFunction.click();
 if (expandedNodes.has('t_call') || viewerActionHistory.undoStack.length !== 2) {
   throw new Error('Production expanded-call tap did not record collapse');
 }
@@ -507,6 +511,26 @@ if (!viewerActionHistory.undo() || !expandedNodes.has('t_call')) {
 if (!viewerActionHistory.redo() || expandedNodes.has('t_call')) {
   throw new Error('Redo did not restore the collapsed function-call state');
 }
+const beforeRestoreCount = viewerActionHistory.undoStack.length;
+const savedLocalPositions = new Map(cy.getElementById('t_call').data('function_restoration').elements
+  .filter(element => element.group === 'nodes' && element.position)
+  .map(element => [element.data.id, element.position]));
+cy.getElementById('t_C7').position({ x: 444, y: 222 });
+layoutShiftHook = function() { throw new Error('Local restoration ran a global layout'); };
+cy.getElementById('t_call').emit('tap');
+savedLocalPositions.forEach((position, id) => {
+  const node = cy.getElementById(id);
+  if (!node.length || node.position().x !== position.x || node.position().y !== position.y) {
+    throw new Error('Local restoration changed position of ' + id);
+  }
+});
+if (cy.getElementById('t_C7').position().x !== 444 || cy.getElementById('t_C7').position().y !== 222) {
+  throw new Error('Local restoration changed a later unrelated move');
+}
+if (!expandedNodes.has('t_call') || viewerActionHistory.undoStack.length !== beforeRestoreCount + 1) {
+  throw new Error('Refolded call tap did not restore the expansion as one history action');
+}
+if (!viewerActionHistory.undo() || expandedNodes.has('t_call')) throw new Error('Undo did not refold the restored call');
 if (!viewerActionHistory.undo() || !viewerActionHistory.undo() || expandedNodes.has('t_call')) {
   throw new Error('Undo did not restore the original unexpanded call');
 }
@@ -1129,11 +1153,11 @@ if (cy.getElementById('call_error').length) throw new Error('Explicit exceptiona
   places: [{ id: 'before', label: 'before' }, { id: 'after', label: 'after' }, { id: 'error', label: 'error' }],
   transitions: [
     { id: 'call', label: 'returns()' },
-    { id: 'call_error', label: 'exception: returns()', metadata: { exception_alternative: true, exception_alternative_of: 'call' } }
+    { id: 'call_error', label: 'exception: returns()', metadata: { exception_alternative: true, exception_alternative_of: 'call', tau: 3 } }
   ],
   arcs: [
     { source: 'before', target: 'call' }, { source: 'call', target: 'after' },
-    { source: 'before', target: 'call_error' }, { source: 'call_error', target: 'error' }
+    { source: 'before', target: 'call_error' }, { source: 'call_error', target: 'error', weight: 2 }
   ]
 }"""
         logic = r"""
@@ -1152,9 +1176,139 @@ if (!cy.edges().some(edge => edge.source().id() === 'call__return' && edge.targe
   throw new Error('Normal-only callee did not reach caller continuation');
 }
 if (!cy.getElementById('call_error').length) throw new Error('Missing explicit exceptional exit discarded bounded opaque-call exception behavior');
+function exceptionRoute() {
+  const alternative = cy.getElementById('call_error');
+  if (!alternative.length) throw new Error('Missing bounded exception during refold lifecycle');
+  return alternative.connectedEdges().map(edge => edge.data()).sort((a,b) => a.id.localeCompare(b.id));
+}
+const expandedRoute = JSON.stringify(exceptionRoute());
+const expandedWeight = foldEngine.calculateSMScore();
+cy.getElementById('call').emit('tap');
+hudBtnFoldEntireFunction.click();
+if (cy.getElementById('call').data('tau') !== 4 || cy.getElementById('call_error').data('tau') !== 0 ||
+    foldEngine.calculateSMScore() !== expandedWeight || JSON.stringify(exceptionRoute()) !== expandedRoute) {
+  throw new Error('Refold did not preserve the bounded route and count its contribution once');
+}
+cy.getElementById('call').emit('tap');
+if (!expandedNodes.has('call') || cy.getElementById('call_error').data('tau') !== 3 ||
+    cy.getElementById('call_error').data('metadata').call_refolded_alternative !== undefined ||
+    foldEngine.calculateSMScore() !== expandedWeight || JSON.stringify(exceptionRoute()) !== expandedRoute) {
+  throw new Error('Unfold did not restore the browser-expanded bounded alternative exactly');
+}
 """
         script = _setup_live_fold_test_harness(net_literal, logic)
         result = self.run_node(script)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_draw_frame_bounded_route_survives_legacy_and_fresh_refolding(self):
+        from tests.test_interactive_expansion import _production_session_action_harness_js
+
+        fixture_path = (
+            Path(__file__).resolve().parents[1] / ".scratch" / "code2petri" / "examples"
+            / "exception_fold_demo_global_20261117_session_save.json"
+        )
+        snapshot_text = fixture_path.read_text(encoding="utf-8")
+        original_net = json.loads(snapshot_text)["document"]["originalNet"]
+        logic = r"""
+const originalSave = __SAVED_JSON__;
+function open(text) {
+  savedSessionText = text;
+  btnOpenSession.click();
+  inputOpenSession.listeners.change();
+}
+function tap(id) {
+  const target = cy.getElementById(id);
+  if (!target.length) throw new Error('Missing viewer element ' + id);
+  target.emit('tap');
+}
+function assertDrawFrame(normal, callTau) {
+  const failure = cy.getElementById('t6__exception');
+  const success = cy.getElementById(normal);
+  const choices = [
+    [success, 'p3', callTau],
+    [failure, 'p4', normal === 't6' ? 0 : 1]
+  ];
+  for (const [transition, destination, tau] of choices) {
+    const incoming = transition.incomers('edge');
+    const outgoing = transition.outgoers('edge');
+    if (!transition.length || transition.data('tau') !== tau ||
+        incoming.length !== 1 || incoming.source().id() !== 'p6' || incoming.data('weight') !== 1 ||
+        outgoing.length !== 1 || outgoing.target().id() !== destination || outgoing.data('weight') !== 1) {
+      throw new Error('A single token at p6 must enable the intended separate route to ' + destination);
+    }
+  }
+}
+const interior = 'inline_draw_frame__t1';
+assertDrawFrame(interior, 1);
+const originalEdgeIds = cy.getElementById('t6__exception').connectedEdges().map(e => e.id()).sort().join();
+tap('compound_draw_frame');
+hudBtnFoldEntireFunction.click();
+assertDrawFrame('t6', 2);
+btnSaveSession.click();
+open(lastCreatedBlob.content);
+const outsidePlace = cy.getElementById('p4');
+outsidePlace.position({ x: outsidePlace.position('x') + 55, y: outsidePlace.position('y') });
+const laterPosition = JSON.stringify(outsidePlace.position());
+tap('t6');
+assertDrawFrame(interior, 1);
+if (cy.getElementById('t6__exception').connectedEdges().map(e => e.id()).sort().join() !== originalEdgeIds ||
+    JSON.stringify(cy.getElementById('p4').position()) !== laterPosition) {
+  throw new Error('Restoration changed original arc IDs or moved the outside handler place');
+}
+if (!viewerActionHistory.undo() || viewerActionHistory.undoStack.length !== 0) {
+  throw new Error('Restoration must be a single action after reopening');
+}
+assertDrawFrame('t6', 2);
+if (!viewerActionHistory.redo()) throw new Error('Could not redo local restoration');
+assertDrawFrame(interior, 1);
+
+open(originalSave);
+assertDrawFrame('t6', 2);
+const {createExceptionDisplay} = require('./code2petri/viewer/engine/exception_display.js');
+const display = createExceptionDisplay(cy, null, {expandedNodes});
+display.setOpacity(0.7);
+tap('t6');
+assertDrawFrame(interior, 1);
+display.refresh();
+const dimmed = cy.getElementById('t6__exception');
+if (dimmed.style('opacity') !== '0.7' || dimmed.connectedEdges().some(edge => edge.style('opacity') !== '0.7') ||
+    cy.getElementById(interior).style('opacity') !== '1') {
+  throw new Error('Restored bounded exception must inherit the existing dim preference');
+}
+display.destroy();
+
+open(originalSave);
+tap('p5');
+hudBtnFoldPlace.click();
+tap('p6');
+hudBtnFoldPlace.click();
+for (const id of ['c_08', 'c_07']) {
+  const target = cy.getElementById(id);
+  if (!target.length) throw new Error('Missing outer Sequence summary ' + id);
+  target.emit('cxttap');
+}
+tap('t5');
+assertDrawFrame('t6', 2);
+tap('t6');
+assertDrawFrame(interior, 1);
+
+const inconsistent = JSON.parse(originalSave);
+const exceptionArc = inconsistent.elements.find(element =>
+  element.group === 'edges' && element.data.source === 't6__exception');
+exceptionArc.data.weight = 2;
+open(JSON.stringify(inconsistent));
+const graphBeforeRefusal = JSON.stringify(cy.elements().jsons());
+tap('t6');
+if (JSON.stringify(cy.elements().jsons()) !== graphBeforeRefusal || viewerActionHistory.undoStack.length ||
+    !inspectorActionResult.textContent.includes('original exception route')) {
+  throw new Error('Conflicting legacy route must be refused without changing graph or history');
+}
+""".replace("__SAVED_JSON__", json.dumps(snapshot_text))
+        harness = _setup_live_fold_test_harness(
+            json.dumps(original_net), _production_session_action_harness_js() + logic,
+            cytoscape_style_js=_generated_viewer_stylesheet_js(),
+        )
+        result = subprocess.run(["node", "-"], input=harness, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_production_uncaught_callee_exception_reaches_caller_boundary(self):
@@ -1187,8 +1341,15 @@ if (cy.edges().some(edge => edge.source().id() === 'call__raise' && edge.target(
 }
 const expansionState = expandedNodes.get('call');
 cy.getElementById('call').emit('tap');
-if (expandedNodes.has('call') || cy.getElementById('call__exception_end').length) {
-  throw new Error('Collapse did not remove the no-longer-used created exception boundary');
+if (!expandedNodes.has('call')) throw new Error('Inspecting an expanded call changed its graph');
+hudBtnFoldEntireFunction.click();
+if (expandedNodes.has('call') || !cy.getElementById('call__exception_end').length) {
+  throw new Error('Collapse did not retain the caller exception boundary');
+}
+const alternative = cy.nodes().filter(node => (node.data('metadata') || {}).exception_alternative_of === 'call');
+if (alternative.length !== 1 || !cy.edges().some(edge => edge.source().id() === 'before' && edge.target().id() === alternative.id()) ||
+    !cy.edges().some(edge => edge.source().id() === alternative.id() && edge.target().id() === 'call__exception_end')) {
+  throw new Error('Collapse lost the uncaught caller outcome');
 }
 """
         script = _setup_live_fold_test_harness(net_literal, logic)
@@ -1280,6 +1441,8 @@ if (!cy.edges().some(edge => edge.source().id() === 'call_a__return' && edge.tar
   throw new Error('A repeated call occurrence routed to another call site’s destinations');
 }
 cy.getElementById('call_a').emit('tap');
+if (!expandedNodes.has('call_a')) throw new Error('Inspecting an expanded call changed its graph');
+hudBtnFoldEntireFunction.click();
 if (expandedNodes.has('call_a') || !expandedNodes.has('call_b') || cy.getElementById('call_a__return').length ||
     !cy.getElementById('call_b__return').length || !cy.getElementById('error_call_a').length || cy.getElementById('error_call_b').length) {
   throw new Error('Collapsing one occurrence changed the other call expansion or exception alternative');

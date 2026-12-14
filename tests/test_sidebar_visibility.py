@@ -30,6 +30,7 @@ const currentStep = 0;
 const totalSteps = 0;
 const calleeNetsMap = {};
 const expandedNodes = new Map();
+const exceptionDisplay = { getOpacity: () => 1 };
 const compounds = [];
 let dockedSidebarVisible = false;
 __FUNCTION__
