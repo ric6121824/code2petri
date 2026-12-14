@@ -262,6 +262,17 @@ def _prefix_occurrence_call_refolding(
     if not isinstance(record, dict) or record.get("version") != 1:
         return None
 
+    def map_route_destination(alternative_id: str, destination_id: str) -> Optional[str]:
+        mapped = (sink_arc_destinations or {}).get(alternative_id)
+        if mapped is not None:
+            return mapped.id
+        if destination_id == source_place_id:
+            return preset_places[0].id if len(preset_places) == 1 else None
+        if destination_id in sink_postsets:
+            destinations = sink_postsets[destination_id]
+            return destinations[0].id if len(destinations) == 1 else None
+        return prefix + destination_id
+
     def clone_transition(transition: Dict[str, Any]) -> Dict[str, Any]:
         result = json.loads(json.dumps(transition))
         original_id = result["id"]
@@ -285,21 +296,11 @@ def _prefix_occurrence_call_refolding(
                         not isinstance(route.get("destination_id"), str) or \
                         not isinstance(route.get("callee_exit_transition_ids"), list):
                     raise ValueError("A nested call has an invalid explicit exception route mapping.")
-                destination_id = route["destination_id"]
-                mapped_destination = (sink_arc_destinations or {}).get(route["alternative_id"])
-                if mapped_destination is not None:
-                    destination_id = mapped_destination.id
-                elif destination_id == source_place_id:
-                    if len(preset_places) != 1:
+                destination_id = map_route_destination(route["alternative_id"], route["destination_id"])
+                if destination_id is None:
+                    if route["destination_id"] == source_place_id:
                         raise ValueError("A nested exception route cannot map one destination to multiple caller inputs.")
-                    destination_id = preset_places[0].id
-                elif destination_id in sink_postsets:
-                    destinations = sink_postsets[destination_id]
-                    if len(destinations) != 1:
-                        raise ValueError("A nested exception route needs an explicit mapping to the outer destination.")
-                    destination_id = destinations[0].id
-                else:
-                    destination_id = prefix + destination_id
+                    raise ValueError("A nested exception route needs an explicit mapping to the outer destination.")
                 remapped_routes.append({
                     "alternative_id": prefix + route["alternative_id"],
                     "destination_id": destination_id,
@@ -344,21 +345,9 @@ def _prefix_occurrence_call_refolding(
         cloned_routes = []
         for route in record["exception_routes"]:
             alternative_id = str(route["alternative_id"])
-            destination_id = str(route["destination_id"])
-            mapped_destination = (sink_arc_destinations or {}).get(alternative_id)
-            if mapped_destination is not None:
-                destination_id = mapped_destination.id
-            elif destination_id == source_place_id:
-                if len(preset_places) != 1:
-                    return None
-                destination_id = preset_places[0].id
-            elif destination_id in sink_postsets:
-                destinations = sink_postsets[destination_id]
-                if len(destinations) != 1:
-                    return None
-                destination_id = destinations[0].id
-            else:
-                destination_id = prefix + destination_id
+            destination_id = map_route_destination(alternative_id, str(route["destination_id"]))
+            if destination_id is None:
+                return None
             cloned_routes.append({
                 "alternative_id": prefix + alternative_id,
                 "destination_id": destination_id,
