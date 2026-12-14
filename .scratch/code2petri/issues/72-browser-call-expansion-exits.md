@@ -26,6 +26,12 @@ Specification: [Phase 2.8.2 — Call Refolding and Exit Preservation](../specs/p
 
 ## Comments
 
+### 2026-12-14 — Lost bounded exception on saved call restoration
+
+The user reported that restoring `last_frame = call: draw_frame()` in the original [exception demonstration session](../examples/exception_fold_demo_global_20261117_session_save.json) removes `exception: last_frame = call: draw_frame()` and breaks the path to `except_entry`. The saved occurrence `t6` has normal interior `inline_draw_frame__t1`, while its restoration record lists `t6__exception` for removal and does not include that alternative or its `p6 → t6__exception → p4` edges. A focused replay of the current local-restoration handler confirmed removal of the alternative and its handler connection. The callee has no modeled explicit exception exit, so the bounded caller exception must be retained under this ticket's acceptance criteria. Investigate compatible restoration of this legacy record and current generated records, including routes, weights, history, and save/reopen; do not infer exception classes. [Section J report](../reviews/browser-checks/J-exception-opacity.md#user-report--2026-12-14).
+
+Commit `d600a27` repairs the legacy and newly generated restoration paths. Headless Chrome 158 restored the original bounded route in J4 at full and dimmed opacity and in the nested K5 workflow. The browser-expanded control also retains the branch's original contribution and arc weights. A conflicting legacy route is refused with the active graph and history intact. [Implementation and verification](../reviews/phase-2.8.2-human-check-handoff-2026-12-14.md#implementation-and-verification)
+
 ### 2026-11-03 — Approved publication
 
 Published after the user approved the three-ticket breakdown, scopes, and blocking edges. Tickets 72 and 73 can start independently; Ticket 71 is blocked by both. Publication does not claim implementation or browser acceptance.

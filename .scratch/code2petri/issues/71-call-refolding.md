@@ -109,3 +109,17 @@ The user observed that clicking the background of a browser-expanded function im
 ### 2026-11-30 — Resolved call appearance after Fold Entire Function
 
 In both the browser-expanded and backend-inlined viewers, **Fold Entire Function** should return the expanded occurrence to an ordinary resolved call in appearance. Resolved calls use the hierarchy color cycle green → blue → purple → green, starting at the outermost level. Clicking that resolved call again restores the exact diagram from just before **Fold Entire Function**, including prior manual folds and positions. Remove the separate **Collapse Expansion** action. Clicking the expanded box inspects it in either expansion path. [Round 08 handoff](../reviews/phase-2.8.2-implementation-review-round-08.md).
+
+### 2026-12-01 — Round 08 working-tree progress
+
+The integrated working tree adds explicit inspection of expanded calls and restores retained function diagrams on a refolded-call tap as one history action. A headless regression checks local positions, a later unrelated move, and that restoration does not invoke global layout. The 25-test viewer action-history suite passed. These checks are not rendered browser evidence; G2.3–G2.5 in both Dots & Boxes viewers and the remaining cross-context/session/export checks are still open. The candidate is uncommitted and must not be identified as a released revision.
+
+### 2026-12-01 — Round 08 browser position follow-up
+
+On the uncommitted candidate based on `d903de0`, the regenerated browser-expanded and backend-inlined Dots viewers passed G2.3–G2.5. Local restoration preserved the prior `c_01` fold and the caller's later move. The browser-expanded graph returned all 112 IDs and parent IDs, with only the intentional later `t22` position change. The backend-inlined graph returned all 235 IDs and parent IDs, with only the intentional later `t8` position change; `t4` and `t4__exception` kept separate unit-weight routes. Undo/Redo of the restoration action returned to and from the refolded call without changing viewport or restored positions.
+
+The build identities, browser version, and detailed comparison are recorded in the [Round 08 browser pack](../exports/browser-checks/d903de0-working-tree-20261201/README.md) and [Section G](../reviews/browser-checks/G-refolding.md). The small compound-bounds difference came from a transient `search-active` class and did not correspond to a parent-ID or node-position change. The focused generated-viewer suites were not run during this browser pass. G2.6–G2.10, the other nested occurrences and controls, save/reopen, matching exports, cross-browser checks, and final-score validation remain open; keep Ticket 71 incomplete.
+
+### 2026-12-14 — Bounded alternative restoration
+
+Commit `d600a27` preserves the previously live caller exception branch and its contribution across refold and local restoration. The tests cover the original `draw_frame()` session, new backend refolds, browser-expanded normal-only calls, save/reopen, and a later outside edit. JSON and PNML matched for both G refolds in headless Chrome 158. Final SM for separate exception outcomes remains deferred. [Implementation and verification](../reviews/phase-2.8.2-human-check-handoff-2026-12-14.md#implementation-and-verification)
