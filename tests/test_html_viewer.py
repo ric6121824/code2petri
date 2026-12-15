@@ -8098,8 +8098,8 @@ console.log('PASS');
         self.assertIn("const liveNet = hasReductionOutcome && typeof currentGraphToNet === 'function'", html)
         self.assertIn("calculateNetReductionWeight(reductionWeightNet)", html)
         self.assertIn('id="btn-open-session"', html)
-        self.assertIn('id="input-open-session" type="file" accept=".json,application/json"', html)
-        self.assertIn("restoreFoldStateSnapshot(parseFoldStateSnapshot(reader.result))", html)
+        self.assertIn('id="input-open-session" type="file" accept=".json,.c2p,application/json"', html)
+        self.assertIn("restoreFoldStateSnapshot(parseFoldStateSnapshot(input))", html)
         restore_body = re.search(
             r"function restoreFoldStateSnapshot\(snapshot\) \{(.*?)(?=\n      if \(btnOpenSession)",
             html,

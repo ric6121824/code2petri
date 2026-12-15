@@ -44,6 +44,19 @@ code2petri webgl-engine.js --target-function="WebGLEngine.step" -o engine_step.p
 code2petri app.js --target-function="loop" --context webgl-engine.js -o loop.dot
 ```
 
+## Offline viewer
+
+Build the standalone viewer once, then open the HTML file directly in a browser:
+
+```bash
+python -m code2petri.viewer viewer.html
+code2petri source.py --target-function run -o analysis.c2p
+```
+
+Use **Open** to load an Analysis Export or a compatible Fold State Snapshot.
+The Viewer Build identifies the application independently of the input file.
+Self-contained HTML exports remain available with `-o analysis.html`.
+
 ## Domain Model & Architecture
 
 `code2petri` is built on a strict, decoupled abstraction layer:

@@ -1,4 +1,5 @@
 import html
+import hashlib
 import json
 import os
 from typing import Any, Dict, Optional, Union
@@ -86,7 +87,7 @@ def _load_template() -> str:
     return _CACHED_TEMPLATE
 
 
-def generate_html(
+def _prepare_analysis(
     net_or_fold: Union[PetriNet, FoldResult],
     title: Optional[str] = None,
     callee_nets: Optional[Dict[str, Any]] = None,
@@ -94,21 +95,8 @@ def generate_html(
     function_name: Optional[str] = None,
     return_metadata: Optional[Dict[str, Any]] = None,
     project_title: Optional[str] = None,
-) -> str:
-    """Generates a 100% self-contained offline HTML viewer for a PetriNet or FoldResult.
-
-    :param net_or_fold: A PetriNet instance (for static --no-fold view or composite view)
-                        or a FoldResult instance (for interactive fold playback).
-    :param title: Optional title to display in the header.
-    :param callee_nets: Optional dictionary of pre-computed raw callee nets keyed by symbol name.
-    :param source_file: Optional source file path or name being visualized.
-    :param function_name: Optional root-function identity for the active document.
-    :param return_metadata: Optional source-owned return evidence for the root function.
-    :param project_title: Optional human-readable source-project identity, separate from the header title.
-    :return: Complete HTML document string with inlined Cytoscape, Dagre, and graph data.
-    """
-    template = _load_template()
-    vendor_scripts = _load_vendor_scripts()
+):
+    """Prepare one graph and document context for both viewer delivery modes."""
     callee_dict = callee_nets if callee_nets is not None else {}
 
     full_source_path = source_file or ""
@@ -190,6 +178,28 @@ def generate_html(
         document_metadata["return_metadata"] = root_return_metadata
     payload["document"] = document_metadata
 
+    return payload, callee_dict, display_title, mode_label, mode_desc
+
+
+def generate_html(
+    net_or_fold: Union[PetriNet, FoldResult],
+    title: Optional[str] = None,
+    callee_nets: Optional[Dict[str, Any]] = None,
+    source_file: Optional[str] = None,
+    function_name: Optional[str] = None,
+    return_metadata: Optional[Dict[str, Any]] = None,
+    project_title: Optional[str] = None,
+) -> str:
+    """Generate a self-contained offline viewer for a net or Fold Result."""
+    payload, callee_dict, display_title, mode_label, mode_desc = _prepare_analysis(
+        net_or_fold, title, callee_nets, source_file, function_name, return_metadata, project_title
+    )
+    template = _load_template()
+    vendor_scripts = _load_vendor_scripts()
+    full_source_path = payload['source_file']
+    file_display = payload['filename']
+    root_function_name = payload['document']['function_name']
+
     escaped_title = html.escape(display_title)
     escaped_source_file = html.escape(full_source_path)
     escaped_filename = html.escape(file_display)
@@ -199,7 +209,9 @@ def generate_html(
     json_data = json.dumps(payload, indent=2).replace("<", "\\u003c")
     callee_nets_json = json.dumps(callee_dict, indent=2)
 
-    rendered = template.replace("{{TITLE}}", escaped_title)
+    build = hashlib.sha256((template + vendor_scripts).encode("utf-8")).hexdigest()[:16]
+    rendered = template.replace("{{VIEWER_BUILD}}", build)
+    rendered = rendered.replace("{{TITLE}}", escaped_title)
     rendered = rendered.replace("{{TITLE_JSON}}", json.dumps(display_title))
     rendered = rendered.replace("{{VENDOR_SCRIPTS}}", vendor_scripts)
     rendered = rendered.replace("{{DATA_JSON}}", json_data)
@@ -213,3 +225,15 @@ def generate_html(
     rendered = rendered.replace("{{MODE_DESC}}", html.escape(mode_desc))
 
     return rendered
+
+
+def generate_analysis_export(net_or_fold: Union[PetriNet, FoldResult], **kwargs: Any) -> str:
+    """Serialize the same analysis data used by the self-contained viewer."""
+    payload, callee_dict, _, _, _ = _prepare_analysis(net_or_fold, **kwargs)
+    return json.dumps({"format": "code2petri-analysis", "version": 1,
+                       "payload": payload, "callee_nets": callee_dict}, indent=2)
+
+
+def generate_standalone_viewer() -> str:
+    """Build a self-contained offline viewer with an initially empty graph."""
+    return generate_html(PetriNet(), title="Open an analysis")

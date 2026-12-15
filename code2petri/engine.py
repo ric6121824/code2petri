@@ -9,7 +9,7 @@ from code2petri.model import PetriNet
 from code2petri.symbol_table import SymbolTable, SUPPORTED_WALKERS
 from code2petri.fold import FoldConfig, FoldResult, ReductionOutcome, fold_net
 from code2petri.inline import inline_expand, precompute_callee_nets
-from code2petri.viewer import generate_html
+from code2petri.viewer import generate_html, generate_analysis_export
 
 WALKERS = SUPPORTED_WALKERS
 
@@ -59,6 +59,7 @@ TEXT_SERIALIZERS = {
     "gv": lambda model, **_: model.to_dot(),
     "json": lambda model, **_: model.to_json(),
     "html": lambda model, **kwargs: generate_html(model, **kwargs),
+    "c2p": lambda model, **kwargs: generate_analysis_export(model, **kwargs),
 }
 SUPPORTED_EXTENSIONS = IMAGE_EXTENSIONS | set(TEXT_SERIALIZERS.keys())
 
@@ -157,7 +158,7 @@ def code2petri(
         symbol_table.index_file(source_path)
         for cf in context_files:
             symbol_table.index_file(cf)
-    elif ext == "html":
+    elif ext in {"html", "c2p"}:
         logger.debug("Initializing local symbol table for HTML callee precomputation...")
         symbol_table = SymbolTable()
         symbol_table.index_file(source_path)
@@ -206,7 +207,7 @@ def code2petri(
         symbol_table.resolve_call_sites(net, call_sites)
 
     # Determine execution modes
-    is_html = (ext == "html")
+    is_html = ext in {"html", "c2p"}
     effective_inline = inline or (
         is_html and (bool(context) or target_function == "(global)") and not fold
     )
@@ -280,7 +281,7 @@ def code2petri(
         else:
             model_to_serialize = fold_result if (fold_active and fold_result is not None) else net
             serializer_kwargs = {}
-            if ext == "html":
+            if ext in {"html", "c2p"}:
                 serializer_kwargs["source_file"] = source_path
                 serializer_kwargs["function_name"] = target_function
                 serializer_kwargs["return_metadata"] = walk_res.return_metadata
@@ -321,7 +322,7 @@ def main(sys_argv: Optional[List[str]] = None) -> None:
     parser.add_argument(
         "--output", "-o",
         default="out.pnml",
-        help="Output file path (.pnml, .dot, .gv, .json, .png, .svg, .html).",
+        help="Output file path (.pnml, .dot, .gv, .json, .png, .svg, .html, .c2p).",
     )
     parser.add_argument(
         "--project-title",
