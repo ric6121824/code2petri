@@ -8098,8 +8098,8 @@ console.log('PASS');
         self.assertIn("const liveNet = hasReductionOutcome && typeof currentGraphToNet === 'function'", html)
         self.assertIn("calculateNetReductionWeight(reductionWeightNet)", html)
         self.assertIn('id="btn-open-session"', html)
-        self.assertIn('id="input-open-session" type="file" accept=".json,.c2p,application/json"', html)
-        self.assertIn("restoreFoldStateSnapshot(parseFoldStateSnapshot(input))", html)
+        self.assertIn('id="input-open-session" type="file" accept=".json,.c2p,.html,.htm,.pnml,.xml,application/json,text/html,application/xml"', html)
+        self.assertIn("const snapshot = isAnalysis ? analysisExportToSnapshot(input, isPnml) : parseFoldStateSnapshot(input)", html)
         restore_body = re.search(
             r"function restoreFoldStateSnapshot\(snapshot\) \{(.*?)(?=\n      if \(btnOpenSession)",
             html,
@@ -8902,10 +8902,10 @@ console.log('PASS');
     def test_nested_composite_session_open_save_open_recovery_lifecycle(self):
         html = _read_template_html()
         context_function = re.search(
-            r"function getFoldStateDocumentContext\(\) \{.*?(?=\n      if \(btnSaveSession\))", html, re.S
+            r"function getFoldStateDocumentContext\(\) \{.*?(?=\n      let savedSessionSignature)", html, re.S
         )
         save_handler = re.search(
-            r"if \(btnSaveSession\) \{.*?(?=\n      function restoreFoldStateSnapshot)", html, re.S
+            r"let savedSessionSignature = null;.*?(?=\n      function restoreFoldStateSnapshot)", html, re.S
         )
         restore_function = re.search(
             r"function restoreFoldStateSnapshot\(snapshot\) \{.*?(?=\n      if \(btnOpenSession)", html, re.S
@@ -8923,7 +8923,7 @@ console.log('PASS');
 const fs = require('fs');
 const cytoscape = require('./code2petri/viewer/vendor/cytoscape.min.js');
 const { LiveFoldReductionEngine } = require('./code2petri/viewer/engine/reduction_engine.js');
-const { parseFoldStateSnapshot, downloadFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
+const { parseFoldStateSnapshot, downloadFoldStateSnapshot, serializeFoldStateSnapshot } = require('./code2petri/viewer/engine/session_snapshot.js');
 const { captureViewport, restoreViewport } = require('./code2petri/viewer/engine/viewport.js');
 const nestedInput = fs.readFileSync(
   '.scratch/code2petri/exports/browser-checks/1dc8d060b56d74c31290bda3ab4f1fbe2b8ebc38/nested-session.json', 'utf8');

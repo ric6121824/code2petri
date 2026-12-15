@@ -50,7 +50,7 @@ class AnalysisExportTests(unittest.TestCase):
             code2petri(str(source), str(result_file), target_function='run')
             export = result_file.read_text()
         template = Path('code2petri/viewer/template.html').read_text()
-        adapter = re.search(r'function analysisExportToSnapshot\(input\) \{.*?\n      \}', template, re.S).group(0)
+        adapter = re.search(r'function analysisExportToSnapshot\(input, isPnml\) \{.*?\n      \}', template, re.S).group(0)
         script = """
 const {parseFoldStateSnapshot} = require('./code2petri/viewer/engine/session_snapshot.js');
 const payload = {};
@@ -97,7 +97,7 @@ for (const input of [{format:'code2petri-analysis', version:2}, {format:'code2pe
         document = generate_standalone_viewer()
         self.assertRegex(document, r'Viewer Build: [0-9a-f]{16}')
         self.assertNotIn('{{VENDOR_SCRIPTS}}', document)
-        self.assertIn('analysisExportToSnapshot(input)', document)
+        self.assertIn('analysisExportToSnapshot(input, isPnml)', document)
 
     def test_api_export_retains_callees_for_browser_expansion(self):
         with tempfile.TemporaryDirectory() as directory:

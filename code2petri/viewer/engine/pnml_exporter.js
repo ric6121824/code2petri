@@ -59,6 +59,9 @@
     } else {
       label = t.data('custom_name') || t.data('raw_label') || t.data('label') || tId;
     }
+    const metadata = t.data('metadata') || {};
+    const exceptionOwner = t.data('exception_alternative_of') || metadata.exception_alternative_of;
+    const isExceptionAlternative = t.data('exception_alternative') === true || metadata.exception_alternative === true;
     const rawTau = t.data('tau');
     const tauVal = (rawTau !== undefined && rawTau !== null) ? Number(rawTau) : 1.0;
     const tauStr = Number.isInteger(tauVal) ? tauVal.toFixed(1) : String(tauVal);
@@ -67,7 +70,8 @@
       id: tId,
       label: label,
       tau: tauStr,
-      isOpaque: isOpaque
+      isOpaque: isOpaque,
+      exceptionOwner: isExceptionAlternative ? exceptionOwner : null
     };
   }
 
@@ -84,13 +88,20 @@
   function serializeToPnml(cy, netName, options) {
     if (!netName) netName = 'LiveFoldPetriNet';
     const opts = (typeof options === 'boolean') ? { includeTools: options } : (options || {});
+    function availableId(base) {
+      let id = base, suffix = 0;
+      while (cy.getElementById(id).length) id = base + '_' + (++suffix);
+      return id;
+    }
+    const netId = availableId('net0');
+    const pageId = availableId('page0');
     let xml = '<?xml version="1.0" encoding="utf-8"?>\n';
     xml += '<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">\n';
-    xml += '  <net id="net0" type="http://www.pnml.org/version-2009/grammar/ptnet">\n';
+    xml += `  <net id="${netId}" type="http://www.pnml.org/version-2009/grammar/ptnet">\n`;
     xml += '    <name>\n';
     xml += `      <text>${escapeXml(netName)}</text>\n`;
     xml += '    </name>\n';
-    xml += '    <page id="page0">\n';
+    xml += `    <page id="${pageId}">\n`;
 
     // 1. Places (excluding compound container parent nodes)
     const places = cy.nodes('.place').filter(function(p) {
@@ -123,6 +134,10 @@
       if (opts.includeTools) {
         xml += '        <toolspecific tool="code2petri" version="1.0">\n';
         xml += `          <property name="tau" value="${escapeXml(tData.tau)}"/>\n`;
+        if (tData.exceptionOwner) {
+          xml += '          <property name="exception_alternative" value="true"/>\n';
+          xml += `          <property name="exception_alternative_of" value="${escapeXml(tData.exceptionOwner)}"/>\n`;
+        }
         if (tData.isOpaque) {
           xml += '          <property name="opaque" value="true"/>\n';
         }

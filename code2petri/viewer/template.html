@@ -703,9 +703,19 @@
       <button class="btn" id="btn-open-session" title="Open an Analysis Export or Fold State Snapshot">Open...</button>
       <button class="btn" id="btn-save-session" title="Download the current Fold State Snapshot">Save Session</button>
       <button class="btn" id="btn-export-pnml" title="Export current net state to ISO/IEC 15909-2 PNML">Export PNML</button>
-      <input id="input-open-session" type="file" accept=".json,.c2p,application/json" style="display: none;" />
+      <input id="input-open-session" type="file" accept=".json,.c2p,.html,.htm,.pnml,.xml,application/json,text/html,application/xml" style="display: none;" />
     </div>
   </header>
+
+  <dialog id="replace-session-dialog" aria-labelledby="replace-session-title">
+    <h2 id="replace-session-title">Save changes before opening?</h2>
+    <p>The current session has unsaved changes.</p>
+    <form method="dialog">
+      <button value="save">Save</button>
+      <button value="discard">Discard</button>
+      <button value="cancel" autofocus>Cancel</button>
+    </form>
+  </dialog>
 
   <div id="main-container">
     <button id="sidebar-visibility-toggle" type="button" title="Hide Sidebar"
@@ -726,6 +736,7 @@
         <span id="info-function-name" class="info-identity-value">{{FUNCTION_NAME}}</span>
       </div>
       <div id="info-return-metadata" class="info-return-metadata" aria-label="Function return metadata"></div>
+      <div id="info-imported-analysis" aria-label="Imported analysis information" hidden></div>
       <h4 id="info-step-title">{{MODE_LABEL}}</h4>
       <p id="info-step-desc">{{MODE_DESC}}</p>
       <div class="legend">
@@ -4673,6 +4684,7 @@
         const reductionWeightNet = liveNet || stepNets[totalSteps] || originalNet;
         return {
           title: payload.title || {{TITLE_JSON}},
+          importedAnalysis: payload.imported_analysis || null,
           projectTitle: typeof activeDocument.project_title === 'string' ? activeDocument.project_title : '',
           sidebarVisible: dockedSidebarVisible,
           exceptionOpacity: exceptionDisplay.getOpacity(),
@@ -4705,20 +4717,38 @@
         };
       }
 
+      let savedSessionSignature = null;
+      function sessionSignature() {
+        if (typeof serializeFoldStateSnapshot !== 'function') return null;
+        const snapshot = serializeFoldStateSnapshot({cy: cy, engine: foldEngine, document: getFoldStateDocumentContext()});
+        snapshot.elements.forEach(function(element) { delete element.selected; });
+        return JSON.stringify(snapshot);
+      }
+      function rememberSavedSession() { savedSessionSignature = sessionSignature(); }
+      function downloadCurrentSession() {
+        const result = downloadFoldStateSnapshot({
+          cy: cy, engine: foldEngine,
+          htmlFilename: activeDocument.filename
+            ? activeDocument.filename.replace(/\.[^/.]+$/, '') + '.html'
+            : (window.location && window.location.pathname ? window.location.pathname.split('/').pop() : ''),
+          document: getFoldStateDocumentContext()
+        });
+        rememberSavedSession();
+        return result;
+      }
+      function askAboutUnsavedChanges() {
+        const dialog = document.getElementById('replace-session-dialog');
+        return new Promise(function(resolve) {
+          dialog.returnValue = 'cancel';
+          dialog.addEventListener('close', function() { resolve(dialog.returnValue || 'cancel'); }, {once: true});
+          dialog.showModal();
+        });
+      }
       if (btnSaveSession) {
         btnSaveSession.addEventListener('click', function(e) {
           if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-          try {
-            downloadFoldStateSnapshot({
-              cy: cy,
-              engine: foldEngine,
-              htmlFilename: activeDocument.filename
-                ? activeDocument.filename.replace(/\.[^/.]+$/, '') + '.html'
-                : (window.location && window.location.pathname
-                  ? window.location.pathname.split('/').pop() : ''),
-              document: getFoldStateDocumentContext()
-            });
-          } catch (error) {
+          try { downloadCurrentSession(); }
+          catch (error) {
             alert('Could not save Fold State Snapshot: ' +
               (error && error.message ? error.message : 'Unknown download error'));
           }
@@ -4750,6 +4780,17 @@
           throw error;
         }
         payload.title = doc.title;
+        payload.imported_analysis = doc.importedAnalysis || null;
+        const importedPanel = typeof document.getElementById === 'function'
+          ? document.getElementById('info-imported-analysis') : null;
+        if (importedPanel) {
+          const info = payload.imported_analysis;
+          importedPanel.hidden = !info;
+          importedPanel.textContent = info ? 'Imported analysis information (' + info.provenance + '): ' +
+            info.outcome + '; accumulated weight ' + info.accumulatedReductionWeight +
+            (info.finalSmAvailable ? '; final SM ' + info.finalSm : '') +
+            (info.reason ? '; ' + info.reason : '') : '';
+        }
         payload.source_file = doc.sourceFile;
         payload.filename = doc.filename;
         payload.function_name = doc.functionName;
@@ -4825,7 +4866,7 @@
         if (viewerActionHistory) viewerActionHistory.clear();
       }
 
-      function analysisExportToSnapshot(input) {
+      function analysisExportToSnapshot(input, isPnml) {
         if (input.version !== 1) throw new Error('Unsupported Analysis Export version.');
         const data = input.payload;
         if (!data || !['fold', 'no-fold', 'composite'].includes(data.mode) ||
@@ -4851,7 +4892,13 @@
           fullyReducible: !!data.fully_reducible,
           playback: {currentStep: step, totalSteps: data.fold_steps.length}
         };
-        if (data.mode === 'fold') {
+        doc.importedAnalysis = data.imported_analysis || null;
+        if (isPnml === true) {
+          doc.reductionOutcome = 'unknown';
+          doc.finalSmAvailable = false;
+          doc.finalSm = null;
+          doc.accumulatedReductionWeight = calculateNetReductionWeight(net);
+        } else if (data.mode === 'fold') {
           if (!['completed_structured', 'completed_unstructured', 'incomplete'].includes(data.reduction_outcome) ||
               typeof data.final_sm_available !== 'boolean' ||
               (data.final_sm_available ? typeof data.final_sm !== 'number' || !Number.isFinite(data.final_sm) : data.final_sm !== null) ||
@@ -4883,16 +4930,50 @@
           const reader = new FileReader();
           reader.onload = function() {
             try {
-              const input = JSON.parse(reader.result);
+              const isPnml = /\.(pnml|xml)$/i.test(file.name) ||
+                /^\s*(?:<\?xml[^?]*\?>\s*)?<(?:[\w.-]+:)?pnml\b/i.test(reader.result);
+              const isHtml = !isPnml && /^\s*</.test(reader.result);
+              const input = isPnml ? readPnml(reader.result, file.name) :
+                (isHtml ? readHistoricalHtml(reader.result) : JSON.parse(reader.result));
+              if (isHtml) {
+                const identity = input.payload.document || {};
+                if (!identity.filename) input.payload.document = Object.assign({}, identity, {filename: file.name});
+              }
               if (!input || typeof input !== 'object' || Array.isArray(input)) {
-                throw new Error('Unsupported file: expected an Analysis Export or Fold State Snapshot.');
+                throw new Error('Unsupported file: expected an Analysis Export, Fold State Snapshot, Code2Petri HTML, or PNML.');
               }
-              if (input.format === 'code2petri-analysis') {
-                restoreFoldStateSnapshot(analysisExportToSnapshot(input));
-                applyLayout(false);
-              } else {
-                restoreFoldStateSnapshot(parseFoldStateSnapshot(input));
-              }
+              const isAnalysis = input.format === 'code2petri-analysis';
+              const snapshot = isAnalysis ? analysisExportToSnapshot(input, isPnml) : parseFoldStateSnapshot(input);
+              const replace = function() {
+                try {
+                  restoreFoldStateSnapshot(snapshot);
+                  if (isAnalysis) {
+                    applyLayout(false);
+                    if (input.positions) {
+                      Object.keys(input.positions).forEach(function(id) {
+                        const node = cy.getElementById(id);
+                        if (node && node.length) node.position(input.positions[id]);
+                      });
+                      if (cy.elements().length) cy.fit(null, 30);
+                    }
+                  }
+                  rememberSavedSession();
+                } catch (error) {
+                  alert(error && error.message ? error.message : 'Could not open file.');
+                }
+              };
+              if (savedSessionSignature !== null && sessionSignature() !== savedSessionSignature) {
+                askAboutUnsavedChanges().then(function(choice) {
+                  if (choice === 'cancel') return;
+                  if (choice === 'save') {
+                    try { downloadCurrentSession(); }
+                    catch (error) { alert('Could not save Fold State Snapshot: ' + error.message); return; }
+                  } else if (choice !== 'discard') return;
+                  replace();
+                }).catch(function(error) {
+                  alert('Could not confirm session replacement: ' + (error && error.message ? error.message : 'Unknown error'));
+                });
+              } else replace();
             } catch (error) {
               alert(error && error.message ? error.message : 'Could not open Fold State Snapshot.');
             } finally {
@@ -4913,6 +4994,7 @@
           const exportCy = cytoscape({ headless: true, elements: netToElements(retainedNet) });
           try {
             return exportClientSidePnml(exportCy, undefined, {
+              includeTools: true,
               reductionOutcome: reductionOutcome,
               finalSmAvailable: false,
               accumulatedReductionWeight: calculateNetReductionWeight(retainedNet),
@@ -4924,7 +5006,16 @@
             exportCy.destroy();
           }
         }
-        return exportClientSidePnml(cy);
+        const completed = reductionOutcome === 'completed_structured' || reductionOutcome === 'completed_unstructured';
+        return exportClientSidePnml(cy, undefined, {
+          includeTools: true,
+          ...(completed && payload.final_sm_available === true && Number.isFinite(payload.final_sm) ? {
+            reductionOutcome: reductionOutcome,
+            finalSmAvailable: true,
+            finalSm: payload.final_sm,
+            accumulatedReductionWeight: payload.accumulated_reduction_weight
+          } : {})
+        });
       }
 
       if (btnExportPnml) {
@@ -4933,6 +5024,7 @@
           exportCurrentViewerGraph();
         });
       }
+      rememberSavedSession();
     })();
   </script>
 </body>

@@ -769,6 +769,21 @@
     ['title', 'sourceFile', 'filename', 'functionName', 'mode'].forEach(function(key) {
       _requireString(documentContext[key], 'document.' + key);
     });
+    if (documentContext.importedAnalysis !== undefined && documentContext.importedAnalysis !== null) {
+      const imported = documentContext.importedAnalysis;
+      if (!_isObject(imported) || typeof imported.provenance !== 'string' || !imported.provenance ||
+          !['completed_structured','completed_unstructured','incomplete','unknown'].includes(imported.outcome) ||
+          typeof imported.finalSmAvailable !== 'boolean' ||
+          typeof imported.accumulatedReductionWeight !== 'number' || !Number.isFinite(imported.accumulatedReductionWeight) || imported.accumulatedReductionWeight < 0 ||
+          (imported.reason !== null && typeof imported.reason !== 'string')) {
+        _invalidSnapshot('document.importedAnalysis is invalid');
+      }
+      if (imported.outcome === 'incomplete' || imported.outcome === 'unknown' ?
+          (imported.finalSmAvailable || imported.finalSm !== null || (imported.outcome === 'incomplete' && !imported.reason)) :
+          (!imported.finalSmAvailable || typeof imported.finalSm !== 'number' || !Number.isFinite(imported.finalSm) || imported.finalSm < 0)) {
+        _invalidSnapshot('document.importedAnalysis contains inconsistent score evidence');
+      }
+    }
     if (Object.prototype.hasOwnProperty.call(documentContext, 'projectTitle')) {
       _requireString(documentContext.projectTitle, 'document.projectTitle');
     }

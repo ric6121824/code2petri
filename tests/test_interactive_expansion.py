@@ -978,6 +978,8 @@ const btnOpenSession = {addEventListener() {}};
 const inputOpenSession = {listeners:{}, files:[{}], addEventListener(name, cb) {this.listeners[name] = cb;}};
 let savedText = '';
 global.FileReader = function() { this.readAsText = function() { this.result = savedText; this.onload(); }; };
+let savedSessionSignature = null;
+function rememberSavedSession() {}
 __RESTORE__
 __OPEN__
 calleeNetsMap.outer = {

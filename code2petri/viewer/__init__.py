@@ -50,6 +50,8 @@ def _load_engine_scripts() -> str:
     action_history_path = os.path.join(engine_dir, "action_history.js")
     graph_search_path = os.path.join(engine_dir, "graph_search.js")
     exception_display_path = os.path.join(engine_dir, "exception_display.js")
+    historical_html_path = os.path.join(engine_dir, "historical_html.js")
+    pnml_importer_path = os.path.join(engine_dir, "pnml_importer.js")
     with open(pnml_path, "r", encoding="utf-8") as f:
         pnml_content = f.read()
     with open(engine_path, "r", encoding="utf-8") as f:
@@ -66,8 +68,12 @@ def _load_engine_scripts() -> str:
         graph_search_content = f.read()
     with open(exception_display_path, "r", encoding="utf-8") as f:
         exception_display_content = f.read()
+    with open(historical_html_path, "r", encoding="utf-8") as f:
+        historical_html_content = f.read()
+    with open(pnml_importer_path, "r", encoding="utf-8") as f:
+        pnml_importer_content = f.read()
     return (
-        f"{pnml_content}\n\n{engine_content}\n\n{viewport_content}"
+        f"{pnml_importer_content}\n\n{historical_html_content}\n\n{pnml_content}\n\n{engine_content}\n\n{viewport_content}"
         f"\n\n{transient_classes_content}\n\n{session_snapshot_content}\n\n{action_history_content}"
         f"\n\n{graph_search_content}\n\n{exception_display_content}"
     )
