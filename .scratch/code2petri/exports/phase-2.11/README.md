@@ -14,11 +14,12 @@ Open [Viewer Build 75ad3f6a17e0ab77](viewer-75ad3f6a17e0ab77.html) directly as a
 
 The [previous build](viewer-47b0fc2709f86f6a.html) and its
 [recorded evidence](previous-build-47b0fc2709f86f6a/README.md) remain available.
-The user reported that walkthrough tests 1–3 passed on that build. The browser
-and version were not recorded. Test 4 remained pending after the imported
-analysis line was difficult to locate. See the [original manual record](previous-build-47b0fc2709f86f6a/manual-acceptance.md).
-The current build adds validation for malformed historical payloads. Its
-[manual acceptance record](manual-acceptance.md) remains pending.
+The user reported that chat walkthrough Tests 1–3 passed on the previous build.
+See the [original manual record](previous-build-47b0fc2709f86f6a/manual-acceptance.md).
+The current build adds validation for malformed historical payloads. The user
+reported that chat walkthrough Tests 4–5 passed on build `75ad3f6a17e0ab77`,
+covering PNML provenance, export and reopen, and rejection of an invalid
+snapshot. The browser and version are still unrecorded. See the [current manual record](manual-acceptance.md).
 
 ## Recorded automated rendered evidence
 
@@ -29,7 +30,7 @@ The named HTML is unchanged during testing. The Chrome and Edge harness uses a d
 | Chrome 159.0.8154.59 | [Run](automated-chrome.jsonl), [screenshot](automated-chrome.png). Opened all listed analyses, historical HTML and PNML; checked identities and build; exercised both Dots paths, separate routes, refolding and local unfolding, nested save/reopen, PNML fold/re-export and provenance, and replacement outcomes. |
 | Edge 159.0.4402.55 | [Run](automated-edge.jsonl), [screenshot](automated-edge.png). Same named-build checks as Chrome. |
 | Firefox 162.0 | [Run](automated-firefox.jsonl), [screenshot](automated-firefox.png). Checked opening identities, build, rendered canvas and imported provenance for the three analyses, historical Dots HTML, nested snapshot, CLI PNML and external PNML. Action and download checks remain unverified in Firefox. |
-| Safari 18.6 | WebDriver returned `session not created` because **Allow remote automation** is disabled. No Safari rendered run was performed. Manual coverage for the current build is pending. |
+| Safari 18.6 | WebDriver returned `session not created` because **Allow remote automation** is disabled. Safari remains an automated coverage gap. The browser used for the manual results has not been reported. |
 
 The opt-in Chrome regression also checks malformed PNML categories, mismatched scores, completion evidence before and after unfolding, preservation of history on refusal, and the nested snapshot round trip:
 

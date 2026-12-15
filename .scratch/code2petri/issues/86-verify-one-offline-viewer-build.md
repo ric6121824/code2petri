@@ -14,4 +14,6 @@
 
 ## Comments
 
-2026-12-15: Viewer Build 75ad3f6a17e0ab77 has recorded offline rendered runs in Chrome 159.0.8154.59, Edge 159.0.4402.55 and Firefox 162.0. Chrome and Edge exercised the named walkthrough actions. Firefox covered opening and identity. Safari WebDriver could not start because remote automation is disabled. See the [walkthrough and evidence](../exports/phase-2.11/README.md). [Manual acceptance](../exports/phase-2.11/manual-acceptance.md) remains pending for this build; the prior build’s user-reported partial results are preserved separately.
+2026-12-15: Viewer Build 75ad3f6a17e0ab77 has recorded offline rendered runs in Chrome 159.0.8154.59, Edge 159.0.4402.55 and Firefox 162.0. Chrome and Edge exercised the named walkthrough actions. Firefox covered opening and identity. Safari WebDriver could not start because remote automation is disabled. See the [walkthrough and evidence](../exports/phase-2.11/README.md).
+
+2026-12-15: The user reported that chat walkthrough Tests 4–5 passed on Viewer Build `75ad3f6a17e0ab77`. The manual report covers PNML provenance, export and reopen, and rejection of an invalid snapshot. Browser and version are unrecorded. Tests 1–3 retain their earlier build attribution in the [manual acceptance record](../exports/phase-2.11/manual-acceptance.md).
