@@ -65,6 +65,24 @@ incomplete.payload.final_sm = null;
 incomplete.payload.incomplete_reason = 'Still contains a region';
 incomplete.payload.accumulated_reduction_weight = 17;
 if (analysisExportToSnapshot(incomplete).document.accumulatedReductionWeight !== 17) throw Error('lost accumulated weight');
+for (const value of [null, '', false, undefined]) {
+  const invalid = JSON.parse(JSON.stringify(incomplete));
+  invalid.payload.accumulated_reduction_weight = value;
+  let rejected = false; try { analysisExportToSnapshot(invalid); } catch (_) { rejected = true; }
+  if (!rejected) throw Error('invalid accumulated weight accepted');
+}
+for (const value of [null, '', 0, undefined]) {
+  const invalid = JSON.parse(JSON.stringify(incomplete));
+  invalid.payload.final_sm_available = value;
+  let rejected = false; try { analysisExportToSnapshot(invalid); } catch (_) { rejected = true; }
+  if (!rejected) throw Error('invalid final SM availability accepted');
+}
+for (const field of ['final_sm', 'reduction_outcome']) {
+  const invalid = JSON.parse(JSON.stringify(incomplete));
+  invalid.payload[field] = field === 'final_sm' ? 123 : null;
+  let rejected = false; try { analysisExportToSnapshot(invalid); } catch (_) { rejected = true; }
+  if (!rejected) throw Error('invalid ' + field + ' accepted');
+}
 for (const input of [{format:'code2petri-analysis', version:2}, {format:'code2petri-analysis', version:1}]) {
   let rejected = false;
   try { analysisExportToSnapshot(input); } catch (error) { rejected = true; }

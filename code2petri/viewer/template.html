@@ -4852,11 +4852,18 @@
           playback: {currentStep: step, totalSteps: data.fold_steps.length}
         };
         if (data.mode === 'fold') {
-          doc.reductionOutcome = data.reduction_outcome || 'unknown';
+          if (!['completed_structured', 'completed_unstructured', 'incomplete'].includes(data.reduction_outcome) ||
+              typeof data.final_sm_available !== 'boolean' ||
+              (data.final_sm_available ? typeof data.final_sm !== 'number' || !Number.isFinite(data.final_sm) : data.final_sm !== null) ||
+              typeof data.accumulated_reduction_weight !== 'number' ||
+              !Number.isFinite(data.accumulated_reduction_weight) || data.accumulated_reduction_weight < 0) {
+            throw new Error('Invalid Analysis Export: invalid reduction score evidence.');
+          }
+          doc.reductionOutcome = data.reduction_outcome;
           doc.finalSmAvailable = data.final_sm_available === true;
           doc.finalSm = doc.finalSmAvailable ? data.final_sm : null;
           doc.incompleteReason = data.incomplete_reason || null;
-          doc.accumulatedReductionWeight = Number(data.accumulated_reduction_weight || 0);
+          doc.accumulatedReductionWeight = data.accumulated_reduction_weight;
         }
         return parseFoldStateSnapshot({
           schemaVersion: 1, snapshotType: 'code2petri-fold-state', elements: elements,

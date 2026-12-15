@@ -27,21 +27,21 @@ function send(method,params={},sessionId){return new Promise((resolve,reject)=>{
   for(let i=0;i<100;i++){if(await ev('document.readyState === "complete" && !!window.__testCy'))break;await new Promise(r=>setTimeout(r,100));}
   const {root}=await call('DOM.getDocument',{depth:0});const {nodeId}=await call('DOM.querySelector',{nodeId:root.nodeId,selector:'#input-open-session'});
   let build;
-  async function open(name, expectedFile, expectedTitle) {
+  async function open(name, expectedFile, expectedTitle, expectedProject, expectedFunction) {
     await call('DOM.setFileInputFiles',{nodeId,files:[path.join(dir,name+'.c2p')]});
     await new Promise(r=>setTimeout(r,800));
-    const state=await ev(`({filename:document.querySelector('#info-filename').textContent,title:document.querySelector('.header-title').textContent,build:document.body.innerText.match(/Viewer Build: ([a-f0-9]+)/)[1]})`);
+    const state=await ev(`({filename:document.querySelector('#info-filename').textContent,title:document.querySelector('.header-title').textContent,project:document.querySelector('#info-project-title').textContent,func:document.querySelector('#info-function-name').textContent,build:document.body.innerText.match(/Viewer Build: ([a-f0-9]+)/)[1]})`);
     if(!build)build=state.build;
-    if(state.build!==build || state.filename!==expectedFile || state.title!==expectedTitle)throw Error('Incorrect opened identity: '+JSON.stringify(state));
+    if(state.build!==build || state.filename!==expectedFile || state.title!==expectedTitle || state.project!==expectedProject || state.func!==expectedFunction)throw Error('Incorrect opened identity: '+JSON.stringify(state));
     console.log(name,JSON.stringify(state));
   }
-  await open('pong','game.py','Composite Petri Net');
-  await open('dots-inlined','rules.py','Composite Petri Net');
+  await open('pong','game.py','Composite Petri Net','Pong','Global Scope');
+  await open('dots-inlined','rules.py','Composite Petri Net','Dots & Boxes','GameState.apply_move');
   if(!(await ev('__testCy.getElementById("compound_GameState__edge_for_move").length')))throw Error('Backend-inlined function is missing');
   const inlinedRoutes=await ev(`__testCy.edges().map(e=>[e.source().id(),e.target().id()]).filter(e=>e[0].startsWith('inline_GameState._edge_for_move__'))`);
   if(!inlinedRoutes.some(e=>e[1]==='p3') || !inlinedRoutes.some(e=>e[1]==='p4'))throw Error('Backend-inlined normal and exceptional routes are not separate');
   await ev(`(()=>{__testCy.getElementById('compound_GameState__edge_for_move').emit('tap');return true})()`);
-  await open('dots-browser','rules.py','Petri Net');
+  await open('dots-browser','rules.py','Petri Net','Dots & Boxes','GameState.apply_move');
   await ev(`(()=>{__testCy.getElementById('t4').emit('tap');return true})()`);
   const routes=await ev(`__testCy.edges().map(e=>[e.source().id(),e.target().id()]).filter(e=>e[0].startsWith('t4')||e[1].startsWith('t4'))`);
   console.log('expanded routes',JSON.stringify(routes));
@@ -61,5 +61,10 @@ function send(method,params={},sessionId){return new Promise((resolve,reject)=>{
   await call('DOM.setFileInputFiles',{nodeId,files:[path.join(dir,'invalid.c2p')]});await new Promise(r=>setTimeout(r,500));
   const after=await ev(`JSON.stringify({elements:__testCy.elements().jsons(),pan:__testCy.pan(),zoom:__testCy.zoom(),filename:document.querySelector('#info-filename').textContent,undo:document.querySelector('#btn-undo').disabled,redo:document.querySelector('#btn-redo').disabled})`);
   if(before!==after){fs.writeFileSync(path.join(dir,'before.json'),before);fs.writeFileSync(path.join(dir,'after.json'),after);throw Error('Invalid open changed graph, identity, viewport or history');}
+  await open('playback','sample.py','SM Score = 2.0','Unavailable','run');
+  const stepBefore=await ev('document.querySelector("#val-step").textContent');
+  await ev(`(document.querySelector('#btn-fold').click(),true)`);
+  const stepAfter=await ev('document.querySelector("#val-step").textContent');
+  if(stepBefore===stepAfter || !stepAfter.startsWith('1 /'))throw Error('Fold Step playback did not advance');
   console.log('PASS call expansion, fold, unfold and exceptional route');
 } finally {clearTimeout(deadline);chrome.kill();}})().catch(error=>{console.error(error);chrome.kill();process.exitCode=1;});

@@ -21,6 +21,9 @@ class AnalysisOpenBrowserTests(unittest.TestCase):
                 '    })();\n  </script>\n</body>',
                 '      window.__testCy = cy;\n    })();\n  </script>\n</body>')
             (directory / 'viewer.html').write_text(viewer)
+            sample = directory / 'sample.py'
+            sample.write_text('def run():\n    value = 1\n    return value\n')
+            code2petri(str(sample), str(directory / 'playback.c2p'), target_function='run')
             pong = str(games / 'Pong/game.py')
             dots = str(games / 'Dots & Boxes/rules.py')
             code2petri(pong, str(directory / 'pong.c2p'), target_function='(global)',
