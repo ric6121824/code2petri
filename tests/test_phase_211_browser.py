@@ -29,6 +29,8 @@ class StandaloneViewerBrowserTests(unittest.TestCase):
                        target_function='run', fold=True)
             code2petri(str(directory / 'example.py'), str(directory / 'cli-plain.pnml'),
                        target_function='run', no_fold=True)
+            code2petri(str(directory / 'example.py'), str(directory / 'completed-analysis.c2p'),
+                       target_function='run', fold=True)
             incomplete_source = directory / 'incomplete.py'
             incomplete_source.write_text('def run(flag):\n    if flag:\n        return 1\n    raise ValueError()\n')
             code2petri(str(incomplete_source), str(directory / 'incomplete.pnml'),
@@ -50,6 +52,14 @@ class StandaloneViewerBrowserTests(unittest.TestCase):
             (directory / 'external.pnml').write_text(pnml)
             (directory / 'fold.pnml').write_text('''<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml"><net id="n" type="http://www.pnml.org/version-2009/grammar/ptnet"><page id="one"><place id="p0"/><transition id="t0"/><place id="p1"/><transition id="t1"/><place id="p2"/><arc id="a0" source="p0" target="t0"/><arc id="a1" source="t0" target="p1"/><arc id="a2" source="p1" target="t1"/><arc id="a3" source="t1" target="p2"/></page></net></pnml>''')
             invalid = {
+                'bad-xml': '<pnml><net>',
+                'bad-no-page': '<pnml><net id="n" type="http://www.pnml.org/version-2009/grammar/ptnet"/></pnml>',
+                'bad-marking': pnml.replace('<text>3</text>', '<text>-1</text>'),
+                'bad-bipartite': pnml.replace('target="rt"', 'target="q"'),
+                'bad-arc-attribute': pnml.replace('<arc id="a"', '<arc type="inhibitor" id="a"'),
+                'bad-namespace': pnml.replace('http://www.pnml.org/version-2009/grammar/pnml', 'urn:other'),
+                'bad-position': pnml.replace('x="21"', 'x=""'),
+                'bad-score-mismatch': pnml.replace('</net>', '<toolspecific tool="code2petri"><property name="reduction_outcome" value="completed_structured"/><property name="final_sm_available" value="true"/><property name="accumulated_reduction_weight" value="2"/><property name="final_sm" value="3"/></toolspecific></net>'),
                 'bad-weight': pnml.replace('<text>2</text>', '<text>0</text>'),
                 'bad-reference': pnml.replace('ref="t"', 'ref="missing"'),
                 'bad-type': pnml.replace('/ptnet', '/symmetricnet'),

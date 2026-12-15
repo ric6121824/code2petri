@@ -27,9 +27,13 @@ function send(method,params={},sessionId){return new Promise((resolve,reject)=>{
   for(let i=0;i<100;i++){if(await ev('document.readyState === "complete" && !!window.__testCy'))break;await new Promise(r=>setTimeout(r,100));}
   const {root}=await call('DOM.getDocument',{depth:0});const {nodeId}=await call('DOM.querySelector',{nodeId:root.nodeId,selector:'#input-open-session'});
   let build;
-  async function open(name, expectedFile, expectedTitle, expectedProject, expectedFunction) {
+  async function open(name, expectedFile, expectedTitle, expectedProject, expectedFunction, discard = false) {
     await call('DOM.setFileInputFiles',{nodeId,files:[path.join(dir,name+'.c2p')]});
     await new Promise(r=>setTimeout(r,800));
+    if (discard && await ev('document.querySelector("#replace-session-dialog").open')) {
+      await ev('document.querySelector("#replace-session-dialog button[value=discard]").click()');
+      await new Promise(r=>setTimeout(r,800));
+    }
     const state=await ev(`({filename:document.querySelector('#info-filename').textContent,title:document.querySelector('.header-title').textContent,project:document.querySelector('#info-project-title').textContent,func:document.querySelector('#info-function-name').textContent,build:document.body.innerText.match(/Viewer Build: ([a-f0-9]+)/)[1]})`);
     if(!build)build=state.build;
     if(state.build!==build || state.filename!==expectedFile || state.title!==expectedTitle || state.project!==expectedProject || state.func!==expectedFunction)throw Error('Incorrect opened identity: '+JSON.stringify(state));
@@ -61,7 +65,7 @@ function send(method,params={},sessionId){return new Promise((resolve,reject)=>{
   await call('DOM.setFileInputFiles',{nodeId,files:[path.join(dir,'invalid.c2p')]});await new Promise(r=>setTimeout(r,500));
   const after=await ev(`JSON.stringify({elements:__testCy.elements().jsons(),pan:__testCy.pan(),zoom:__testCy.zoom(),filename:document.querySelector('#info-filename').textContent,undo:document.querySelector('#btn-undo').disabled,redo:document.querySelector('#btn-redo').disabled})`);
   if(before!==after){fs.writeFileSync(path.join(dir,'before.json'),before);fs.writeFileSync(path.join(dir,'after.json'),after);throw Error('Invalid open changed graph, identity, viewport or history');}
-  await open('playback','sample.py','SM Score = 2.0','Unavailable','run');
+  await open('playback','sample.py','SM Score = 2.0','Unavailable','run',true);
   const stepBefore=await ev('document.querySelector("#val-step").textContent');
   await ev(`(document.querySelector('#btn-fold').click(),true)`);
   const stepAfter=await ev('document.querySelector("#val-step").textContent');

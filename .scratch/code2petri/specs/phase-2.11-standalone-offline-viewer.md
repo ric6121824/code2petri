@@ -1,6 +1,6 @@
 # Phase 2.11 — Standalone Offline Viewer
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
@@ -78,3 +78,8 @@ The app shows its Viewer Build alongside the active file's identity. Human testi
 ## Further Notes
 
 The user approved the offline launcher, the input and replacement workflows, and the acceptance seams on 2026-12-14. This phase takes up standalone viewing and PNML import that earlier viewer and snapshot phases deferred. [Phase 2.9 scope](phase-2.9-session-snapshot-optimization.md#out-of-scope), [Ticket 49](../issues/49-smart-open-session-pnml.md), [Ticket 79](../issues/79-pong-fold-and-session-performance.md), [ADR 0009](../../../docs/adr/0009-separate-viewer-builds-from-graph-data.md).
+
+
+## Implementation record
+
+Tickets 80–86 are implemented on `codex/phase-2-11`. The [named walkthrough and automated browser evidence](../exports/phase-2.11/README.md) identify the Viewer Build and coverage. [Manual acceptance](../exports/phase-2.11/manual-acceptance.md) is tracked separately.

@@ -53,9 +53,15 @@ python -m code2petri.viewer viewer.html
 code2petri source.py --target-function run -o analysis.c2p
 ```
 
-Use **Open** to load an Analysis Export or a compatible Fold State Snapshot.
+Use **Open** to load an Analysis Export, compatible Fold State Snapshot,
+supported historical Code2Petri HTML, or ordinary place/transition PNML.
+When replacing unsaved work, choose **Save**, **Discard**, or **Cancel**.
+PNML opens as a new session. Its recorded analysis appears with its original
+attribution in the graph information card.
 The Viewer Build identifies the application independently of the input file.
 Self-contained HTML exports remain available with `-o analysis.html`.
+See the [PNML profile](docs/pnml-import.md), [historical HTML compatibility set](docs/historical-html-import.md),
+and [Phase 2.11 walkthrough](.scratch/code2petri/exports/phase-2.11/README.md).
 
 ## Domain Model & Architecture
 

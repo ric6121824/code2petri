@@ -780,7 +780,8 @@
       }
       if (imported.outcome === 'incomplete' || imported.outcome === 'unknown' ?
           (imported.finalSmAvailable || imported.finalSm !== null || (imported.outcome === 'incomplete' && !imported.reason)) :
-          (!imported.finalSmAvailable || typeof imported.finalSm !== 'number' || !Number.isFinite(imported.finalSm) || imported.finalSm < 0)) {
+          (!imported.finalSmAvailable || typeof imported.finalSm !== 'number' || !Number.isFinite(imported.finalSm) || imported.finalSm < 0 ||
+           imported.finalSm !== imported.accumulatedReductionWeight)) {
         _invalidSnapshot('document.importedAnalysis contains inconsistent score evidence');
       }
     }

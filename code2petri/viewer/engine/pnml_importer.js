@@ -87,8 +87,11 @@
       const p = children(graphics[0], 'position');
       if (p.length > 1) fail('duplicate position.');
       if (p.length) {
-        const x = Number(p[0].getAttribute('x')), y = Number(p[0].getAttribute('y'));
-        if (!p[0].hasAttribute('x') || !p[0].hasAttribute('y') || !Number.isFinite(x) || !Number.isFinite(y)) fail('invalid position.');
+        const rawX = p[0].getAttribute('x'), rawY = p[0].getAttribute('y');
+        const coordinate = value => typeof value === 'string' &&
+          /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim()) && Number.isFinite(Number(value));
+        if (!coordinate(rawX) || !coordinate(rawY)) fail('invalid position.');
+        const x = Number(rawX), y = Number(rawY);
         positions[id] = {x:x, y:y};
       }
     }
@@ -193,7 +196,7 @@
           !decimal(properties.accumulated_reduction_weight) || weight < 0) fail('invalid Code2Petri analysis metadata.');
       const completed = outcome === 'completed_structured' || outcome === 'completed_unstructured';
       const score = properties.final_sm === undefined ? null : Number(properties.final_sm);
-      if ((available === 'true') !== completed || (completed && (properties.final_sm === undefined || !decimal(properties.final_sm) || score < 0)) ||
+      if ((available === 'true') !== completed || (completed && (properties.final_sm === undefined || !decimal(properties.final_sm) || score < 0 || score !== weight)) ||
           (!completed && properties.final_sm !== undefined) ||
           (outcome === 'incomplete' && !properties.incomplete_reason)) fail('inconsistent Code2Petri analysis metadata.');
       importedAnalysis = {provenance:'PNML: ' + (filename || 'imported file'), outcome:outcome,

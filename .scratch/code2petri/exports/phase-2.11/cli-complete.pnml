@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:pnml xmlns:ns0="http://www.pnml.org/version-2009/grammar/pnml">
+  <ns0:net id="net0" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <ns0:name>
+      <ns0:text>PetriNet</ns0:text>
+    </ns0:name>
+    <ns0:page id="page0">
+      <ns0:place id="p0">
+        <ns0:name>
+          <ns0:text>start</ns0:text>
+        </ns0:name>
+        <ns0:initialMarking>
+          <ns0:text>1</ns0:text>
+        </ns0:initialMarking>
+      </ns0:place>
+      <ns0:place id="p_end">
+        <ns0:name>
+          <ns0:text>end</ns0:text>
+        </ns0:name>
+      </ns0:place>
+      <ns0:place id="p1">
+        <ns0:name>
+          <ns0:text>p1</ns0:text>
+        </ns0:name>
+      </ns0:place>
+      <ns0:transition id="t1">
+        <ns0:name>
+          <ns0:text>value = 1</ns0:text>
+        </ns0:name>
+      </ns0:transition>
+      <ns0:transition id="t2">
+        <ns0:name>
+          <ns0:text>return value</ns0:text>
+        </ns0:name>
+        <ns0:toolspecific tool="code2petri" version="1.0">
+          <ns0:property name="function_return_evidence" value="{'expression': 'value', 'type': 'int', 'provenance': 'local_assignment', 'role': 'call_result', 'source_location': {'line': 3, 'column': 4}, 'expression_location': {'line': 3, 'column': 11}, 'evidence': [{'expression': 'value = 1', 'type': 'int', 'provenance': 'local_assignment', 'source_location': {'line': 2, 'column': 4}}]}" />
+        </ns0:toolspecific>
+      </ns0:transition>
+      <ns0:arc id="a1" source="p0" target="t1" />
+      <ns0:arc id="a2" source="t1" target="p1" />
+      <ns0:arc id="a3" source="p1" target="t2" />
+      <ns0:arc id="a4" source="t2" target="p_end" />
+    </ns0:page>
+    <ns0:toolspecific tool="code2petri" version="1.0">
+      <ns0:property name="reduction_outcome">
+        <ns0:text>completed_structured</ns0:text>
+      </ns0:property>
+      <ns0:property name="final_sm_available">
+        <ns0:text>true</ns0:text>
+      </ns0:property>
+      <ns0:property name="accumulated_reduction_weight">
+        <ns0:text>2.0</ns0:text>
+      </ns0:property>
+      <ns0:property name="final_sm">
+        <ns0:text>2.0</ns0:text>
+      </ns0:property>
+    </ns0:toolspecific>
+  </ns0:net>
+</ns0:pnml>

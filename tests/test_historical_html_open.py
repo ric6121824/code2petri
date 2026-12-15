@@ -14,7 +14,11 @@ const source = fs.readFileSync(process.argv[1], 'utf8') + '<script>globalThis.__
 const result = readHistoricalHtml(source);
 if (globalThis.__executed) throw Error('script executed');
 if (result.payload.document.filename !== 'rules.py' || !result.callee_nets['_edge_for_move']) throw Error('missing data');
-for (const invalid of ['<html></html>', source + source]) {
+for (const invalid of [
+  '<html></html>', source + source,
+  '<script id="code2petri-data" type="application/json">null</script><script>window.CALLEE_NETS_JSON = {};</script>',
+  '<script id="code2petri-data" type="application/json">{}</script><script>window.CALLEE_NETS_JSON = [];</script>'
+]) {
   let refused = false;
   try { readHistoricalHtml(invalid); } catch (_) { refused = true; }
   if (!refused) throw Error('accepted unsupported HTML');

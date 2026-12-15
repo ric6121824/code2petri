@@ -1,0 +1,4708 @@
+{
+  "format": "code2petri-analysis",
+  "version": 1,
+  "payload": {
+    "mode": "no-fold",
+    "title": "Petri Net",
+    "initial_net": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 89,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "merge_t1",
+          "line_number": 92,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p2",
+          "label": "p2",
+          "line_number": 92,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p3",
+          "label": "except_entry",
+          "line_number": 95,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p4",
+          "label": "try_exit",
+          "line_number": 95,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p5",
+          "label": "p5",
+          "line_number": 97,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p6",
+          "label": "merge_t7",
+          "line_number": 100,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p7",
+          "label": "p7",
+          "line_number": 100,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p8",
+          "label": "p8",
+          "line_number": 103,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p9",
+          "label": "p9",
+          "line_number": 104,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p10",
+          "label": "p10",
+          "line_number": 105,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p11",
+          "label": "exit_t13",
+          "line_number": 110,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p12",
+          "label": "p12",
+          "line_number": 110,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p13",
+          "label": "p13",
+          "line_number": 111,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p14",
+          "label": "p14",
+          "line_number": 114,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p15",
+          "label": "merge_t18",
+          "line_number": 115,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p16",
+          "label": "p16",
+          "line_number": 115,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p17",
+          "label": "p17",
+          "line_number": 119,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "if self._game_over",
+          "line_number": 92
+        },
+        {
+          "id": "t2",
+          "label": "else",
+          "line_number": 92
+        },
+        {
+          "id": "t3",
+          "label": "return self._rejected('game_over')",
+          "line_number": 93,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "self._rejected(\"game_over\")",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 93,
+                "column": 12
+              },
+              "expression_location": {
+                "line": 93,
+                "column": 19
+              },
+              "evidence": []
+            },
+            "call_results": [
+              {
+                "expression": "self._rejected(\"game_over\")",
+                "source_location": {
+                  "line": 93,
+                  "column": 19
+                },
+                "transition_id": "t3",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@93:19",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._rejected",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@129:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._rejected",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t4",
+          "label": "edge = call: self._edge_for_move()",
+          "line_number": 96,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._edge_for_move(row, col, direction)",
+                "source_location": {
+                  "line": 96,
+                  "column": 19
+                },
+                "transition_id": "t4",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@96:19",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._edge_for_move",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@140:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._edge_for_move",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t4__exception",
+          "label": "exception: edge = call: self._edge_for_move()",
+          "line_number": 96,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t4"
+          }
+        },
+        {
+          "id": "t5",
+          "label": "except (TypeError, ValueError, KeyError)",
+          "line_number": 97
+        },
+        {
+          "id": "t6",
+          "label": "return self._rejected('unsupported_move')",
+          "line_number": 98,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._rejected(\"unsupported_move\")",
+                "source_location": {
+                  "line": 98,
+                  "column": 19
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@98:19",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._rejected",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@129:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._rejected",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t7",
+          "label": "if edge in self._edges",
+          "line_number": 100
+        },
+        {
+          "id": "t8",
+          "label": "else",
+          "line_number": 100
+        },
+        {
+          "id": "t9",
+          "label": "return self._rejected('occupied_edge')",
+          "line_number": 101,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._rejected(\"occupied_edge\")",
+                "source_location": {
+                  "line": 101,
+                  "column": 19
+                },
+                "transition_id": "t9",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@101:19",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._rejected",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@129:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._rejected",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t10",
+          "label": "adjacent_boxes = call: self._adjacent_boxes()",
+          "line_number": 103,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._adjacent_boxes(row, col, direction)",
+                "source_location": {
+                  "line": 103,
+                  "column": 25
+                },
+                "transition_id": "t10",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@103:25",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._adjacent_boxes",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@175:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._adjacent_boxes",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t11",
+          "label": "call: self._edges.add()",
+          "line_number": 104,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._edges.add(edge)",
+                "source_location": {
+                  "line": 104,
+                  "column": 8
+                },
+                "transition_id": "t11",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@104:8",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "no_available_contract"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t12",
+          "label": "claimed = call: tuple()",
+          "line_number": 105,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "tuple(\n            box\n            for box in adjacent_boxes\n            if box not in self._claimed_boxes and self._is_complete(box)\n        )",
+                "source_location": {
+                  "line": 105,
+                  "column": 18
+                },
+                "transition_id": "t12",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@105:18",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "known",
+                "type": "tuple",
+                "canonical_builtin": "builtins.tuple",
+                "provenance": "python_builtin_static_contract",
+                "unknown_reason": null
+              },
+              {
+                "expression": "self._is_complete(box)",
+                "source_location": {
+                  "line": 108,
+                  "column": 50
+                },
+                "transition_id": "t12",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@108:50",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "status": "[unresolved]",
+            "resolved_to": "GameState._is_complete",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._is_complete@190:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._is_complete",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t13",
+          "label": "for box in claimed",
+          "line_number": 110
+        },
+        {
+          "id": "t14",
+          "label": "exit",
+          "line_number": 110
+        },
+        {
+          "id": "t15",
+          "label": "self._claimed_boxes[box] = self._active_player",
+          "line_number": 111
+        },
+        {
+          "id": "t16",
+          "label": "self._scores[self._active_player] += 1",
+          "line_number": 112
+        },
+        {
+          "id": "t17",
+          "label": "turn_retained = call: bool()",
+          "line_number": 114,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "bool(claimed)",
+                "source_location": {
+                  "line": 114,
+                  "column": 24
+                },
+                "transition_id": "t17",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@114:24",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "known",
+                "type": "bool",
+                "canonical_builtin": "builtins.bool",
+                "provenance": "python_builtin_static_contract",
+                "unknown_reason": null
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t18",
+          "label": "if not turn_retained",
+          "line_number": 115
+        },
+        {
+          "id": "t19",
+          "label": "else",
+          "line_number": 115
+        },
+        {
+          "id": "t20",
+          "label": "self._active_player = self.players[(self.players.index(self._active_player) + 1) % len(self.players)]",
+          "line_number": 116,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self.players.index(self._active_player)",
+                "source_location": {
+                  "line": 117,
+                  "column": 17
+                },
+                "transition_id": "t20",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@117:17",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "no_available_contract"
+              },
+              {
+                "expression": "len(self.players)",
+                "source_location": {
+                  "line": 117,
+                  "column": 64
+                },
+                "transition_id": "t20",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@117:64",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "known",
+                "type": "int",
+                "canonical_builtin": "builtins.len",
+                "provenance": "python_builtin_static_contract",
+                "unknown_reason": null
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t21",
+          "label": "self._game_over = len(self._claimed_boxes) == self.rows * self.cols",
+          "line_number": 119,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "len(self._claimed_boxes)",
+                "source_location": {
+                  "line": 119,
+                  "column": 26
+                },
+                "transition_id": "t21",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@119:26",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "known",
+                "type": "int",
+                "canonical_builtin": "builtins.len",
+                "provenance": "python_builtin_static_contract",
+                "unknown_reason": null
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t22",
+          "label": "return MoveResult(accepted=True, claimed_boxes=claimed, scores=self.scores, active_player=self._active_player, turn_retained=turn_retained, game_over=self._game_over)",
+          "line_number": 120,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "MoveResult(\n            accepted=True,\n            claimed_boxes=claimed,\n            scores=self.scores,\n            active_player=self._active_player,\n            turn_retained=turn_retained,\n            game_over=self._game_over,\n        )",
+                "source_location": {
+                  "line": 120,
+                  "column": 15
+                },
+                "transition_id": "t22",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState.apply_move@120:15",
+                "caller_function": "GameState.apply_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "p0",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "t4__exception",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t4__exception",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t8",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p7",
+          "weight": 1
+        },
+        {
+          "source": "p7",
+          "target": "t9",
+          "weight": 1
+        },
+        {
+          "source": "t9",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "t8",
+          "target": "p6",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t10",
+          "weight": 1
+        },
+        {
+          "source": "t10",
+          "target": "p8",
+          "weight": 1
+        },
+        {
+          "source": "p8",
+          "target": "t11",
+          "weight": 1
+        },
+        {
+          "source": "t11",
+          "target": "p9",
+          "weight": 1
+        },
+        {
+          "source": "p9",
+          "target": "t12",
+          "weight": 1
+        },
+        {
+          "source": "t12",
+          "target": "p10",
+          "weight": 1
+        },
+        {
+          "source": "p10",
+          "target": "t13",
+          "weight": 1
+        },
+        {
+          "source": "p10",
+          "target": "t14",
+          "weight": 1
+        },
+        {
+          "source": "t13",
+          "target": "p12",
+          "weight": 1
+        },
+        {
+          "source": "p12",
+          "target": "t15",
+          "weight": 1
+        },
+        {
+          "source": "t15",
+          "target": "p13",
+          "weight": 1
+        },
+        {
+          "source": "p13",
+          "target": "t16",
+          "weight": 1
+        },
+        {
+          "source": "t16",
+          "target": "p10",
+          "weight": 1
+        },
+        {
+          "source": "t14",
+          "target": "p11",
+          "weight": 1
+        },
+        {
+          "source": "p11",
+          "target": "t17",
+          "weight": 1
+        },
+        {
+          "source": "t17",
+          "target": "p14",
+          "weight": 1
+        },
+        {
+          "source": "p14",
+          "target": "t18",
+          "weight": 1
+        },
+        {
+          "source": "p14",
+          "target": "t19",
+          "weight": 1
+        },
+        {
+          "source": "t18",
+          "target": "p16",
+          "weight": 1
+        },
+        {
+          "source": "p16",
+          "target": "t20",
+          "weight": 1
+        },
+        {
+          "source": "t20",
+          "target": "p15",
+          "weight": 1
+        },
+        {
+          "source": "t19",
+          "target": "p15",
+          "weight": 1
+        },
+        {
+          "source": "p15",
+          "target": "t21",
+          "weight": 1
+        },
+        {
+          "source": "t21",
+          "target": "p17",
+          "weight": 1
+        },
+        {
+          "source": "p17",
+          "target": "t22",
+          "weight": 1
+        },
+        {
+          "source": "t22",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState.apply_move",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState.apply_move",
+        "definition_location": {
+          "line": 89,
+          "column": 4
+        },
+        "declared": {
+          "expression": "MoveResult",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 89,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "self._rejected(\"game_over\")",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 93,
+              "column": 12
+            },
+            "expression_location": {
+              "line": 93,
+              "column": 19
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      },
+      "function_metadata_registry": {
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@129:4": {
+          "function_name": "GameState._rejected",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._rejected",
+          "definition_location": {
+            "line": 129,
+            "column": 4
+          },
+          "declared": {
+            "expression": "MoveResult",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 129,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "MoveResult(\n            accepted=False,\n            claimed_boxes=(),\n            scores=self.scores,\n            active_player=self._active_player,\n            turn_retained=False,\n            game_over=self._game_over,\n            reason=reason,\n        )",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 130,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 130,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [],
+          "observed_types": []
+        },
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@140:4": {
+          "function_name": "GameState._edge_for_move",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._edge_for_move",
+          "definition_location": {
+            "line": 140,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Edge",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 140,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "self._canonical_edge(points[direction])",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 154,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 154,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [],
+          "observed_types": []
+        },
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@175:4": {
+          "function_name": "GameState._adjacent_boxes",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._adjacent_boxes",
+          "definition_location": {
+            "line": 175,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Tuple[Box, ...]",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 175,
+              "column": 4
+            }
+          },
+          "analysis_status": "complete",
+          "inferred": [
+            {
+              "expression": "tuple(boxes)",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 188,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 188,
+                "column": 15
+              },
+              "evidence": [
+                {
+                  "expression": "tuple(boxes)",
+                  "type": "tuple",
+                  "provenance": "python_builtin_static_contract",
+                  "source_location": {
+                    "line": 188,
+                    "column": 15
+                  }
+                }
+              ]
+            }
+          ],
+          "inferred_types": [
+            "tuple"
+          ],
+          "observed": [],
+          "observed_types": []
+        },
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._is_complete@190:4": {
+          "function_name": "GameState._is_complete",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._is_complete",
+          "definition_location": {
+            "line": 190,
+            "column": 4
+          },
+          "declared": {
+            "expression": "bool",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 190,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "all(\n            self._canonical_edge(points) in self._edges\n            for points in (\n                ((row, col), (row, col + 1)),\n                ((row, col + 1), (row + 1, col + 1)),\n                ((row + 1, col), (row + 1, col + 1)),\n                ((row, col), (row + 1, col)),\n            )\n        )",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 192,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 192,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [],
+          "observed_types": []
+        }
+      }
+    },
+    "fold_steps": [],
+    "final_sm": 0.0,
+    "fully_reducible": false,
+    "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+    "filename": "rules.py",
+    "document": {
+      "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+      "filename": "rules.py",
+      "function_name": "GameState.apply_move",
+      "project_title": "Dots & Boxes",
+      "return_metadata": {
+        "function_name": "GameState.apply_move",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState.apply_move",
+        "definition_location": {
+          "line": 89,
+          "column": 4
+        },
+        "declared": {
+          "expression": "MoveResult",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 89,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "self._rejected(\"game_over\")",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 93,
+              "column": 12
+            },
+            "expression_location": {
+              "line": 93,
+              "column": 19
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      }
+    }
+  },
+  "callee_nets": {
+    "GameState._rejected": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 129,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "return MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+          "line_number": 130,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 130,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 130,
+                "column": 15
+              },
+              "evidence": []
+            },
+            "call_results": [
+              {
+                "expression": "MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+                "source_location": {
+                  "line": 130,
+                  "column": 15
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@130:15",
+                "caller_function": "GameState._rejected",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._rejected",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._rejected",
+        "definition_location": {
+          "line": 129,
+          "column": 4
+        },
+        "declared": {
+          "expression": "MoveResult",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 129,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 130,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 130,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      }
+    },
+    "_rejected": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 129,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "return MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+          "line_number": 130,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 130,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 130,
+                "column": 15
+              },
+              "evidence": []
+            },
+            "call_results": [
+              {
+                "expression": "MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+                "source_location": {
+                  "line": 130,
+                  "column": 15
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._rejected@130:15",
+                "caller_function": "GameState._rejected",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._rejected",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._rejected",
+        "definition_location": {
+          "line": 129,
+          "column": 4
+        },
+        "declared": {
+          "expression": "MoveResult",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 129,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "MoveResult(accepted=False, claimed_boxes=(), scores=self.scores, active_player=self._active_player, turn_retained=False, game_over=self._game_over, reason=reason)",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 130,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 130,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      }
+    },
+    "GameState._edge_for_move": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 140,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "merge_t1",
+          "line_number": 143,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p2",
+          "label": "p2",
+          "line_number": 143,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p_exception_end",
+          "label": "exception_end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p3",
+          "label": "merge_t4",
+          "line_number": 145,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p4",
+          "label": "p4",
+          "line_number": 145,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p5",
+          "label": "p5",
+          "line_number": 147,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p6",
+          "label": "p6",
+          "line_number": 148,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "if not isinstance(row, int) or not isinstance(col, int)",
+          "line_number": 143,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "isinstance(row, int)",
+                "source_location": {
+                  "line": 143,
+                  "column": 15
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@143:15",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              },
+              {
+                "expression": "isinstance(col, int)",
+                "source_location": {
+                  "line": 143,
+                  "column": 43
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@143:43",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t2",
+          "label": "else",
+          "line_number": 143
+        },
+        {
+          "id": "t3",
+          "label": "raise TypeError('box coordinates must be integers')",
+          "line_number": 144,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "TypeError('box coordinates must be integers')",
+                "source_location": {
+                  "line": 144,
+                  "column": 18
+                },
+                "transition_id": "t3",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@144:18",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t4",
+          "label": "if not (0 <= row < self.rows and 0 <= col < self.cols)",
+          "line_number": 145
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 145
+        },
+        {
+          "id": "t6",
+          "label": "raise ValueError('box coordinates are outside the board')",
+          "line_number": 146,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "ValueError('box coordinates are outside the board')",
+                "source_location": {
+                  "line": 146,
+                  "column": 18
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@146:18",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t7",
+          "label": "direction = call: self._coerce_direction()",
+          "line_number": 147,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._coerce_direction(direction)",
+                "source_location": {
+                  "line": 147,
+                  "column": 20
+                },
+                "transition_id": "t7",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@147:20",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._coerce_direction",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._coerce_direction",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t8",
+          "label": "points = {Direction.UP: ((row, col), (row, col + 1)), Direction.RIGHT: ((row, col + 1), (row + 1, col + 1)), Direction.DOWN: ((row + 1, col), (row + 1, col + 1)), Direction.LEFT: ((row, col), (row + 1, col))}",
+          "line_number": 148
+        },
+        {
+          "id": "t9",
+          "label": "return self._canonical_edge(points[direction])",
+          "line_number": 154,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "self._canonical_edge(points[direction])",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 154,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 154,
+                "column": 15
+              },
+              "evidence": []
+            },
+            "call_results": [
+              {
+                "expression": "self._canonical_edge(points[direction])",
+                "source_location": {
+                  "line": 154,
+                  "column": 15
+                },
+                "transition_id": "t9",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@154:15",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._canonical_edge",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._canonical_edge",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "p0",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p_exception_end",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p_exception_end",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t8",
+          "weight": 1
+        },
+        {
+          "source": "t8",
+          "target": "p6",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t9",
+          "weight": 1
+        },
+        {
+          "source": "t9",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._edge_for_move",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._edge_for_move",
+        "definition_location": {
+          "line": 140,
+          "column": 4
+        },
+        "declared": {
+          "expression": "Edge",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 140,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "self._canonical_edge(points[direction])",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 154,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 154,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      },
+      "function_metadata_registry": {
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4": {
+          "function_name": "GameState._coerce_direction",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._coerce_direction",
+          "definition_location": {
+            "line": 157,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Direction",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 157,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "direction",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 159,
+                "column": 12
+              },
+              "expression_location": {
+                "line": 159,
+                "column": 19
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [],
+          "observed_types": []
+        },
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4": {
+          "function_name": "GameState._canonical_edge",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._canonical_edge",
+          "definition_location": {
+            "line": 171,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Edge",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 171,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "first, second",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [
+            {
+              "expression": "first, second",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "observed_types": [
+            "tuple"
+          ]
+        }
+      }
+    },
+    "_edge_for_move": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 140,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "merge_t1",
+          "line_number": 143,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p2",
+          "label": "p2",
+          "line_number": 143,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p_exception_end",
+          "label": "exception_end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p3",
+          "label": "merge_t4",
+          "line_number": 145,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p4",
+          "label": "p4",
+          "line_number": 145,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p5",
+          "label": "p5",
+          "line_number": 147,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p6",
+          "label": "p6",
+          "line_number": 148,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "if not isinstance(row, int) or not isinstance(col, int)",
+          "line_number": 143,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "isinstance(row, int)",
+                "source_location": {
+                  "line": 143,
+                  "column": 15
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@143:15",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              },
+              {
+                "expression": "isinstance(col, int)",
+                "source_location": {
+                  "line": 143,
+                  "column": 43
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@143:43",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t2",
+          "label": "else",
+          "line_number": 143
+        },
+        {
+          "id": "t3",
+          "label": "raise TypeError('box coordinates must be integers')",
+          "line_number": 144,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "TypeError('box coordinates must be integers')",
+                "source_location": {
+                  "line": 144,
+                  "column": 18
+                },
+                "transition_id": "t3",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@144:18",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t4",
+          "label": "if not (0 <= row < self.rows and 0 <= col < self.cols)",
+          "line_number": 145
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 145
+        },
+        {
+          "id": "t6",
+          "label": "raise ValueError('box coordinates are outside the board')",
+          "line_number": 146,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "ValueError('box coordinates are outside the board')",
+                "source_location": {
+                  "line": 146,
+                  "column": 18
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@146:18",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t7",
+          "label": "direction = call: self._coerce_direction()",
+          "line_number": 147,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._coerce_direction(direction)",
+                "source_location": {
+                  "line": 147,
+                  "column": 20
+                },
+                "transition_id": "t7",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@147:20",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._coerce_direction",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._coerce_direction",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t8",
+          "label": "points = {Direction.UP: ((row, col), (row, col + 1)), Direction.RIGHT: ((row, col + 1), (row + 1, col + 1)), Direction.DOWN: ((row + 1, col), (row + 1, col + 1)), Direction.LEFT: ((row, col), (row + 1, col))}",
+          "line_number": 148
+        },
+        {
+          "id": "t9",
+          "label": "return self._canonical_edge(points[direction])",
+          "line_number": 154,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "self._canonical_edge(points[direction])",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 154,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 154,
+                "column": 15
+              },
+              "evidence": []
+            },
+            "call_results": [
+              {
+                "expression": "self._canonical_edge(points[direction])",
+                "source_location": {
+                  "line": 154,
+                  "column": 15
+                },
+                "transition_id": "t9",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._edge_for_move@154:15",
+                "caller_function": "GameState._edge_for_move",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._canonical_edge",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._canonical_edge",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "p0",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p_exception_end",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p_exception_end",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t8",
+          "weight": 1
+        },
+        {
+          "source": "t8",
+          "target": "p6",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t9",
+          "weight": 1
+        },
+        {
+          "source": "t9",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._edge_for_move",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._edge_for_move",
+        "definition_location": {
+          "line": 140,
+          "column": 4
+        },
+        "declared": {
+          "expression": "Edge",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 140,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "self._canonical_edge(points[direction])",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 154,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 154,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      },
+      "function_metadata_registry": {
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4": {
+          "function_name": "GameState._coerce_direction",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._coerce_direction",
+          "definition_location": {
+            "line": 157,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Direction",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 157,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "direction",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 159,
+                "column": 12
+              },
+              "expression_location": {
+                "line": 159,
+                "column": 19
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [],
+          "observed_types": []
+        },
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4": {
+          "function_name": "GameState._canonical_edge",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._canonical_edge",
+          "definition_location": {
+            "line": 171,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Edge",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 171,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "first, second",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [
+            {
+              "expression": "first, second",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "observed_types": [
+            "tuple"
+          ]
+        }
+      }
+    },
+    "GameState._coerce_direction": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 157,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "merge_t1",
+          "line_number": 158,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p2",
+          "label": "p2",
+          "line_number": 158,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p3",
+          "label": "merge_t4",
+          "line_number": 160,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p4",
+          "label": "p4",
+          "line_number": 160,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p5",
+          "label": "except_entry",
+          "line_number": 161,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p6",
+          "label": "p6",
+          "line_number": 163,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p7",
+          "label": "except_entry",
+          "line_number": 164,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p8",
+          "label": "p8",
+          "line_number": 166,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p_exception_end",
+          "label": "exception_end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          },
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "if isinstance(direction, Direction)",
+          "line_number": 158,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "isinstance(direction, Direction)",
+                "source_location": {
+                  "line": 158,
+                  "column": 11
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@158:11",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t2",
+          "label": "else",
+          "line_number": 158
+        },
+        {
+          "id": "t3",
+          "label": "return direction",
+          "line_number": 159,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "direction",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 159,
+                "column": 12
+              },
+              "expression_location": {
+                "line": 159,
+                "column": 19
+              },
+              "evidence": []
+            }
+          }
+        },
+        {
+          "id": "t4",
+          "label": "if isinstance(direction, str)",
+          "line_number": 160,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "isinstance(direction, str)",
+                "source_location": {
+                  "line": 160,
+                  "column": 11
+                },
+                "transition_id": "t4",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@160:11",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 160
+        },
+        {
+          "id": "t6",
+          "label": "return Direction(direction.lower())",
+          "line_number": 162,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "Direction(direction.lower())",
+                "source_location": {
+                  "line": 162,
+                  "column": 23
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@162:23",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              },
+              {
+                "expression": "direction.lower()",
+                "source_location": {
+                  "line": 162,
+                  "column": 33
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@162:33",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t6__exception",
+          "label": "exception: return Direction(direction.lower())",
+          "line_number": 162,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t6"
+          }
+        },
+        {
+          "id": "t7",
+          "label": "except ValueError",
+          "line_number": 163
+        },
+        {
+          "id": "t8",
+          "label": "return Direction[direction.upper()]",
+          "line_number": 165,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "direction.upper()",
+                "source_location": {
+                  "line": 165,
+                  "column": 37
+                },
+                "transition_id": "t8",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@165:37",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t8__exception",
+          "label": "exception: return Direction[direction.upper()]",
+          "line_number": 165,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t8"
+          }
+        },
+        {
+          "id": "t9",
+          "label": "except KeyError",
+          "line_number": 166
+        },
+        {
+          "id": "t10",
+          "label": "pass",
+          "line_number": 167
+        },
+        {
+          "id": "t11",
+          "label": "raise ValueError('unsupported direction')",
+          "line_number": 168,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "ValueError('unsupported direction')",
+                "source_location": {
+                  "line": 168,
+                  "column": 14
+                },
+                "transition_id": "t11",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@168:14",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "p0",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "t6__exception",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6__exception",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p6",
+          "weight": 1
+        },
+        {
+          "source": "t8__exception",
+          "target": "p7",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t8",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t8__exception",
+          "weight": 1
+        },
+        {
+          "source": "t8",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "p7",
+          "target": "t9",
+          "weight": 1
+        },
+        {
+          "source": "t9",
+          "target": "p8",
+          "weight": 1
+        },
+        {
+          "source": "p8",
+          "target": "t10",
+          "weight": 1
+        },
+        {
+          "source": "t10",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t11",
+          "weight": 1
+        },
+        {
+          "source": "t11",
+          "target": "p_exception_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._coerce_direction",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._coerce_direction",
+        "definition_location": {
+          "line": 157,
+          "column": 4
+        },
+        "declared": {
+          "expression": "Direction",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 157,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "direction",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 159,
+              "column": 12
+            },
+            "expression_location": {
+              "line": 159,
+              "column": 19
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      }
+    },
+    "_coerce_direction": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 157,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "merge_t1",
+          "line_number": 158,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p2",
+          "label": "p2",
+          "line_number": 158,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p3",
+          "label": "merge_t4",
+          "line_number": 160,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p4",
+          "label": "p4",
+          "line_number": 160,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p5",
+          "label": "except_entry",
+          "line_number": 161,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p6",
+          "label": "p6",
+          "line_number": 163,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p7",
+          "label": "except_entry",
+          "line_number": 164,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p8",
+          "label": "p8",
+          "line_number": 166,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p_exception_end",
+          "label": "exception_end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "exceptional_exit"
+          },
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "if isinstance(direction, Direction)",
+          "line_number": 158,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "isinstance(direction, Direction)",
+                "source_location": {
+                  "line": 158,
+                  "column": 11
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@158:11",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t2",
+          "label": "else",
+          "line_number": 158
+        },
+        {
+          "id": "t3",
+          "label": "return direction",
+          "line_number": 159,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "direction",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 159,
+                "column": 12
+              },
+              "expression_location": {
+                "line": 159,
+                "column": 19
+              },
+              "evidence": []
+            }
+          }
+        },
+        {
+          "id": "t4",
+          "label": "if isinstance(direction, str)",
+          "line_number": 160,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "isinstance(direction, str)",
+                "source_location": {
+                  "line": 160,
+                  "column": 11
+                },
+                "transition_id": "t4",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@160:11",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 160
+        },
+        {
+          "id": "t6",
+          "label": "return Direction(direction.lower())",
+          "line_number": 162,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "Direction(direction.lower())",
+                "source_location": {
+                  "line": 162,
+                  "column": 23
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@162:23",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              },
+              {
+                "expression": "direction.lower()",
+                "source_location": {
+                  "line": 162,
+                  "column": 33
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@162:33",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t6__exception",
+          "label": "exception: return Direction(direction.lower())",
+          "line_number": 162,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t6"
+          }
+        },
+        {
+          "id": "t7",
+          "label": "except ValueError",
+          "line_number": 163
+        },
+        {
+          "id": "t8",
+          "label": "return Direction[direction.upper()]",
+          "line_number": 165,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "direction.upper()",
+                "source_location": {
+                  "line": 165,
+                  "column": 37
+                },
+                "transition_id": "t8",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@165:37",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t8__exception",
+          "label": "exception: return Direction[direction.upper()]",
+          "line_number": 165,
+          "metadata": {
+            "exception_alternative": true,
+            "exception_alternative_of": "t8"
+          }
+        },
+        {
+          "id": "t9",
+          "label": "except KeyError",
+          "line_number": 166
+        },
+        {
+          "id": "t10",
+          "label": "pass",
+          "line_number": 167
+        },
+        {
+          "id": "t11",
+          "label": "raise ValueError('unsupported direction')",
+          "line_number": 168,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "ValueError('unsupported direction')",
+                "source_location": {
+                  "line": 168,
+                  "column": 14
+                },
+                "transition_id": "t11",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@168:14",
+                "caller_function": "GameState._coerce_direction",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "p0",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "t6__exception",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t6__exception",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p6",
+          "weight": 1
+        },
+        {
+          "source": "t8__exception",
+          "target": "p7",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t8",
+          "weight": 1
+        },
+        {
+          "source": "p6",
+          "target": "t8__exception",
+          "weight": 1
+        },
+        {
+          "source": "t8",
+          "target": "p_end",
+          "weight": 1
+        },
+        {
+          "source": "p7",
+          "target": "t9",
+          "weight": 1
+        },
+        {
+          "source": "t9",
+          "target": "p8",
+          "weight": 1
+        },
+        {
+          "source": "p8",
+          "target": "t10",
+          "weight": 1
+        },
+        {
+          "source": "t10",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t11",
+          "weight": 1
+        },
+        {
+          "source": "t11",
+          "target": "p_exception_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._coerce_direction",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._coerce_direction",
+        "definition_location": {
+          "line": 157,
+          "column": 4
+        },
+        "declared": {
+          "expression": "Direction",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 157,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "direction",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 159,
+              "column": 12
+            },
+            "expression_location": {
+              "line": 159,
+              "column": 19
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      }
+    },
+    "GameState._canonical_edge": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 171,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "p1",
+          "line_number": 172,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "(first, second) = call: sorted()",
+          "line_number": 172,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "sorted(points)",
+                "source_location": {
+                  "line": 172,
+                  "column": 24
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@172:24",
+                "caller_function": "GameState._canonical_edge",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t2",
+          "label": "return (first, second)",
+          "line_number": 173,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "(first, second)",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          }
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._canonical_edge",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._canonical_edge",
+        "definition_location": {
+          "line": 171,
+          "column": 4
+        },
+        "declared": {
+          "expression": "Edge",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 171,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "(first, second)",
+            "type": "tuple",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 173,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 173,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [
+          {
+            "expression": "(first, second)",
+            "type": "tuple",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 173,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 173,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "observed_types": [
+          "tuple"
+        ]
+      }
+    },
+    "_canonical_edge": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 171,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "p1",
+          "line_number": 172,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "(first, second) = call: sorted()",
+          "line_number": 172,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "sorted(points)",
+                "source_location": {
+                  "line": 172,
+                  "column": 24
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@172:24",
+                "caller_function": "GameState._canonical_edge",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t2",
+          "label": "return (first, second)",
+          "line_number": 173,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "(first, second)",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          }
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._canonical_edge",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._canonical_edge",
+        "definition_location": {
+          "line": 171,
+          "column": 4
+        },
+        "declared": {
+          "expression": "Edge",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 171,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "(first, second)",
+            "type": "tuple",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 173,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 173,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [
+          {
+            "expression": "(first, second)",
+            "type": "tuple",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 173,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 173,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "observed_types": [
+          "tuple"
+        ]
+      }
+    },
+    "GameState._adjacent_boxes": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 175,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "p1",
+          "line_number": 178,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p2",
+          "label": "p2",
+          "line_number": 179,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p3",
+          "label": "p3",
+          "line_number": 180,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p4",
+          "label": "merge_t4",
+          "line_number": 186,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p5",
+          "label": "p5",
+          "line_number": 186,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "direction = call: self._coerce_direction()",
+          "line_number": 178,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._coerce_direction(direction)",
+                "source_location": {
+                  "line": 178,
+                  "column": 20
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@178:20",
+                "caller_function": "GameState._adjacent_boxes",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._coerce_direction",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._coerce_direction",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t2",
+          "label": "boxes = [(row, col)]",
+          "line_number": 179
+        },
+        {
+          "id": "t3",
+          "label": "neighbor = {Direction.UP: (row - 1, col), Direction.RIGHT: (row, col + 1), Direction.DOWN: (row + 1, col), Direction.LEFT: (row, col - 1)}[direction]",
+          "line_number": 180
+        },
+        {
+          "id": "t4",
+          "label": "if 0 <= neighbor[0] < self.rows and 0 <= neighbor[1] < self.cols",
+          "line_number": 186
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 186
+        },
+        {
+          "id": "t6",
+          "label": "call: boxes.append()",
+          "line_number": 187,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "boxes.append(neighbor)",
+                "source_location": {
+                  "line": 187,
+                  "column": 12
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@187:12",
+                "caller_function": "GameState._adjacent_boxes",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t7",
+          "label": "return tuple(boxes)",
+          "line_number": 188,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "tuple(boxes)",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 188,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 188,
+                "column": 15
+              },
+              "evidence": [
+                {
+                  "expression": "tuple(boxes)",
+                  "type": "tuple",
+                  "provenance": "python_builtin_static_contract",
+                  "source_location": {
+                    "line": 188,
+                    "column": 15
+                  }
+                }
+              ]
+            },
+            "call_results": [
+              {
+                "expression": "tuple(boxes)",
+                "source_location": {
+                  "line": 188,
+                  "column": 15
+                },
+                "transition_id": "t7",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@188:15",
+                "caller_function": "GameState._adjacent_boxes",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "known",
+                "type": "tuple",
+                "canonical_builtin": "builtins.tuple",
+                "provenance": "python_builtin_static_contract",
+                "unknown_reason": null
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._adjacent_boxes",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._adjacent_boxes",
+        "definition_location": {
+          "line": 175,
+          "column": 4
+        },
+        "declared": {
+          "expression": "Tuple[Box, ...]",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 175,
+            "column": 4
+          }
+        },
+        "analysis_status": "complete",
+        "inferred": [
+          {
+            "expression": "tuple(boxes)",
+            "type": "tuple",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 188,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 188,
+              "column": 15
+            },
+            "evidence": [
+              {
+                "expression": "tuple(boxes)",
+                "type": "tuple",
+                "provenance": "python_builtin_static_contract",
+                "source_location": {
+                  "line": 188,
+                  "column": 15
+                }
+              }
+            ]
+          }
+        ],
+        "inferred_types": [
+          "tuple"
+        ],
+        "observed": [],
+        "observed_types": []
+      },
+      "function_metadata_registry": {
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4": {
+          "function_name": "GameState._coerce_direction",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._coerce_direction",
+          "definition_location": {
+            "line": 157,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Direction",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 157,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "direction",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 159,
+                "column": 12
+              },
+              "expression_location": {
+                "line": 159,
+                "column": 19
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [],
+          "observed_types": []
+        }
+      }
+    },
+    "_adjacent_boxes": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 175,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "p1",
+          "line_number": 178,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p2",
+          "label": "p2",
+          "line_number": 179,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p3",
+          "label": "p3",
+          "line_number": 180,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p4",
+          "label": "merge_t4",
+          "line_number": 186,
+          "initial_tokens": 0
+        },
+        {
+          "id": "p5",
+          "label": "p5",
+          "line_number": 186,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "direction = call: self._coerce_direction()",
+          "line_number": 178,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "self._coerce_direction(direction)",
+                "source_location": {
+                  "line": 178,
+                  "column": 20
+                },
+                "transition_id": "t1",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@178:20",
+                "caller_function": "GameState._adjacent_boxes",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "resolved_to": "GameState._coerce_direction",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._coerce_direction",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        },
+        {
+          "id": "t2",
+          "label": "boxes = [(row, col)]",
+          "line_number": 179
+        },
+        {
+          "id": "t3",
+          "label": "neighbor = {Direction.UP: (row - 1, col), Direction.RIGHT: (row, col + 1), Direction.DOWN: (row + 1, col), Direction.LEFT: (row, col - 1)}[direction]",
+          "line_number": 180
+        },
+        {
+          "id": "t4",
+          "label": "if 0 <= neighbor[0] < self.rows and 0 <= neighbor[1] < self.cols",
+          "line_number": 186
+        },
+        {
+          "id": "t5",
+          "label": "else",
+          "line_number": 186
+        },
+        {
+          "id": "t6",
+          "label": "call: boxes.append()",
+          "line_number": 187,
+          "metadata": {
+            "call_results": [
+              {
+                "expression": "boxes.append(neighbor)",
+                "source_location": {
+                  "line": 187,
+                  "column": 12
+                },
+                "transition_id": "t6",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@187:12",
+                "caller_function": "GameState._adjacent_boxes",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        },
+        {
+          "id": "t7",
+          "label": "return tuple(boxes)",
+          "line_number": 188,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "tuple(boxes)",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 188,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 188,
+                "column": 15
+              },
+              "evidence": [
+                {
+                  "expression": "tuple(boxes)",
+                  "type": "tuple",
+                  "provenance": "python_builtin_static_contract",
+                  "source_location": {
+                    "line": 188,
+                    "column": 15
+                  }
+                }
+              ]
+            },
+            "call_results": [
+              {
+                "expression": "tuple(boxes)",
+                "source_location": {
+                  "line": 188,
+                  "column": 15
+                },
+                "transition_id": "t7",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._adjacent_boxes@188:15",
+                "caller_function": "GameState._adjacent_boxes",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "known",
+                "type": "tuple",
+                "canonical_builtin": "builtins.tuple",
+                "provenance": "python_builtin_static_contract",
+                "unknown_reason": null
+              }
+            ],
+            "resolved": false,
+            "status": "[unresolved]"
+          },
+          "resolved": false,
+          "status": "[unresolved]"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p2",
+          "weight": 1
+        },
+        {
+          "source": "p2",
+          "target": "t3",
+          "weight": 1
+        },
+        {
+          "source": "t3",
+          "target": "p3",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t4",
+          "weight": 1
+        },
+        {
+          "source": "p3",
+          "target": "t5",
+          "weight": 1
+        },
+        {
+          "source": "t4",
+          "target": "p5",
+          "weight": 1
+        },
+        {
+          "source": "p5",
+          "target": "t6",
+          "weight": 1
+        },
+        {
+          "source": "t6",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "t5",
+          "target": "p4",
+          "weight": 1
+        },
+        {
+          "source": "p4",
+          "target": "t7",
+          "weight": 1
+        },
+        {
+          "source": "t7",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._adjacent_boxes",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._adjacent_boxes",
+        "definition_location": {
+          "line": 175,
+          "column": 4
+        },
+        "declared": {
+          "expression": "Tuple[Box, ...]",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 175,
+            "column": 4
+          }
+        },
+        "analysis_status": "complete",
+        "inferred": [
+          {
+            "expression": "tuple(boxes)",
+            "type": "tuple",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 188,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 188,
+              "column": 15
+            },
+            "evidence": [
+              {
+                "expression": "tuple(boxes)",
+                "type": "tuple",
+                "provenance": "python_builtin_static_contract",
+                "source_location": {
+                  "line": 188,
+                  "column": 15
+                }
+              }
+            ]
+          }
+        ],
+        "inferred_types": [
+          "tuple"
+        ],
+        "observed": [],
+        "observed_types": []
+      },
+      "function_metadata_registry": {
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._coerce_direction@157:4": {
+          "function_name": "GameState._coerce_direction",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._coerce_direction",
+          "definition_location": {
+            "line": 157,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Direction",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 157,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "direction",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 159,
+                "column": 12
+              },
+              "expression_location": {
+                "line": 159,
+                "column": 19
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [],
+          "observed_types": []
+        }
+      }
+    },
+    "GameState._is_complete": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 190,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "p1",
+          "line_number": 191,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "row, col = box",
+          "line_number": 191
+        },
+        {
+          "id": "t2",
+          "label": "return all((self._canonical_edge(points) in self._edges for points in (((row, col), (row, col + 1)), ((row, col + 1), (row + 1, col + 1)), ((row + 1, col), (row + 1, col + 1)), ((row, col), (row + 1, col)))))",
+          "line_number": 192,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "all((self._canonical_edge(points) in self._edges for points in (((row, col), (row, col + 1)), ((row, col + 1), (row + 1, col + 1)), ((row + 1, col), (row + 1, col + 1)), ((row, col), (row + 1, col)))))",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 192,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 192,
+                "column": 15
+              },
+              "evidence": []
+            },
+            "call_results": [
+              {
+                "expression": "all((self._canonical_edge(points) in self._edges for points in (((row, col), (row, col + 1)), ((row, col + 1), (row + 1, col + 1)), ((row + 1, col), (row + 1, col + 1)), ((row, col), (row + 1, col)))))",
+                "source_location": {
+                  "line": 192,
+                  "column": 15
+                },
+                "transition_id": "t2",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._is_complete@192:15",
+                "caller_function": "GameState._is_complete",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              },
+              {
+                "expression": "self._canonical_edge(points)",
+                "source_location": {
+                  "line": 193,
+                  "column": 12
+                },
+                "transition_id": "t2",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._is_complete@193:12",
+                "caller_function": "GameState._is_complete",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "status": "[unresolved]",
+            "resolved_to": "GameState._canonical_edge",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._canonical_edge",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._is_complete",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._is_complete",
+        "definition_location": {
+          "line": 190,
+          "column": 4
+        },
+        "declared": {
+          "expression": "bool",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 190,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "all((self._canonical_edge(points) in self._edges for points in (((row, col), (row, col + 1)), ((row, col + 1), (row + 1, col + 1)), ((row + 1, col), (row + 1, col + 1)), ((row, col), (row + 1, col)))))",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 192,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 192,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      },
+      "function_metadata_registry": {
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4": {
+          "function_name": "GameState._canonical_edge",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._canonical_edge",
+          "definition_location": {
+            "line": 171,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Edge",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 171,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "first, second",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [
+            {
+              "expression": "first, second",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "observed_types": [
+            "tuple"
+          ]
+        }
+      }
+    },
+    "_is_complete": {
+      "places": [
+        {
+          "id": "p0",
+          "label": "start",
+          "line_number": 190,
+          "metadata": {
+            "boundary_role": "source"
+          },
+          "initial_tokens": 1
+        },
+        {
+          "id": "p_end",
+          "label": "end",
+          "line_number": null,
+          "metadata": {
+            "boundary_role": "normal_exit"
+          },
+          "initial_tokens": 0
+        },
+        {
+          "id": "p1",
+          "label": "p1",
+          "line_number": 191,
+          "initial_tokens": 0
+        }
+      ],
+      "transitions": [
+        {
+          "id": "t1",
+          "label": "row, col = box",
+          "line_number": 191
+        },
+        {
+          "id": "t2",
+          "label": "return all((self._canonical_edge(points) in self._edges for points in (((row, col), (row, col + 1)), ((row, col + 1), (row + 1, col + 1)), ((row + 1, col), (row + 1, col + 1)), ((row, col), (row + 1, col)))))",
+          "line_number": 192,
+          "metadata": {
+            "function_return_evidence": {
+              "expression": "all((self._canonical_edge(points) in self._edges for points in (((row, col), (row, col + 1)), ((row, col + 1), (row + 1, col + 1)), ((row + 1, col), (row + 1, col + 1)), ((row, col), (row + 1, col)))))",
+              "type": "unknown",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 192,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 192,
+                "column": 15
+              },
+              "evidence": []
+            },
+            "call_results": [
+              {
+                "expression": "all((self._canonical_edge(points) in self._edges for points in (((row, col), (row, col + 1)), ((row, col + 1), (row + 1, col + 1)), ((row + 1, col), (row + 1, col + 1)), ((row, col), (row + 1, col)))))",
+                "source_location": {
+                  "line": 192,
+                  "column": 15
+                },
+                "transition_id": "t2",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._is_complete@192:15",
+                "caller_function": "GameState._is_complete",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "unsupported_builtin"
+              },
+              {
+                "expression": "self._canonical_edge(points)",
+                "source_location": {
+                  "line": 193,
+                  "column": 12
+                },
+                "transition_id": "t2",
+                "call_site_id": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._is_complete@193:12",
+                "caller_function": "GameState._is_complete",
+                "caller_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+                "state": "unknown",
+                "type": "unknown",
+                "canonical_builtin": null,
+                "provenance": null,
+                "unknown_reason": "shadowed_or_uncertain_binding"
+              }
+            ],
+            "resolved": true,
+            "status": "[unresolved]",
+            "resolved_to": "GameState._canonical_edge",
+            "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+            "function_ref": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4"
+          },
+          "resolved": true,
+          "resolved_to": "GameState._canonical_edge",
+          "target_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py"
+        }
+      ],
+      "arcs": [
+        {
+          "source": "p0",
+          "target": "t1",
+          "weight": 1
+        },
+        {
+          "source": "t1",
+          "target": "p1",
+          "weight": 1
+        },
+        {
+          "source": "p1",
+          "target": "t2",
+          "weight": 1
+        },
+        {
+          "source": "t2",
+          "target": "p_end",
+          "weight": 1
+        }
+      ],
+      "return_metadata": {
+        "function_name": "GameState._is_complete",
+        "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+        "qualified_name": "GameState._is_complete",
+        "definition_location": {
+          "line": 190,
+          "column": 4
+        },
+        "declared": {
+          "expression": "bool",
+          "provenance": "annotation",
+          "source_location": {
+            "line": 190,
+            "column": 4
+          }
+        },
+        "analysis_status": "unknown",
+        "inferred": [
+          {
+            "expression": "all((self._canonical_edge(points) in self._edges for points in (((row, col), (row, col + 1)), ((row, col + 1), (row + 1, col + 1)), ((row + 1, col), (row + 1, col + 1)), ((row, col), (row + 1, col)))))",
+            "type": "unknown",
+            "provenance": "expression_inference",
+            "role": "call_result",
+            "source_location": {
+              "line": 192,
+              "column": 8
+            },
+            "expression_location": {
+              "line": 192,
+              "column": 15
+            },
+            "evidence": []
+          }
+        ],
+        "inferred_types": [],
+        "observed": [],
+        "observed_types": []
+      },
+      "function_metadata_registry": {
+        "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py::GameState._canonical_edge@171:4": {
+          "function_name": "GameState._canonical_edge",
+          "source_file": "/Volumes/SharedDrive/Documents/GitHub/Python-Games/Dots & Boxes/rules.py",
+          "qualified_name": "GameState._canonical_edge",
+          "definition_location": {
+            "line": 171,
+            "column": 4
+          },
+          "declared": {
+            "expression": "Edge",
+            "provenance": "annotation",
+            "source_location": {
+              "line": 171,
+              "column": 4
+            }
+          },
+          "analysis_status": "unknown",
+          "inferred": [
+            {
+              "expression": "first, second",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "inferred_types": [],
+          "observed": [
+            {
+              "expression": "first, second",
+              "type": "tuple",
+              "provenance": "expression_inference",
+              "role": "call_result",
+              "source_location": {
+                "line": 173,
+                "column": 8
+              },
+              "expression_location": {
+                "line": 173,
+                "column": 15
+              },
+              "evidence": []
+            }
+          ],
+          "observed_types": [
+            "tuple"
+          ]
+        }
+      }
+    }
+  }
+}

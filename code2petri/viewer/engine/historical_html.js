@@ -37,6 +37,10 @@
     if (payloads.length !== 1 || callees.length !== 1) {
       throw new Error('Unsupported historical HTML: expected one Code2Petri graph payload and one callee map.');
     }
+    if (!payloads[0] || typeof payloads[0] !== 'object' || Array.isArray(payloads[0]) ||
+        !callees[0] || typeof callees[0] !== 'object' || Array.isArray(callees[0])) {
+      throw new Error('Invalid historical HTML: graph payload and callee map must be JSON objects.');
+    }
     return {format: 'code2petri-analysis', version: 1, payload: payloads[0], callee_nets: callees[0]};
   }
   return {readHistoricalHtml: readHistoricalHtml};

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+  <net id="external" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <name><text>External Net</text></name>
+    <page id="first">
+      <place id="ready"><name><text>Ready</text></name>
+        <initialMarking><text>3</text></initialMarking>
+        <graphics><position x="21" y="42"/></graphics>
+      </place>
+      <referenceTransition id="work-ref" ref="work"/>
+      <arc id="input" source="ready" target="work-ref"><inscription><text>2</text></inscription></arc>
+    </page>
+    <page id="second">
+      <transition id="work"><name><text>Work</text></name></transition>
+      <place id="done"><name><text>Done</text></name></place>
+      <arc id="output" source="work" target="done"/>
+    </page>
+  </net>
+</pnml>

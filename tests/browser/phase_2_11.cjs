@@ -15,16 +15,25 @@ let ev=async expression=>{let x=await call('Runtime.evaluate',{expression,return
 await call('Page.enable');await call('DOM.enable');await call('Network.enable');await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});await call('Page.navigate',{url:pathToFileURL(dir+'/viewer.html').href});
 for(let i=0;i<100;i++){if(await ev('document.readyState === "complete" && !!document.querySelector("#input-open-session")'))break;await new Promise(r=>setTimeout(r,100));}
 let {root}=await call('DOM.getDocument',{depth:0});let {nodeId}=await call('DOM.querySelector',{nodeId:root.nodeId,selector:'#input-open-session'});
-async function open(name){await call('DOM.setFileInputFiles',{nodeId,files:[dir+'/'+name+(name==='historical'?'.html':['external','cli-complete','cli-plain','bad-weight','bad-reference','bad-type','multiple-nets','bad-arc','viewer','fold','exception','exception-viewer','incomplete','bad-tool-semantics','duplicate','cycle','missing-endpoint','bad-score'].includes(name)?'.pnml':['reopened','folded','incomplete-session','nested','nested-folded'].includes(name)?'.json':'.c2p')]});await new Promise(r=>setTimeout(r,500));}
+async function open(name){await call('DOM.setFileInputFiles',{nodeId,files:[dir+'/'+name+(name==='historical'?'.html':(name.startsWith('bad-') || ['external','cli-complete','cli-plain','bad-weight','bad-reference','bad-type','multiple-nets','bad-arc','viewer','fold','exception','exception-viewer','incomplete','bad-tool-semantics','duplicate','cycle','missing-endpoint','bad-score','bad-position','bad-score-mismatch'].includes(name))?'.pnml':['reopened','folded','incomplete-session','nested','nested-folded'].includes(name)?'.json':'.c2p')]});await new Promise(r=>setTimeout(r,500));}
 async function read(){return ev('({file:document.querySelector("#info-filename").textContent,dialog:document.querySelector("#replace-session-dialog").open,build:document.body.innerText.match(/Viewer Build: [a-f0-9]+/)[0],pan:__testCy.pan()})');}
+async function sessionState() {
+  return ev(`JSON.stringify({elements:__testCy.elements().jsons().map(e=>({group:e.group,data:e.data,position:e.position})),
+    pan:__testCy.pan(),zoom:__testCy.zoom(),file:document.querySelector('#info-filename').textContent,
+    undo:document.querySelector('#btn-undo').disabled,redo:document.querySelector('#btn-redo').disabled})`);
+}
 if (!process.env.CODE2PETRI_NESTED_ONLY) {
 await open('example');console.log('initial',await read());
-await ev('(__testCy.pan({x:123,y:45}), true)');await open('pong');let a=await read();console.log('dirty',a);if(!a.dialog||a.file!=='example.py')throw Error('Missing unsaved dialog');
-await ev('document.querySelector("#replace-session-dialog button[value=cancel]").click()');await new Promise(r=>setTimeout(r,100));a=await read();if(a.dialog||a.file!=='example.py'||a.pan.x!==123)throw Error('Cancel did not preserve session');
-await open('pong');await ev('document.querySelector("#replace-session-dialog button[value=discard]").click()');await new Promise(r=>setTimeout(r,800));a=await read();console.log('discard',a);if(a.dialog||a.file!=='game.py')throw Error('Discard did not open graph');
+await ev(`(()=>{__testCy.getElementById('p1').emit('tap');document.getElementById('hud-btn-fold-place').click();return true})()`);
+if (await ev('document.querySelector("#btn-undo").disabled')) throw Error('Fold did not create undo history');
+await ev('(__testCy.pan({x:123,y:45}), true)');
+const beforeCancel=await sessionState();
+await open('pong');let a=await read();console.log('dirty',a);if(!a.dialog||a.file!=='example.py')throw Error('Missing unsaved dialog');
+await ev('document.querySelector("#replace-session-dialog button[value=cancel]").click()');await new Promise(r=>setTimeout(r,100));a=await read();if(a.dialog||a.file!=='example.py'||a.pan.x!==123||await sessionState()!==beforeCancel)throw Error('Cancel did not preserve session and history');
+await open('pong');await ev('document.querySelector("#replace-session-dialog button[value=discard]").click()');await new Promise(r=>setTimeout(r,800));a=await read();console.log('discard',a);if(a.dialog||a.file!=='game.py'||!(await ev('document.querySelector("#btn-undo").disabled && document.querySelector("#btn-redo").disabled')))throw Error('Discard did not open with empty history');
 await open('dots-inlined');await new Promise(r=>setTimeout(r,400));a=await read();console.log('clean open',a);if(a.dialog||a.file!=='rules.py')throw Error('Clean switch failed');
-await ev('(__testCy.pan({x:222,y:44}), true)');await open('invalid');a=await read();console.log('invalid',a);if(a.dialog||a.file!=='rules.py'||a.pan.x!==222)throw Error('Invalid input changed session');
-await ev('(window.savedCreateURL=URL.createObjectURL, URL.createObjectURL=()=>{throw Error("simulated save failure")}, true)');await open('pong');await ev('document.querySelector("#replace-session-dialog button[value=save]").click()');await new Promise(r=>setTimeout(r,300));a=await read();console.log('save failure',a);if(a.dialog||a.file!=='rules.py'||a.pan.x!==222)throw Error('Failed save changed session');
+await ev('(__testCy.pan({x:222,y:44}), true)');const beforeInvalid=await sessionState();await open('invalid');a=await read();console.log('invalid',a);if(a.dialog||a.file!=='rules.py'||a.pan.x!==222||await sessionState()!==beforeInvalid)throw Error('Invalid input changed session');
+await ev('(window.savedCreateURL=URL.createObjectURL, URL.createObjectURL=()=>{throw Error("simulated save failure")}, true)');await open('pong');await ev('document.querySelector("#replace-session-dialog button[value=save]").click()');await new Promise(r=>setTimeout(r,300));a=await read();console.log('save failure',a);if(a.dialog||a.file!=='rules.py'||a.pan.x!==222||await sessionState()!==beforeInvalid)throw Error('Failed save changed session');
 await ev('(URL.createObjectURL=window.savedCreateURL, true)');await open('pong');await ev('document.querySelector("#replace-session-dialog button[value=save]").click()');await new Promise(r=>setTimeout(r,700));a=await read();console.log('save',a);if(a.dialog||a.file!=='game.py')throw Error('Save did not open graph');
 await open('historical');await new Promise(r=>setTimeout(r,500));a=await read();console.log('historical',a);if(a.dialog||a.file!=='rules.py'||await ev('Boolean(window.__attackRan)'))throw Error('Historical open or script isolation failed');
 await open('external');await new Promise(r=>setTimeout(r,500));a=await read();console.log('external',a);if(a.dialog||a.file!=='external.pnml')throw Error('PNML did not open');
@@ -34,7 +43,7 @@ await open('viewer');a=await read();if(a.file!=='viewer.pnml')throw Error('Viewe
 await open('cli-complete');await new Promise(r=>setTimeout(r,500));a=await read();console.log('CLI complete',a);let panel=await ev('document.querySelector("#info-imported-analysis").textContent');console.log('provenance',panel);if(!panel.includes('completed_structured')||!panel.includes('final SM 2'))throw Error('Imported score missing');
 let saved=await ev(`(async()=>{let content;let original=URL.createObjectURL;URL.createObjectURL=b=>(content=b,original.call(URL,b));try{document.querySelector('#btn-save-session').click();return await content.text()}finally{URL.createObjectURL=original}})()`);let doc=JSON.parse(saved).document;if(!doc.importedAnalysis||doc.finalSmAvailable!==false||doc.reductionOutcome!=='unknown')throw Error('Imported score not separated on save');
 fs.writeFileSync(dir+'/reopened.json',saved);await open('cli-plain');await open('reopened');await new Promise(r=>setTimeout(r,500));panel=await ev('document.querySelector("#info-imported-analysis").textContent');if(!panel.includes('completed_structured')||!panel.includes('final SM 2'))throw Error('Reopened provenance missing');
-for(const name of ['bad-weight','bad-reference','bad-type','multiple-nets','bad-arc','duplicate','cycle','missing-endpoint','bad-score','bad-tool-semantics']){await open(name);a=await read();if(a.file!=='cli-complete.pnml'||a.dialog)throw Error('Invalid PNML replaced session: '+name);}
+for(const name of ['bad-weight','bad-reference','bad-type','multiple-nets','bad-arc','duplicate','cycle','missing-endpoint','bad-score','bad-tool-semantics','bad-position','bad-score-mismatch','bad-xml','bad-no-page','bad-marking','bad-bipartite','bad-arc-attribute','bad-namespace']){await open(name);a=await read();if(a.file!=='cli-complete.pnml'||a.dialog)throw Error('Invalid PNML replaced session: '+name);}
 await open('cli-plain');await new Promise(r=>setTimeout(r,500));if(!(await ev('document.querySelector("#info-imported-analysis").hidden')))throw Error('Plain PNML inherited imported score');
 await open('incomplete');panel=await ev('document.querySelector("#info-imported-analysis").textContent');if(!panel.includes('incomplete')||!panel.includes('whole-net fallback'))throw Error('Incomplete imported outcome or reason missing');
 await ev(`(()=>{const n=__testCy.nodes()[0],p=n.position();n.position({x:p.x+15,y:p.y+5});return true})()`);
@@ -55,6 +64,35 @@ if(JSON.stringify(exportedArcs)!==JSON.stringify(topology))throw Error('PNML re-
 
 }
 {
+// A playback graph can carry a completed analysis without itself being the terminal graph.
+async function exportStatus() {
+  return ev(`(async()=>{let blob;const create=URL.createObjectURL;
+    URL.createObjectURL=b=>(blob=b,create.call(URL,b));
+    try {document.querySelector('#btn-export-pnml').click();
+      const xml=new DOMParser().parseFromString(await blob.text(),'application/xml');
+      return Object.fromEntries(Array.from(xml.getElementsByTagNameNS('*','property'))
+        .filter(p=>p.hasAttribute('value')).map(p=>[p.getAttribute('name'),p.getAttribute('value')]));
+    } finally {URL.createObjectURL=create}
+  })()`);
+}
+await open('completed-analysis');
+if ((await read()).dialog) {
+  await ev('document.querySelector("#replace-session-dialog button[value=discard]").click()');
+  await new Promise(r=>setTimeout(r,500));
+}
+let status=await exportStatus();
+if(status.reduction_outcome!=='unknown'||status.final_sm!==undefined) throw Error('Initial graph claimed a final SM: '+JSON.stringify(status));
+for(let i=0;i<20;i++) {
+  const step=await ev('document.querySelector("#val-step").textContent.split("/").map(Number)');
+  if(step[0]===step[1]) break;
+  await ev('(document.querySelector("#btn-fold").click(),true)');
+}
+status=await exportStatus();
+if(status.reduction_outcome!=='completed_structured'||status.final_sm!=='2') throw Error('Terminal graph lost verified score: '+JSON.stringify(status));
+await ev('(document.querySelector("#btn-unfold").click(),true)');
+status=await exportStatus();
+if(status.reduction_outcome!=='unknown'||status.final_sm!==undefined) throw Error('Unfolded graph claimed a final SM: '+JSON.stringify(status));
+console.log('PASS completion evidence follows the active graph');
 // Resume a real older nested snapshot, add a fold, and restore each independently.
 await open('nested');
 if ((await read()).dialog) { await ev('document.querySelector("#replace-session-dialog button[value=discard]").click()'); await new Promise(r=>setTimeout(r,500)); }

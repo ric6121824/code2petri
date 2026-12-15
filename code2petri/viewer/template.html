@@ -4988,34 +4988,50 @@
         });
       }
 
-      function exportCurrentViewerGraph() {
-        if (reductionOutcome === 'incomplete' || reductionOutcome === 'unknown') {
-          const retainedNet = currentGraphToNet();
-          const exportCy = cytoscape({ headless: true, elements: netToElements(retainedNet) });
-          try {
-            return exportClientSidePnml(exportCy, undefined, {
-              includeTools: true,
-              reductionOutcome: reductionOutcome,
-              finalSmAvailable: false,
-              accumulatedReductionWeight: calculateNetReductionWeight(retainedNet),
-              incompleteReason: reductionOutcome === 'incomplete'
-                ? payload.incomplete_reason || ''
-                : 'Analysis completion evidence is unavailable.'
-            });
-          } finally {
-            exportCy.destroy();
-          }
+      function matchesValidatedCompletion(net) {
+        const terminal = stepNets[totalSteps];
+        if (!terminal || !payload.final_sm_available || !Number.isFinite(payload.final_sm) ||
+            !['completed_structured', 'completed_unstructured'].includes(reductionOutcome)) return false;
+        function signature(graph) {
+          if (!graph || (graph.compounds || []).length || graph.places.length !== 2 ||
+              graph.transitions.length !== 1 || graph.arcs.length !== 2) return null;
+          const transition = graph.transitions[0];
+          const tau = transition.metadata && transition.metadata.tau !== undefined
+            ? Number(transition.metadata.tau) : (transition.tau === undefined ? 1 : Number(transition.tau));
+          if (!Number.isFinite(tau) || tau !== payload.final_sm) return null;
+          const arcs = graph.arcs.map(function(arc) {
+            return [typeof arc.source === 'object' ? arc.source.id : arc.source,
+              typeof arc.target === 'object' ? arc.target.id : arc.target,
+              arc.weight === undefined ? 1 : Number(arc.weight)];
+          });
+          const places = graph.places.map(function(place) { return place.id; }).sort();
+          const incoming = arcs.find(function(arc) { return arc[1] === transition.id && places.includes(arc[0]) && arc[2] === 1; });
+          const outgoing = arcs.find(function(arc) { return arc[0] === transition.id && places.includes(arc[1]) && arc[2] === 1; });
+          if (!incoming || !outgoing || incoming[0] === outgoing[1]) return null;
+          return JSON.stringify([places, transition.id, tau, incoming, outgoing]);
         }
+        const current = signature(net);
+        return current !== null && current === signature(terminal);
+      }
+
+      function exportCurrentViewerGraph() {
+        const retainedNet = currentGraphToNet();
         const completed = reductionOutcome === 'completed_structured' || reductionOutcome === 'completed_unstructured';
-        return exportClientSidePnml(cy, undefined, {
-          includeTools: true,
-          ...(completed && payload.final_sm_available === true && Number.isFinite(payload.final_sm) ? {
-            reductionOutcome: reductionOutcome,
-            finalSmAvailable: true,
-            finalSm: payload.final_sm,
-            accumulatedReductionWeight: payload.accumulated_reduction_weight
-          } : {})
-        });
+        const verified = completed && matchesValidatedCompletion(retainedNet);
+        const needsStatus = reductionOutcome === 'incomplete' || reductionOutcome === 'unknown' || completed;
+        const options = {includeTools: true};
+        if (needsStatus) {
+          options.reductionOutcome = verified ? reductionOutcome : (reductionOutcome === 'incomplete' ? 'incomplete' : 'unknown');
+          options.finalSmAvailable = verified;
+          options.accumulatedReductionWeight = calculateNetReductionWeight(retainedNet);
+          if (verified) options.finalSm = payload.final_sm;
+          else options.incompleteReason = reductionOutcome === 'incomplete'
+            ? payload.incomplete_reason || 'Reduction incomplete.'
+            : 'The current graph has no verified completion evidence.';
+        }
+        const exportCy = cytoscape({headless: true, elements: netToElements(retainedNet)});
+        try { return exportClientSidePnml(exportCy, undefined, options); }
+        finally { exportCy.destroy(); }
       }
 
       if (btnExportPnml) {

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pnml xmlns="http://www.pnml.org/version-2009/grammar/pnml">
+  <net id="net0" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <name>
+      <text>external-paged</text>
+    </name>
+    <page id="page0">
+      <place id="ready">
+        <name>
+          <text>Ready</text>
+        </name>
+        <initialMarking>
+          <text>3</text>
+        </initialMarking>
+      </place>
+      <place id="done">
+        <name>
+          <text>Done</text>
+        </name>
+      </place>
+      <transition id="work">
+        <name>
+          <text>Work</text>
+        </name>
+        <toolspecific tool="code2petri" version="1.0">
+          <property name="tau" value="1.0"/>
+        </toolspecific>
+      </transition>
+      <arc id="input" source="ready" target="work">
+        <inscription>
+          <text>2</text>
+        </inscription>
+      </arc>
+      <arc id="output" source="work" target="done">
+      </arc>
+    </page>
+    <toolspecific tool="code2petri" version="1.0">
+      <property name="reduction_outcome" value="unknown"/>
+      <property name="final_sm_available" value="false"/>
+      <property name="accumulated_reduction_weight" value="1"/>
+      <property name="incomplete_reason" value="The current graph has no verified completion evidence."/>
+    </toolspecific>
+  </net>
+</pnml>

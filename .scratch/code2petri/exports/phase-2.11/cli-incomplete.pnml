@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:pnml xmlns:ns0="http://www.pnml.org/version-2009/grammar/pnml">
+  <ns0:net id="net0" type="http://www.pnml.org/version-2009/grammar/ptnet">
+    <ns0:name>
+      <ns0:text>PetriNet</ns0:text>
+    </ns0:name>
+    <ns0:page id="page0">
+      <ns0:place id="p0">
+        <ns0:name>
+          <ns0:text>start</ns0:text>
+        </ns0:name>
+        <ns0:initialMarking>
+          <ns0:text>1</ns0:text>
+        </ns0:initialMarking>
+      </ns0:place>
+      <ns0:place id="p_end">
+        <ns0:name>
+          <ns0:text>end</ns0:text>
+        </ns0:name>
+      </ns0:place>
+      <ns0:place id="p_exception_end">
+        <ns0:name>
+          <ns0:text>exception_end</ns0:text>
+        </ns0:name>
+      </ns0:place>
+      <ns0:transition id="t_C1">
+        <ns0:name>
+          <ns0:text>t_C1</ns0:text>
+        </ns0:name>
+        <ns0:toolspecific tool="code2petri" version="1.0">
+          <ns0:property name="component_type" value="sequence" />
+          <ns0:property name="tau" value="2.0" />
+        </ns0:toolspecific>
+      </ns0:transition>
+      <ns0:transition id="t_C2">
+        <ns0:name>
+          <ns0:text>t_C2</ns0:text>
+        </ns0:name>
+        <ns0:toolspecific tool="code2petri" version="1.0">
+          <ns0:property name="component_type" value="sequence" />
+          <ns0:property name="tau" value="2.0" />
+        </ns0:toolspecific>
+      </ns0:transition>
+      <ns0:arc id="a1" source="p0" target="t_C1" />
+      <ns0:arc id="a2" source="t_C1" target="p_exception_end" />
+      <ns0:arc id="a3" source="p0" target="t_C2" />
+      <ns0:arc id="a4" source="t_C2" target="p_end" />
+    </ns0:page>
+    <ns0:toolspecific tool="code2petri" version="1.0">
+      <ns0:property name="reduction_outcome">
+        <ns0:text>incomplete</ns0:text>
+      </ns0:property>
+      <ns0:property name="final_sm_available">
+        <ns0:text>false</ns0:text>
+      </ns0:property>
+      <ns0:property name="accumulated_reduction_weight">
+        <ns0:text>4.0</ns0:text>
+      </ns0:property>
+      <ns0:property name="incomplete_reason">
+        <ns0:text>whole-net fallback requires one sink place; found 2</ns0:text>
+      </ns0:property>
+    </ns0:toolspecific>
+  </ns0:net>
+</ns0:pnml>
